@@ -50,6 +50,7 @@ function boot(meta = null) {
     createFreshState, loadRegionData, placeUnitOnPad, startNextWave, finishGame,
     saveRunCheckpoint, loadSavedRun, restoreSavedRun, isValidSavedRun,
     pickTarget, openRelicLoot, renderMapGrid, getMaxGateHp,
+    getAscendCost, computeWaveScale, spawnEnemy, update,
     get state(){return state}, set state(value){state=value},
     get meta(){return meta}, get pads(){return activePads},
     get region(){return activeRegion}, get difficulty(){return activeDifficulty}
@@ -146,3 +147,29 @@ assert.equal(g.state.paused, false);
 listeners.blur();
 assert.equal(g.state.paused, true);
 console.log('PASS save validation, checkpoint replay, pending loot, reward accounting, boss targeting, menu return, automatic pause');
+
+// Endless pressure grows independently of campaign balance.
+g.loadRegionData(4, 'normal');
+g.state = g.createFreshState();
+g.state.started = true;
+g.state.wave = 10;
+const campaignScale = g.computeWaveScale();
+assert.equal(campaignScale, (1 + 9 * 0.22 + 6 * 0.14) * g.region.diffMult * g.difficulty.hpMult);
+g.state.endless = true;
+g.state.wave = 36;
+assert(g.computeWaveScale() > 3 * (1 + 35 * .22 + 32 * .14) * Math.pow(1.072, 22) * g.region.diffMult);
+assert.equal(g.getAscendCost({ ascend: 4 }), 440);
+assert.equal(g.getAscendCost({ ascend: 14 }), 3640);
+const enemyUnderControl = g.spawnEnemy('terracotta');
+const startY = enemyUnderControl.y;
+for (let frame = 0; frame < 100; frame++) {
+  enemyUnderControl.stunTimer = 2;
+  g.update(.05);
+}
+assert(enemyUnderControl.y !== startY, 'Endless enemies must move during their recovery windows');
+
+const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+assert(html.includes('<details id="battle-info">'));
+assert(!html.includes('<details id="battle-info" open'));
+assert.equal((html.match(/id="mut-banner"/g) || []).length, 1);
+console.log('PASS campaign scaling, endless pressure, late ascension costs, continuous-stun recovery, collapsed battle information');

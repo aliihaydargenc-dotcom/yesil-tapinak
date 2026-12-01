@@ -620,6 +620,16 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 #pause-overlay { position:absolute; top:42%; left:12%; right:12%; z-index:26; padding:18px; background:#0b201eee; color:var(--jade); border:1px solid var(--jade); border-radius:12px; cursor:pointer; }
 #pause-overlay[hidden] { display:none; }
 button:focus-visible, summary:focus-visible { outline:2px solid var(--jade); outline-offset:2px; }
+
+#battle-info { position:absolute; top:40px; left:7px; z-index:23; max-width:calc(100% - 105px); color:var(--text-main); }
+#battle-info summary { display:inline-block; padding:4px 10px; border:1px solid rgba(212,175,95,.5); border-radius:99px; background:#0c1615ed; color:var(--gold); font-size:10px; font-weight:700; cursor:pointer; list-style:none; }
+#battle-info summary::-webkit-details-marker { display:none; }
+#battle-info .info-hide, #battle-info[open] .info-show { display:none; }
+#battle-info[open] .info-hide { display:inline; }
+#battle-info #top-left-badges { position:static; pointer-events:auto; padding:7px; margin-top:4px; background:#081413f5; border:1px solid rgba(212,175,95,.4); border-radius:10px; }
+#battle-info #mut-banner { position:static; transform:none; white-space:normal; border-radius:8px; max-width:100%; }
+#battle-info #hazard-badge { white-space:normal; text-align:left; }
+#battle-info summary:focus-visible { outline:2px solid var(--jade); outline-offset:2px; }
 </style>
 </head>
 <body>
@@ -658,18 +668,21 @@ button:focus-visible, summary:focus-visible { outline:2px solid var(--jade); out
     </div>
 
     <!-- Region & Hazard Badges -->
-    <div id="top-left-badges">
-      <button id="region-badge" title="Bölge & Menü">Bölge 1 · Normal</button>
-      <button id="hazard-badge" title="Aktif Bölge Özelliği">Bölge Özelliği</button>
-    </div>
+    <details id="battle-info">
+      <summary><span class="info-show">Bilgi</span><span class="info-hide">Bilgiyi Kapat</span></summary>
+      <div id="top-left-badges">
+        <button id="region-badge" title="Bölge & Menü">Bölge 1 · Normal</button>
+        <button id="hazard-badge" title="Aktif Bölge Özelliği">Bölge Özelliği</button>
+        <div id="mut-banner"></div>
+      </div>
+    </details>
 
     <!-- Compact Relic Bag -->
     <div id="relic-bar"></div>
 
     <!-- Achievement Toast -->
     <div id="ach-toast"></div>
-    <!-- Endless Mutation Banner -->
-    <div id="mut-banner"></div>
+
 
     <!-- Boss HP Bar -->
     <div id="boss-bar-wrap">
@@ -1963,7 +1976,8 @@ const AUDIO_SRCS = {
 
   function computeWaveScale() {
     const baseScale = 1 + (state.wave - 1) * 0.22 + (state.wave >= 5 ? (state.wave - 4) * 0.14 : 0);
-    const endlessExp = state.endless ? Math.pow(1.072, Math.max(1, state.wave - activeRegion.waveCount)) : 1;
+    // Each endless wave adds pressure beyond the completed campaign.
+    const endlessExp = state.endless ? Math.pow(1.135, Math.max(0, state.wave - activeRegion.waveCount)) : 1;
     return baseScale * endlessExp * activeRegion.diffMult * activeDifficulty.hpMult;
   }
 
@@ -1977,13 +1991,14 @@ const AUDIO_SRCS = {
     const hazardSpd = (activeRegion.hazard && activeRegion.hazard.id === 'bamboo_ambush') ? 1.08 : 1.0;
     const spdMult = (1 + Math.min(0.32, (state.wave - 1) * 0.015)) * (mut && mut.speedMult ? mut.speedMult : 1) * activeDifficulty.spdMult * hazardSpd;
     const dmgMult = (1 + (state.wave - 1) * 0.10) * (mut && mut.dmgMult ? mut.dmgMult : 1) * activeRegion.diffMult * activeDifficulty.dmgMult;
+    const endlessSpeed = state.endless ? 1 + Math.min(0.35, Math.max(0, state.wave - activeRegion.waveCount) * 0.012) : 1;
     const p0 = activeRegion.path[0];
     const enemy = {
       id: state.nextId++, type, name: def.name, img: def.img,
       x: (overrides && typeof overrides.x === 'number') ? overrides.x : p0.x + (Math.random() - 0.5) * 0.02,
       y: (overrides && typeof overrides.y === 'number') ? overrides.y : p0.y,
       wp: (overrides && typeof overrides.wp === 'number') ? overrides.wp : 1,
-      hp: maxHp, maxHp, speed: def.speed * spdMult, armor: def.armor + extraArmor,
+      hp: maxHp, maxHp, speed: def.speed * spdMult * endlessSpeed, armor: def.armor + extraArmor,
       magicResist: def.magicResist || 0,
       isFlying: !!def.isFlying, isMini: !!def.isMini, splitOnDeath: def.splitOnDeath || 0,
       mutated: !!mut, regenPct: (mut && mut.regenPct) ? mut.regenPct : 0,
@@ -1992,7 +2007,7 @@ const AUDIO_SRCS = {
       curseAura: !!def.curseAura, isHealer: !!def.isHealer, canBlink: !!def.canBlink,
       blinked: !!(overrides && overrides.blinked), healCd: 2.8,
       burnTimer: 0, burnDps: 0, burnSourceUnit: null,
-      slowTimer: 0, slowAmt: 0, stunTimer: 0, antiHealTimer: 0,
+      slowTimer: 0, slowAmt: 0, stunTimer: 0, controlRecovery: 0, antiHealTimer: 0,
       hitFlash: 0, atkCd: 0.6, bossSkillCd: 5.8, bossTelegraph: 0,
       blockedBy: null, facing: (overrides && overrides.facing) || 1,
       _deadAwarded: false, _enraged: false
@@ -2005,7 +2020,8 @@ const AUDIO_SRCS = {
     if (!e || e._deadAwarded) return;
     e._deadAwarded = true;
     const swampBonus = (activeRegion.hazard && activeRegion.hazard.id === 'swamp_fog') ? 1.18 : 1.0;
-    const reward = Math.round(e.gold * (1 + (meta.talents.bounty || 0) * 0.08) * swampBonus);
+    const endlessIncome = state.endless ? 1 / (1 + Math.max(0, state.wave - activeRegion.waveCount) * 0.035) : 1;
+    const reward = Math.max(1, Math.round(e.gold * (1 + (meta.talents.bounty || 0) * 0.08) * swampBonus * endlessIncome));
     state.gold += reward;
     state.kills++;
     addDailyProgress('kills', 1);
@@ -2146,11 +2162,12 @@ const AUDIO_SRCS = {
     state.waveActive = true;
     state.autoWaveTimer = 0;
     state.activeMutation = state.endless ? getEndlessMutation(state.wave) : null;
+    const spawnPace = state.endless ? Math.max(0.55, 1 - Math.max(0, state.wave - activeRegion.waveCount) * 0.012) : 1;
     let hasBoss = false;
     const waveGroups = state.endless ? buildEndlessWave(state.wave, activeRegion.id) : activeWaves[state.wave - 1];
     for (const g of waveGroups) {
       if (g.t.startsWith('boss')) hasBoss = true;
-      for (let i = 0; i < g.n; i++) state.spawnQueue.push({ type: g.t, delay: i === 0 ? 0.35 : g.gap });
+      for (let i = 0; i < g.n; i++) state.spawnQueue.push({ type: g.t, delay: (i === 0 ? 0.35 : g.gap) * spawnPace });
     }
     state.spawnTimer = 0.2;
     if (hasBoss) {
@@ -2215,10 +2232,17 @@ const AUDIO_SRCS = {
     syncHud(true);
   }
 
-  function ascendUnit(unitId, cost) {
+  function getAscendCost(u) {
+    const lateLevels = Math.max(0, u.ascend - 4);
+    return 160 + u.ascend * 70 + lateLevels * lateLevels * 25;
+  }
+
+  function ascendUnit(unitId) {
     const u = state.units.find(x => x.id === unitId);
+    if (!u) return;
+    const cost = getAscendCost(u);
     const maxAsc = state.endless ? 25 : 5;
-    if (!u || u.level < 3 || u.ascend >= maxAsc || state.gold < cost) return;
+    if (u.level < 3 || u.ascend >= maxAsc || state.gold < cost) return;
     state.gold -= cost;
     u.invested += cost;
     u.ascend++;
@@ -2829,7 +2853,28 @@ const AUDIO_SRCS = {
           continue;
         }
       }
-      if (e.stunTimer > 0) { e.stunTimer -= simDt; continue; }
+      if (state.endless) {
+        e.slowAmt = Math.min(e.slowAmt, e.isBoss ? 0.35 : 0.55);
+        if (e.controlRecovery > 0) {
+          e.controlRecovery = Math.max(0, e.controlRecovery - simDt);
+          e.stunTimer = 0;
+          e.controlStunTime = 0;
+        } else if (e.stunTimer > 0) {
+          e.controlStunTime = (e.controlStunTime || 0) + simDt;
+          if (e.controlStunTime >= (e.isBoss ? 0.7 : 1.3)) {
+            e.stunTimer = 0;
+            e.controlRecovery = e.isBoss ? 1.5 : 0.8;
+            e.controlStunTime = 0;
+          }
+        } else {
+          e.controlStunTime = 0;
+        }
+      }
+      if (e.stunTimer > 0) {
+        e.stunTimer -= simDt;
+        if (state.endless && e.stunTimer <= 0) e.controlRecovery = e.isBoss ? 1.5 : 0.8;
+        continue;
+      }
 
       // Healer Enemy Pulse (now respects Anti-Heal!)
       if (e.isHealer) {
@@ -2991,7 +3036,8 @@ const AUDIO_SRCS = {
     if (state.waveActive && state.spawnQueue.length === 0 && state.enemies.length === 0) {
       state.waveActive = false;
       const blessingBonus = (activeRegion.hazard && activeRegion.hazard.id === 'blessing') ? 12 : 0;
-      const bonus = 35 + state.wave * 9 + blessingBonus;
+      const waveBonus = state.endless ? activeRegion.waveCount * 9 + Math.min(10, Math.max(0, state.wave - activeRegion.waveCount)) * 3 : state.wave * 9;
+      const bonus = 35 + waveBonus + blessingBonus;
       state.gold += bonus;
       if (blessingBonus > 0) state.dragonFury = Math.min(100, state.dragonFury + 10);
 
@@ -4117,7 +4163,7 @@ const AUDIO_SRCS = {
         ? `Hasar: ${st.dmg} · Can: ${Math.ceil(inspected.hp)}/${inspected.maxHp} · Top: ${formatCompact(inspected.totalDmg || 0)} (${dps}/sn)`
         : `Hasar: ${st.dmg} · Hız: ${st.rate.toFixed(2)}/sn · Top: ${formatCompact(inspected.totalDmg || 0)} (${dps}/sn)`;
 
-      const upgCost = inspected.level < 3 ? def.upgradeCosts[inspected.level - 1] : (160 + inspected.ascend * 70);
+      const upgCost = inspected.level < 3 ? def.upgradeCosts[inspected.level - 1] : getAscendCost(inspected);
       const unitSig = [
         inspected.id, inspected.level, inspected.ascend, inspected.spec || '',
         inspected.targetMode || 'first',
@@ -4352,11 +4398,11 @@ const AUDIO_SRCS = {
     } else {
       const maxAsc = state.endless ? 25 : 5;
       if (u.ascend < maxAsc) {
-        const ascCost = 160 + u.ascend * 70;
+        const ascCost = getAscendCost(u);
         const b = document.createElement('button');
         b.className = 'btn-ascend'; b.disabled = state.gold < ascCost;
         b.textContent = `Aşkınlık +${u.ascend + 1} (${ascCost})`;
-        b.addEventListener('click', () => ascendUnit(u.id, ascCost));
+        b.addEventListener('click', () => ascendUnit(u.id));
         upActions.appendChild(b);
       } else {
         const b = document.createElement('button');
@@ -4809,6 +4855,7 @@ const AUDIO_SRCS = {
         btnPause.click();
       }
     } else if (k === 'escape') {
+      document.getElementById('battle-info').open = false;
       if (infoModal.style.display === 'flex') { btnCloseInfo.click(); return; }
       state.selectedCard = null; state.thunderAim = false; state.equippingRelicIdx = null;
       state.inspectedUnitId = null; state.bagOpen = false;
