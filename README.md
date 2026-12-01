@@ -1,6 +1,6 @@
 # Yeşim Tapınak Geçidi
 
-Altı bölgeli Türkçe kule savunma oyunu. Birimleri kaidelere yerleştir, dalgaları karşıla ve Yeşim Taşlarıyla kalıcı yetenekler aç.
+Altı bölge, bölge tehlikeleri, üç zorluk, günlük görevler, efsanevi eşyalar ve sonsuz mod içeren Türkçe kule savunma oyunu.
 
 ## Çalıştırma
 
@@ -8,17 +8,25 @@ Proje dizininde `python -m http.server 8000` çalıştır ve `http://localhost:8
 
 ## Kontroller
 
-Kart seçip kaideye dokun. Birime dokunarak yükselt, sürükleyerek taşı. 1–6 birim seçer. Boşluk dalga başlatır, P duraklatır, T yıldırımı seçer ve Esc seçimi iptal eder.
+Kart seçip kaideye dokun. Birime dokunarak yükselt, hedef önceliğini seç veya sürükleyerek taşı.
 
-## Güncelleme
+- 1–6 birim seçer
+- Q yıldırım, W buzul fırtınası, E ejderha ultisi
+- F oyun hızını değiştirir
+- P duraklatır ve devam ettirir
+- Boşluk uygun durumda dalgayı başlatır, aktif dalgada duraklatır
+- Esc seçimi ve açık bilgileri kapatır
 
-- Savaş sırasında bölge menüsünden geri dönüş
-- Sekme değişiminde otomatik duraklatma
-- Sabit birim ve çanta düğmeleri
-- Geçersiz eski kayıtları doğrulama
-- Sonsuz mod ödüllerinde tekrar ödeme düzeltmesi
-- Hasarsız savunma başarımının gerçek kaçak sayısıyla kontrolü
-- Dalga önizlemesi ve başlangıç yardımı
-- Görsel ve seslerin ayrı dosyalarda önbelleklenmesi
+## V7 revizyonu
 
-İlerleme bu tarayıcı ve site adresinde saklanır.
+Gönderilen V7 sürümü temel alınmıştır. Hedef seçimi, menzil önizlemesi, canlı istatistikler, zorluklar ve bölge mekanikleri bu sürümde bulunur.
+
+Bu revizyonda boss önceliği, mevcut savaşa dönüş, arka planda otomatik duraklatma ve kayıt doğrulama eklendi. Ganimet seçenekleri kayda alındı. Sonsuz modda ödüllerin tekrarlanması ve can onarımıyla hasarsız savunma başarımı alınması düzeltildi.
+
+Kayıt dalga sınırlarında alınır. Devam eden dalgada çıkılırsa son dalga başlangıcına dönülür. İlerleme aynı site adresinde ve tarayıcıda saklanır.
+
+## Doğrulama
+
+`node tests/regression.cjs`
+
+Kayıt doğrulama, dalga başına dönüş, ganimetin korunması, artımlı Yeşim ödülleri, boss hedefleme ve menüden mevcut savaşa dönüş kontrollerini çalıştırır.
