@@ -947,9 +947,9 @@ const AUDIO_SRCS = {
 
   // === DATA DEFINITIONS ===
   const DIFFICULTIES = {
-    normal: { id: 'normal', name: 'Normal', sub: '1.0x Ödül', hpMult: 1.0, dmgMult: 1.0, spdMult: 1.0, jadeMult: 1.0, hpPenalty: 0, color: '#3de0a8' },
-    master: { id: 'master', name: 'Usta', sub: '1.5x Yeşim', hpMult: 1.32, dmgMult: 1.22, spdMult: 1.08, jadeMult: 1.5, hpPenalty: 0, color: '#f5c969' },
-    nightmare: { id: 'nightmare', name: 'Kabus', sub: '2.2x Yeşim', hpMult: 1.68, dmgMult: 1.45, spdMult: 1.16, jadeMult: 2.2, hpPenalty: 4, color: '#ef5350' }
+    normal: { id: 'normal', name: 'Normal', sub: '1.0x Ödül', hpMult: 1.10, dmgMult: 1.06, spdMult: 1.04, jadeMult: 1.0, hpPenalty: 0, color: '#3de0a8' },
+    master: { id: 'master', name: 'Usta', sub: '1.5x Yeşim', hpMult: 1.45, dmgMult: 1.30, spdMult: 1.11, jadeMult: 1.5, hpPenalty: 0, color: '#f5c969' },
+    nightmare: { id: 'nightmare', name: 'Kabus', sub: '2.2x Yeşim', hpMult: 1.85, dmgMult: 1.55, spdMult: 1.20, jadeMult: 2.2, hpPenalty: 4, color: '#ef5350' }
   };
 
   const TARGET_MODES = [
@@ -1236,6 +1236,7 @@ const AUDIO_SRCS = {
   let audioInitialized = false, audioInitPromise = null;
   const lastSfxAt = {};
   let lastKiaiAt = 0;
+  let customBgm = null, musicRevision = 0;
 
   function b64ToAB(uri) {
     const idx = uri.indexOf(',');
@@ -1296,15 +1297,41 @@ const AUDIO_SRCS = {
   }
 
   function startBgm() {
-    if (!audioCtx || !audioBuffers.bgm || bgmSource) return;
+    if (!audioCtx || !(customBgm || audioBuffers.bgm) || bgmSource) return;
     try {
       const src = audioCtx.createBufferSource();
-      src.buffer = audioBuffers.bgm;
+      src.buffer = customBgm || audioBuffers.bgm;
       src.loop = true;
       src.connect(bgmGain);
       src.start(0);
       bgmSource = src;
     } catch (_) {}
+  }
+
+  function restartBgm() {
+    if (bgmSource) {
+      try { bgmSource.stop(); bgmSource.disconnect(); } catch (_) {}
+      bgmSource = null;
+    }
+    startBgm();
+  }
+
+  async function chooseLocalMusic(file, status) {
+    if (!file) return;
+    const revision = ++musicRevision;
+    if (file.size > 20 * 1024 * 1024) { status.textContent = 'En fazla 20 MB ses dosyası seç.'; return; }
+    status.textContent = 'Ses dosyası okunuyor...';
+    try {
+      await initAudio();
+      if (!audioCtx) throw new Error('Audio unavailable');
+      const decoded = await audioCtx.decodeAudioData(await file.arrayBuffer());
+      if (revision !== musicRevision) return;
+      customBgm = decoded;
+      restartBgm();
+      status.textContent = 'Yerel müzik etkin (yalnızca bu oturum).';
+    } catch (_) {
+      if (revision === musicRevision) status.textContent = 'Dosya çalınamadı; önceki müzik korunuyor.';
+    }
   }
 
   function playSfx(key, vol = 0.5, jitter = 0.08, pitchShift = 1.0, panX = 0.5, delaySec = 0) {
@@ -1329,6 +1356,53 @@ const AUDIO_SRCS = {
       }
       src.start(audioCtx.currentTime + delaySec);
     } catch (_) {}
+  }
+
+  // Original synthesized accents, layered over the existing licensed/locally supplied samples.
+  function skillTone(type, from, to, duration, volume, delay = 0, panX = 0.5) {
+    if (!audioCtx || !sfxGain || !sfxEnabled) return;
+    try {
+      const t = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(from, t);
+      osc.frequency.exponentialRampToValueAtTime(to, t + duration);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(volume, t + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+      osc.connect(gain);
+      if (typeof audioCtx.createStereoPanner === 'function') {
+        const pan = audioCtx.createStereoPanner();
+        pan.pan.value = Math.max(-0.8, Math.min(0.8, (panX - 0.5) * 1.3));
+        gain.connect(pan); pan.connect(sfxGain);
+      } else gain.connect(sfxGain);
+      osc.start(t); osc.stop(t + duration + 0.025);
+    } catch (_) {}
+  }
+
+  function playSkillSignature(skill, panX = 0.5) {
+    if (skill === 'thunder') {
+      playSfx('thunder', 0.68, 0.04, 0.94, panX);
+      playSfx('hit_sub', 0.38, 0.03, 0.85, panX, 0.035);
+      skillTone('sine', 130, 37, 0.48, 0.22, 0, panX);
+      skillTone('triangle', 1500, 160, 0.20, 0.08, 0.012, panX);
+      playSfx('magic', 0.18, 0.03, 1.25, panX, 0.20);
+    } else if (skill === 'frost') {
+      playSfx('swoosh_hi', 0.42, 0.03, 0.78, panX);
+      for (let i = 0; i < 4; i++) {
+        const side = 0.2 + i * 0.2;
+        playSfx('chime', 0.22, 0.025, 0.88 + i * 0.17, side, 0.05 + i * 0.085);
+        skillTone('sine', 1050 + i * 220, 720 + i * 110, 0.44, 0.045, 0.04 + i * 0.075, side);
+      }
+      playSfx('hit_sub', 0.28, 0.03, 1.06, panX, 0.24);
+    } else if (skill === 'dragon') {
+      playSfx('boss', 0.62, 0.04, 0.82, panX);
+      skillTone('triangle', 67, 128, 0.65, 0.16, 0, panX);
+      skillTone('sine', 150, 42, 0.85, 0.21, 0.13, panX);
+      playSfx('swoosh_hi', 0.45, 0.03, 0.76, 0.25, 0.12);
+      playSfx('hit_epic', 0.44, 0.03, 0.78, 0.75, 0.29);
+      playSfx('thunder', 0.40, 0.03, 0.82, panX, 0.42);
+    }
   }
 
   function playLayeredAttack(type, level, ascend, panX, armoredTarget = false) {
@@ -1608,7 +1682,7 @@ const AUDIO_SRCS = {
       bagRelics: startRelics, bagOpen: false, fuseMode: false, fusePicks: [], equippingRelicIdx: null,
       selectedCard: null, draggingCard: null, dragPos: null,
       unitDrag: null, activeMutation: null,
-      thunderAim: false, thunderCd: 0, thunderMaxCd: 16,
+      thunderAim: false, thunderCd: 0, thunderMaxCd: 18,
       inspectedUnitId: null,
       shakeTime: 0, shakeMag: 0,
       nextId: 1, kills: 0, lootPending: false, lootChoices: [], time: 0, leaks: 0, rewardedJade: 0,
@@ -2034,7 +2108,7 @@ const AUDIO_SRCS = {
     addFloatText(e.x, e.y - 0.065, `+${reward}`, '#f5c969', 12);
     addEffect('burst', e.x, e.y, e.isBoss ? 0.18 : 0.065, e.isBoss ? '#ff7043' : '#c084fc', 0.36);
     spawnParticles(e.x, e.y, e.isBoss ? 28 : 10, e.isBoss ? '#ff7043' : '#b388ff', 0.24, 3.2, 0.5);
-    state.dragonFury = Math.min(100, state.dragonFury + (e.isBoss ? 28 : 4.2));
+    state.dragonFury = Math.min(100, state.dragonFury + (e.isBoss ? 25 : 3.7));
 
     if (e.isBoss) {
       state.bossKills++;
@@ -2155,14 +2229,15 @@ const AUDIO_SRCS = {
       saveRunCheckpoint();
     }
     if (isEarly) {
-      state.gold += 25;
-      addFloatText(0.5, 0.24, '+25 Erken Bonus', '#f5c969', 14);
+      state.gold += 18;
+      addFloatText(0.5, 0.24, '+18 Erken Bonus', '#f5c969', 14);
     }
     state.wave++;
     state.waveActive = true;
     state.autoWaveTimer = 0;
     state.activeMutation = state.endless ? getEndlessMutation(state.wave) : null;
-    const spawnPace = state.endless ? Math.max(0.55, 1 - Math.max(0, state.wave - activeRegion.waveCount) * 0.012) : 1;
+    const campaignPace = Math.max(0.83, 1 - Math.max(0, state.wave - 2) * 0.018);
+    const spawnPace = state.endless ? Math.max(0.55, 1 - Math.max(0, state.wave - activeRegion.waveCount) * 0.012) : campaignPace;
     let hasBoss = false;
     const waveGroups = state.endless ? buildEndlessWave(state.wave, activeRegion.id) : activeWaves[state.wave - 1];
     for (const g of waveGroups) {
@@ -2403,8 +2478,8 @@ const AUDIO_SRCS = {
     addEffect('thunder', nx, ny, radius, '#5ce1e6', 0.55);
     spawnParticles(nx, ny, 24, '#5ce1e6', 0.30, 3.6, 0.5);
     state.shakeTime = 0.34; state.shakeMag = 7;
-    playSfx('thunder', 0.78, 0.03);
-    playKiai(0.36, 0.92);
+    playSkillSignature('thunder', nx);
+    playKiai(0.26, 0.92);
     for (const e of state.enemies) {
       if (distNorm({ x: nx, y: ny }, e) <= radius) {
         damageEnemy(e, baseDmg, '#5ce1e6', true, false, { dmgKind: 'magic' });
@@ -2434,8 +2509,8 @@ const AUDIO_SRCS = {
     const maxHp = getMaxGateHp();
     state.hp = Math.min(maxHp, state.hp + 3);
     addFloatText(0.5, 0.85, '+3 Tapınak Canı', '#3de0a8', 14);
-    playSfx('thunder', 0.65, 0.06);
-    playKiai(0.36, 1.05);
+    playSkillSignature('frost');
+    playKiai(0.22, 1.05);
     state.shakeTime = 0.3; state.shakeMag = 6;
     const dmg = Math.round((120 + state.wave * 26) * activeRegion.diffMult * (1 + (meta.talents.spell || 0) * 0.18));
     addFloatText(0.5, 0.40, 'BUZUL FIRTINASI! (2.5sn DONDU)', '#80deea', 15);
@@ -2466,8 +2541,7 @@ const AUDIO_SRCS = {
     const lastPt = activeRegion.path[activeRegion.path.length - 1];
     state.dragonSweep = { wp: activeRegion.path.length - 1, x: lastPt.x, y: lastPt.y, trail: [], hitIds: new Set() };
     state.shakeTime = 0.55; state.shakeMag = 8;
-    playSfx('boss', 0.72, 0.04);
-    playSfx('thunder', 0.65, 0.04);
+    playSkillSignature('dragon');
     addFloatText(0.5, 0.42, 'YEŞİM EJDERHA ÇAĞRILDI!', '#3de0a8', 17);
     unlockAch('dragon_ult');
     addDailyProgress('ults', 1);
@@ -3919,6 +3993,10 @@ const AUDIO_SRCS = {
             <span>Efektler (${Math.round(sfxVolume * 100)}%)</span>
             <input type="range" min="0" max="100" value="${Math.round(sfxVolume * 100)}" data-vol="sfx">
           </div>
+          <div class="guide-item"><strong>Yerel ana müzik</strong> — Kullanım hakkına sahip olduğun bir ses dosyasını seç. Dosya sunucuya yüklenmez.</div>
+          <input type="file" accept="audio/*" data-local-music aria-label="Yerel ana müzik seç" style="max-width:100%">
+          <button type="button" class="act-btn" data-reset-music>Varsayılan müzik</button>
+          <div data-music-status role="status">${customBgm ? 'Yerel müzik etkin.' : 'Varsayılan müzik etkin.'}</div>
         </div>
       </div>
       <div class="info-card">
@@ -3933,6 +4011,17 @@ const AUDIO_SRCS = {
           <div class="guide-item"><strong>Esc</strong>: Seçimi / Paneli iptal et</div>
         </div>
       </div>`;
+    const musicStatus = container.querySelectorAll('[data-music-status]')[0];
+    container.querySelectorAll('[data-local-music]').forEach(inp => {
+      inp.addEventListener('change', () => { if (musicStatus) chooseLocalMusic(inp.files[0], musicStatus); });
+    });
+    container.querySelectorAll('[data-reset-music]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        musicRevision++; customBgm = null; restartBgm(); initAudio();
+        if (musicStatus) musicStatus.textContent = 'Varsayılan müzik etkin.';
+        container.querySelectorAll('[data-local-music]').forEach(inp => { inp.value = ''; });
+      });
+    });
     container.querySelectorAll('input[data-vol]').forEach(inp => {
       inp.addEventListener('input', (ev) => {
         initAudio();
