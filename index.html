@@ -1388,6 +1388,32 @@ const AUDIO_SRCS = {
     } catch (_) {}
   }
 
+  // Short dry wood transient with a low body, generated once per audio context.
+  let staffSoundContext = null;
+  function playStaffContact(panX, armored) {
+    if (!sfxEnabled || !audioCtx || audioCtx.state !== 'running' || !sfxGain) return;
+    try {
+      if (staffSoundContext !== audioCtx) {
+        const rate = audioCtx.sampleRate, length = Math.floor(rate * 0.145);
+        const buffer = audioCtx.createBuffer(1, length, rate), out = buffer.getChannelData(0);
+        let seed = 38127, grain = 0;
+        for (let i = 0; i < length; i++) {
+          const t = i / rate;
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          grain += 0.21 * ((seed / 2147483648 - 1) - grain);
+          const edge = (1 - Math.exp(-t * 1100)) * Math.min(1, (length - i) / (rate * 0.014));
+          const body = 0.52 * Math.sin(2 * Math.PI * (152 * t - 135 * t * t)) * Math.exp(-t * 54);
+          const wood = 0.23 * Math.sin(2 * Math.PI * 520 * t) * Math.exp(-t * 105);
+          out[i] = edge * (body + wood + 0.58 * grain * Math.exp(-t * 165));
+        }
+        audioBuffers.staff_contact = buffer;
+        staffSoundContext = audioCtx;
+      }
+      playSfx('staff_contact', armored ? 0.52 : 0.61, 0.025, armored ? 1.09 : 0.97, panX);
+      if (armored) playSfx('metal', 0.18, 0.04, 0.93, panX);
+    } catch (_) {}
+  }
+
   // Original synthesized accents, layered over the existing licensed/locally supplied samples.
   function skillTone(type, from, to, duration, volume, delay = 0, panX = 0.5) {
     if (!audioCtx || !sfxGain || !sfxEnabled) return;
@@ -2022,6 +2048,18 @@ const AUDIO_SRCS = {
     if (isDamage && !meta.settings.damageNumbers) return;
     if (state.floatTexts.length > 55) state.floatTexts.shift();
     state.floatTexts.push({ x, y, text, color, size, isDamage, life: 0.85, maxLife: 0.85 });
+  }
+
+  // Renderer-only recoil. Never change the enemy's path, speed, or attack clock.
+  const STAFF_RECOIL_SEC = 0.24;
+  function showStaffContact(u, enemy, critical) {
+    const sign = enemy.x < u.x ? -1 : 1;
+    enemy.staffRecoil = STAFF_RECOIL_SEC;
+    enemy.staffKickX = sign * (enemy.isBoss ? 0.35 : 1);
+    enemy.staffKickY = (enemy.y < u.y ? -1 : 1) * (enemy.isBoss ? 0.34 : 1);
+    const y = enemy.y - (enemy.isFlying ? 0.04 : 0.013);
+    addEffect('staff_contact', enemy.x, y, 0.037, '#f5c969', 0.16, { sign, critical });
+    playStaffContact(enemy.x, enemy.armor >= 8);
   }
 
   function addEffect(kind, x, y, r, color, dur = 0.35, extra = null) {
@@ -2785,10 +2823,11 @@ const AUDIO_SRCS = {
         const finalDmg = Math.round(st.dmg * (isCrit ? 2.0 : 1));
 
         if (u.type === 'monk') {
-          playLayeredAttack('monk', u.level, u.ascend, u.x, target.armor >= 8);
-          if (Math.random() < (u.level === 3 ? 0.55 : 0.35)) playKiai(0.30, 0.96 - u.level * 0.03);
-          addEffect('slash_arc', u.x, u.y, 0.11, '#f5c969', 0.24, { dir: u.facing });
-          damageEnemy(target, finalDmg, '#f5c969', false, isCrit, { sourceUnit: u, dmgKind: 'physical' });
+          u.staffFacing = u.facing;
+          u.staffTargetId = target.id;
+          u.staffVertical = Math.max(-1, Math.min(1, (target.y - u.y) * 18));
+          const staffDamage = damageEnemy(target, finalDmg, '#f5c969', false, isCrit, { sourceUnit: u, dmgKind: 'physical' });
+          if (staffDamage > 0) showStaffContact(u, target, isCrit);
           if (st.vamp && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + Math.round(finalDmg * 0.35));
           applyOnHitEffects(target, st, finalDmg, u);
           if (st.shockSlam || (st.spec && st.spec.shockBonus)) {
@@ -2937,6 +2976,7 @@ const AUDIO_SRCS = {
       const e = state.enemies[i];
       if (e.hp <= 0) { state.enemies.splice(i, 1); continue; }
       if (e.hitFlash > 0) e.hitFlash -= simDt;
+      if (e.staffRecoil > 0) e.staffRecoil = Math.max(0, e.staffRecoil - simDt);
       if (e.antiHealTimer > 0) e.antiHealTimer -= simDt;
       if (e.regenPct > 0 && !(e.antiHealTimer > 0) && e.hp < e.maxHp) {
         e.hp = Math.min(e.maxHp, e.hp + e.maxHp * e.regenPct * simDt);
@@ -3197,18 +3237,35 @@ const AUDIO_SRCS = {
     const idleBreath = 1 + Math.sin(state.time * 4 + u.id) * 0.032;
 
     let offX = 0, offY = 0, rot = 0, sx = 1, sy = idleBreath, chargeGlow = 0;
-    if (u.animT > 0) {
+    if (u.type === 'monk' && u.animT > 0) {
+      // The damage lands on the original simulation tick; the animation starts at contact.
+      const progress = 1 - u.animT / u.animDur;
+      const contact = Math.pow(Math.max(0, 1 - progress), 2.45);
+      const followThrough = progress < 0.42 ? Math.sin(progress / 0.42 * Math.PI) * (1 - progress) : 0;
+      offX = u.staffFacing * size * (0.19 * contact + 0.10 * followThrough);
+      offY = size * ((u.staffVertical || 0) * 0.11 - 0.10) * contact;
+      rot = u.staffFacing * (0.43 * contact + 0.18 * followThrough);
+      sx = 1 + 0.12 * contact;
+      sy = idleBreath - 0.12 * contact;
+    } else if (u.type === 'monk' && u.staffTargetId && u.cd > 0 && u.cd < 0.13 && u.respawnTimer <= 0) {
+      // Read the previous target only; no additional targeting or damage is performed.
+      const last = state.enemies.find(e => e.id === u.staffTargetId && e.hp > 0);
+      if (last && distNorm(u, last) <= 0.18) {
+        const wind = (1 - u.cd / 0.13) ** 1.45;
+        offX = -u.facing * size * 0.09 * wind;
+        offY = size * 0.04 * wind;
+        rot = -u.facing * 0.31 * wind;
+      }
+    } else if (u.animT > 0) {
       const p = 1 - u.animT / u.animDur;
       if (p < 0.24) {
         const a = p / 0.24; chargeGlow = a;
-        if (u.type === 'monk') { offY = a * 4; offX = -a * 5 * u.facing; rot = -a * 0.22 * u.facing; sx = 1 + a * 0.10; sy = 1 - a * 0.12; }
-        else if (u.type === 'archer') { offX = -a * 8 * u.facing; rot = -a * 0.14 * u.facing; sx = 1 - a * 0.08; sy = 1 + a * 0.08; }
+        if (u.type === 'archer') { offX = -a * 8 * u.facing; rot = -a * 0.14 * u.facing; sx = 1 - a * 0.08; sy = 1 + a * 0.08; }
         else if (u.type === 'mage' || u.type === 'sage') { offY = -a * 10; sx = 1 - a * 0.06; sy = 1 + a * 0.12; }
         else { offY = -a * 6; rot = -a * 0.10; }
       } else if (p < 0.58) {
         const s = Math.sin(((p - 0.24) / 0.34) * Math.PI); chargeGlow = 1;
-        if (u.type === 'monk') { offY = -s * 18; offX = s * 14 * u.facing; rot = s * 0.42 * u.facing; sx = 1 + s * 0.16; sy = 1 - s * 0.10; }
-        else if (u.type === 'archer') { offX = s * 7 * u.facing; rot = s * 0.12 * u.facing; sx = 1 + s * 0.14; sy = 1 - s * 0.08; }
+        if (u.type === 'archer') { offX = s * 7 * u.facing; rot = s * 0.12 * u.facing; sx = 1 + s * 0.14; sy = 1 - s * 0.08; }
         else if (u.type === 'mage' || u.type === 'sage') { offY = -10 - s * 9; sx = 1 + s * 0.16; sy = 1 + s * 0.14; }
         else { offY = -6 - s * 7; rot = s * 0.18 * u.facing; sx = 1 + s * 0.12; sy = 1 + s * 0.10; }
       } else {
@@ -3296,10 +3353,19 @@ const AUDIO_SRCS = {
     ctx.restore();
   }
 
+  function staffRecoilAmount(e) {
+    if (!(e.staffRecoil > 0)) return 0;
+    const p = 1 - e.staffRecoil / STAFF_RECOIL_SEC;
+    return Math.sin(Math.min(1, p * 3.2) * Math.PI / 2) * (1 - p) ** 1.85;
+  }
+
   function drawEnemy(e) {
     const px = e.x * cw, py = e.y * ch;
     const im = IMGS[e.img];
     const size = cw * e.size;
+    const kick = staffRecoilAmount(e);
+    const kickX = kick ? kick * e.staffKickX * size * 0.27 : 0;
+    const kickY = kick ? kick * e.staffKickY * size * 0.10 : 0;
     const lift = e.isFlying ? 15 + Math.sin(state.time * 7 + e.id) * 4 : 0;
     const bob = e.isFlying ? 0 : Math.abs(Math.sin(state.time * (e.isBoss ? 5 : 9) + e.id)) * 3.5;
 
@@ -3365,14 +3431,15 @@ const AUDIO_SRCS = {
     // Sprite (zero ctx.filter!)
     if (im && im.complete && im.naturalWidth > 0) {
       ctx.save();
-      ctx.translate(px, py - size * 0.1 - bob - lift);
+      ctx.translate(px + kickX, py - size * 0.1 - bob - lift + kickY);
+      if (kick) ctx.rotate(kick * e.staffKickX * 0.28);
       ctx.scale(e.facing, 1);
       if (e.type === 'stone_golem' || e.isMini) ctx.scale(1.12, 0.94);
       if (e.type === 'spirit_warden') ctx.scale(0.95, 1.05);
       ctx.drawImage(im, -size / 2, -size / 2, size, size);
       if (e.hitFlash > 0) {
         ctx.globalCompositeOperation = 'lighter';
-        ctx.fillStyle = 'rgba(255, 240, 190, 0.42)';
+        ctx.fillStyle = e.staffRecoil > 0 ? 'rgba(255, 239, 202, 0.20)' : 'rgba(255, 240, 190, 0.42)';
         ctx.beginPath(); ctx.arc(0, 0, size * 0.36, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
@@ -3380,13 +3447,14 @@ const AUDIO_SRCS = {
 
     // Freeze / Stun Ice Crystal Overlay
     if (e.stunTimer > 0) {
-      const cy = py - size * 0.12 - bob - lift;
+      const cy = py - size * 0.12 - bob - lift + kickY;
+      const iceX = px + kickX;
       ctx.save();
       ctx.fillStyle = 'rgba(92, 225, 230, 0.28)';
       ctx.strokeStyle = '#e0fcff'; ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.moveTo(px, cy - size * 0.36); ctx.lineTo(px + size * 0.26, cy);
-      ctx.lineTo(px, cy + size * 0.34); ctx.lineTo(px - size * 0.26, cy);
+      ctx.moveTo(iceX, cy - size * 0.36); ctx.lineTo(iceX + size * 0.26, cy);
+      ctx.lineTo(iceX, cy + size * 0.34); ctx.lineTo(iceX - size * 0.26, cy);
       ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.restore();
     }
@@ -3399,8 +3467,11 @@ const AUDIO_SRCS = {
     const lift = e.isFlying ? 15 + Math.sin(state.time * 7 + e.id) * 4 : 0;
     const bob = e.isFlying ? 0 : Math.abs(Math.sin(state.time * (e.isBoss ? 5 : 9) + e.id)) * 3.5;
     const bw = Math.max(16, size * (e.isBoss ? 0.95 : 0.74)), bh = e.isBoss ? 6 : 4;
-    const px = Math.max(bw / 2 + 2, Math.min(cw - bw / 2 - 2, e.x * cw));
-    const by = Math.max(4, e.y * ch - size * 0.61 - bob - lift);
+    const kick = staffRecoilAmount(e);
+    const dx = kick ? kick * e.staffKickX * size * 0.27 : 0;
+    const dy = kick ? kick * e.staffKickY * size * 0.10 : 0;
+    const px = Math.max(bw / 2 + 2, Math.min(cw - bw / 2 - 2, e.x * cw + dx));
+    const by = Math.max(4, e.y * ch - size * 0.61 - bob - lift + dy);
     const ratio = Math.min(1, Math.max(0, e.hp / e.maxHp));
     ctx.save();
     ctx.fillStyle = '#101318';
@@ -3616,6 +3687,29 @@ const AUDIO_SRCS = {
         ctx.lineTo(fxX + 14, fxY * 0.67); ctx.lineTo(fxX, fxY); ctx.stroke();
         ctx.beginPath(); ctx.arc(fxX, fxY, fx.r * cw * (0.35 + 0.65 * t), 0, Math.PI * 2);
         ctx.strokeStyle = `rgba(92,225,230,${1 - t})`; ctx.lineWidth = 3.5; ctx.stroke();
+      } else if (fx.kind === 'staff_contact' && fx.extra) {
+        // A brief directional trace, not a full-screen flash or a text overlay.
+        const radius = Math.max(7, fx.r * cw) * (0.75 + 0.45 * t);
+        ctx.translate(fxX, fxY);
+        ctx.scale(fx.extra.sign, 1);
+        ctx.globalAlpha = (1 - t) ** 1.55;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = fx.color;
+        ctx.lineWidth = fx.extra.critical ? 3.3 : 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-radius * 0.95, -radius * 0.63);
+        ctx.quadraticCurveTo(radius * 0.21, -radius * 0.51, radius * 0.71, radius * 0.32);
+        ctx.stroke();
+        for (let i = 0; i < 3; i++) {
+          const angle = -0.72 + i * 0.71;
+          const reach = radius * (0.46 + t * 0.58);
+          const x = Math.cos(angle) * reach, y = Math.sin(angle) * reach;
+          ctx.strokeStyle = i === 1 ? '#fff1cc' : fx.color;
+          ctx.lineWidth = i === 1 ? 1.9 : 1.2;
+          ctx.beginPath();
+          ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(angle) * radius * 0.28, y + Math.sin(angle) * radius * 0.28);
+          ctx.stroke();
+        }
       } else if (fx.kind === 'slash_arc' && fx.extra) {
         const dir = fx.extra.dir;
         ctx.translate(fxX, fxY - 8);
