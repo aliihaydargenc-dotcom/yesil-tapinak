@@ -1414,6 +1414,38 @@ const AUDIO_SRCS = {
     } catch (_) {}
   }
 
+  // Two short, low-register notes instead of a high-pitched swoosh and voice.
+  let sageSoundContext = null;
+  function playSageNote(stage, panX) {
+    if (!sfxEnabled || !audioCtx || audioCtx.state !== 'running' || !sfxGain) return;
+    try {
+      if (sageSoundContext !== audioCtx) {
+        const rate = audioCtx.sampleRate;
+        for (const [key, seconds, root, companion, decay] of [
+          ['sage_cast_soft', 0.235, 220, 329.63, 14],
+          ['sage_impact_soft', 0.26, 130.81, 196, 13]
+        ]) {
+          const length = Math.ceil(rate * seconds);
+          const buffer = audioCtx.createBuffer(1, length, rate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < length; i++) {
+            const t = i / rate;
+            const attack = Math.sin(Math.min(1, t / 0.038) * Math.PI / 2) ** 2;
+            const release = Math.min(1, (length - i - 1) / (rate * 0.040));
+            const fundamental = 0.66 * Math.sin(2 * Math.PI * root * t);
+            const harmony = 0.23 * Math.sin(2 * Math.PI * companion * t);
+            const air = 0.055 * Math.sin(2 * Math.PI * root * 2 * t) * Math.exp(-t * 22);
+            data[i] = attack * release * Math.exp(-t * decay) * (fundamental + harmony + air);
+          }
+          audioBuffers[key] = buffer;
+        }
+        sageSoundContext = audioCtx;
+      }
+      playSfx(stage === 'impact' ? 'sage_impact_soft' : 'sage_cast_soft',
+        stage === 'impact' ? 0.32 : 0.27, 0, 1, panX);
+    } catch (_) {}
+  }
+
   // Original synthesized accents, layered over the existing licensed/locally supplied samples.
   function skillTone(type, from, to, duration, volume, delay = 0, panX = 0.5) {
     if (!audioCtx || !sfxGain || !sfxEnabled) return;
@@ -1479,9 +1511,7 @@ const AUDIO_SRCS = {
       playSfx('magic', 0.26 + level * 0.04, 0.07, pitchDrop, panX);
       if (level === 3) playSfx('chime', 0.22, 0.06, 1.15, panX);
     } else if (type === 'sage') {
-      playSfx('magic', 0.36, 0.06, pitchDrop, panX);
-      if (level >= 2) playSfx('swoosh_hi', 0.30, 0.06, 1.1, panX);
-      if (level === 3) playSfx('hit_sub', 0.34, 0.05, 0.86, panX, 0.03);
+      playSageNote('cast', panX);
     } else if (type === 'dragon') {
       playSfx('swoosh_hi', 0.42, 0.06, pitchDrop, panX);
       playSfx('metal', 0.34, 0.07, 1.05, panX);
@@ -2765,7 +2795,8 @@ const AUDIO_SRCS = {
       sk.t += simDt;
       if (!sk.impacted && sk.t >= sk.dur * 0.62) {
         sk.impacted = true;
-        playSfx('slash', 0.44, 0.12);
+        if (sk.sourceUnit?.type === 'sage') playSageNote('impact', sk.tx);
+        else playSfx('slash', 0.44, 0.12);
         addEffect('burst', sk.tx, sk.ty, sk.splash, sk.color, 0.38);
         spawnParticles(sk.tx, sk.ty, 16, '#ffd54f', 0.25, 3.2, 0.48);
         for (const e of state.enemies) {
@@ -2889,7 +2920,6 @@ const AUDIO_SRCS = {
           });
         } else if (u.type === 'sage') {
           playLayeredAttack('sage', u.level, u.ascend, u.x);
-          if (Math.random() < 0.38) playKiai(0.28, 1.04);
           addEffect('cast_sigil', u.x, u.y, 0.10, '#b388ff', 0.42);
           const swCount = (st.spec && st.spec.swordCount) ? st.spec.swordCount : (st.spec && st.spec.executeBoss ? 1 : (u.level >= 2 ? 3 : 2));
           const spR = def.splash[u.level - 1] * (st.spec && st.spec.splashMult ? st.spec.splashMult : 1);
