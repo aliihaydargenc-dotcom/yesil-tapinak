@@ -1307,7 +1307,7 @@ const AUDIO_SRCS = {
       sfxGain.gain.value = sfxEnabled ? sfxVolume : 0;
       sfxGain.connect(masterComp);
     }
-    if (audioCtx.state === 'suspended') {
+    if (audioCtx.state !== 'running' && audioCtx.state !== 'closed') {
       try { await audioCtx.resume(); } catch (_) {}
     }
     if (audioInitialized) { startBgm(); return; }
@@ -1414,36 +1414,38 @@ const AUDIO_SRCS = {
     } catch (_) {}
   }
 
-  // Two short, low-register notes instead of a high-pitched swoosh and voice.
+  // Soft mallet-like midrange designed to read on small speakers.
   let sageSoundContext = null;
-  function playSageNote(stage, panX) {
-    if (!sfxEnabled || !audioCtx || audioCtx.state !== 'running' || !sfxGain) return;
+  function playSageNote(stage, panX, delaySec = 0) {
+    if (!sfxEnabled || sfxVolume <= 0 || !audioCtx || audioCtx.state !== 'running' || !sfxGain) return false;
     try {
       if (sageSoundContext !== audioCtx) {
         const rate = audioCtx.sampleRate;
         for (const [key, seconds, root, companion, decay] of [
-          ['sage_cast_soft', 0.235, 220, 329.63, 14],
-          ['sage_impact_soft', 0.26, 130.81, 196, 13]
+          ['sage_cast_soft', 0.32, 349.23, 523.25, 10],
+          ['sage_impact_soft', 0.36, 293.66, 440, 8.2]
         ]) {
           const length = Math.ceil(rate * seconds);
           const buffer = audioCtx.createBuffer(1, length, rate);
           const data = buffer.getChannelData(0);
           for (let i = 0; i < length; i++) {
             const t = i / rate;
-            const attack = Math.sin(Math.min(1, t / 0.038) * Math.PI / 2) ** 2;
+            const attack = Math.sin(Math.min(1, t / 0.019) * Math.PI / 2) ** 2;
             const release = Math.min(1, (length - i - 1) / (rate * 0.040));
-            const fundamental = 0.66 * Math.sin(2 * Math.PI * root * t);
-            const harmony = 0.23 * Math.sin(2 * Math.PI * companion * t);
-            const air = 0.055 * Math.sin(2 * Math.PI * root * 2 * t) * Math.exp(-t * 22);
-            data[i] = attack * release * Math.exp(-t * decay) * (fundamental + harmony + air);
+            const fundamental = 0.55 * Math.sin(2 * Math.PI * root * t);
+            const harmony = 0.25 * Math.sin(2 * Math.PI * companion * t + 0.3);
+            const wood = 0.21 * Math.sin(2 * Math.PI * root * 2 * t) * Math.exp(-t * 15);
+            const tap = 0.075 * Math.sin(2 * Math.PI * companion * 2 * t) * Math.exp(-t * 30);
+            data[i] = attack * release * Math.exp(-t * decay) * (fundamental + harmony + wood + tap);
           }
           audioBuffers[key] = buffer;
         }
         sageSoundContext = audioCtx;
       }
       playSfx(stage === 'impact' ? 'sage_impact_soft' : 'sage_cast_soft',
-        stage === 'impact' ? 0.58 : 0.47, 0, 1, panX);
-    } catch (_) {}
+        stage === 'impact' ? 0.74 : 0.65, 0, 1, 0.5 + (panX - 0.5) * 0.50, delaySec);
+      return true;
+    } catch (_) { return false; }
   }
 
   // Original synthesized accents, layered over the existing licensed/locally supplied samples.
@@ -4173,6 +4175,8 @@ const AUDIO_SRCS = {
             <span>Efektler (${Math.round(sfxVolume * 100)}%)</span>
             <input type="range" min="0" max="100" value="${Math.round(sfxVolume * 100)}" data-vol="sfx">
           </div>
+          <button type="button" class="act-btn" data-sage-audition>Kâhin sesini dene</button>
+          <div data-sage-audio-status role="status"></div>
           <div class="guide-item"><strong>Yerel ana müzik</strong> — Kullanım hakkına sahip olduğun bir ses dosyasını seç. Dosya sunucuya yüklenmez.</div>
           <input type="file" accept="audio/*" data-local-music aria-label="Yerel ana müzik seç" style="max-width:100%">
           <button type="button" class="act-btn" data-reset-music>Varsayılan müzik</button>
@@ -4200,6 +4204,27 @@ const AUDIO_SRCS = {
       document.querySelectorAll('[data-damage-numbers]').forEach(input => { input.checked = ev.target.checked; });
       if (!ev.target.checked) state.floatTexts = state.floatTexts.filter(f => !f.isDamage);
       saveMeta();
+    });
+    const sageStatus = container.querySelector('[data-sage-audio-status]');
+    const testSage = container.querySelector('[data-sage-audition]');
+    testSage.addEventListener('click', async () => {
+      if (!sfxEnabled || sfxVolume <= 0) {
+        sageStatus.textContent = 'Efektler kapalı. Önce Efektler sesini aç.';
+        return;
+      }
+      testSage.disabled = true;
+      // Resume from this direct tap; don't wait for unrelated assets to decode.
+      void initAudio();
+      try {
+        if (audioCtx?.state !== 'running') await audioCtx?.resume();
+        const played = playSageNote('cast', 0.5);
+        if (played) playSageNote('impact', 0.5, 0.29);
+        sageStatus.textContent = played ? 'Büyü ve darbe sesi çalındı.' : 'Tarayıcı ses çıkışını başlatamadı.';
+      } catch (_) {
+        sageStatus.textContent = 'Tarayıcı ses çıkışını başlatamadı.';
+      } finally {
+        setTimeout(() => { testSage.disabled = false; }, 720);
+      }
     });
     const musicStatus = container.querySelectorAll('[data-music-status]')[0];
     container.querySelectorAll('[data-local-music]').forEach(inp => {
@@ -4962,6 +4987,7 @@ const AUDIO_SRCS = {
   function togglePause() {
     if (!state.started || state.ended || state.lootPending || startModal.style.display === 'flex' || infoModal.style.display === 'flex') return;
     state.paused = !state.paused;
+    if (!state.paused && audioCtx && audioCtx.state !== 'running') void initAudio();
     btnPause.classList.toggle('active', state.paused);
     btnPause.innerHTML = state.paused
       ? '<svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><path d="M7 5L19 12L7 19V5Z" fill="currentColor"/></svg>'
