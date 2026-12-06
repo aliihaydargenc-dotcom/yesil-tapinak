@@ -630,6 +630,34 @@ button:focus-visible, summary:focus-visible { outline:2px solid var(--jade); out
 #battle-info #mut-banner { position:static; transform:none; white-space:normal; border-radius:8px; max-width:100%; }
 #battle-info #hazard-badge { white-space:normal; text-align:left; }
 #battle-info summary:focus-visible { outline:2px solid var(--jade); outline-offset:2px; }
+
+/* V7 preview: keep battle UI out of the map. */
+#top-hud { position: relative; flex: 0 0 auto; }
+#canvas-wrap { min-height: 0; }
+#boss-bar-wrap {
+  position: relative; flex: 0 0 auto; top: auto; left: auto; transform: none;
+  width: auto; margin: 0 7px 4px; padding: 4px 8px; box-shadow: none;
+}
+#boss-bar-title { margin-bottom: 2px; font-size: 10px; }
+#boss-name-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#boss-hp-label { flex-shrink: 0; padding-left: 8px; }
+#boss-bar-track { height: 4px; }
+#game-shell.boss-strip-open #battle-info, #game-shell.boss-strip-open #relic-bar { top: 70px; }
+#boss-bar-wrap.is-incoming #boss-bar-fill { width: 100%; background: #e1a552; }
+#boss-bar-wrap.is-incoming #boss-hp-label { color: #f5c969; }
+#unit-panel {
+  position: relative; flex: 0 0 auto; bottom: auto; left: auto; right: auto;
+  margin: 3px 7px; padding: 5px 8px; box-shadow: none;
+  max-height: min(27dvh, 190px); overflow: auto; overscroll-behavior: contain;
+}
+#unit-panel .up-avatar { width: 30px; height: 30px; }
+#unit-panel .btn-close-sm { min-width: 30px; min-height: 30px; }
+#side-inspector-slot { flex: 0 0 auto; }
+@media (min-width: 960px) {
+  #unit-panel { margin: 7px 10px; padding: 9px; max-height: 34dvh; }
+}
+#damage-numbers-toggle { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+#damage-numbers-toggle input { accent-color: var(--jade); }
 </style>
 </head>
 <body>
@@ -699,7 +727,9 @@ button:focus-visible, summary:focus-visible { outline:2px solid var(--jade); out
       <div id="hint-banner" role="status"></div>
       <button id="pause-overlay" hidden>Oyun duraklatıldı · Devam et</button>
 
-      <!-- Unit Inspector Drawer -->
+    </div>
+
+    <!-- Unit Inspector Drawer -->
       <div id="unit-panel">
         <div class="up-head">
           <div class="up-title">
@@ -716,7 +746,6 @@ button:focus-visible, summary:focus-visible { outline:2px solid var(--jade); out
         <div id="up-equip-row" class="up-equip-row"></div>
         <div id="up-actions" class="up-actions"></div>
       </div>
-    </div>
 
     <!-- Bottom Control Deck -->
     <div id="bottom-deck">
@@ -887,6 +916,7 @@ button:focus-visible, summary:focus-visible { outline:2px solid var(--jade); out
       <button id="d-tab-ency" class="tab-btn">Ansiklopedi</button>
       <button id="d-tab-audio" class="tab-btn">Ses &amp; Tuşlar</button>
     </div>
+    <div id="side-inspector-slot"></div>
     <div id="side-panel-body" class="sp-body"></div>
   </aside>
 </div>
@@ -1469,7 +1499,7 @@ const AUDIO_SRCS = {
       relic_start: 0, refund: 0, early_dragon: 0
     },
     daily: { date: '', stats: {}, claimed: [] },
-    settings: { bgmEnabled: true, sfxEnabled: true, bgmVolume: 0.34, sfxVolume: 0.75, autoWave: false }
+    settings: { bgmEnabled: true, sfxEnabled: true, bgmVolume: 0.34, sfxVolume: 0.75, autoWave: false, damageNumbers: false }
   };
 
   let meta = JSON.parse(JSON.stringify(DEFAULT_META));
@@ -1988,9 +2018,10 @@ const AUDIO_SRCS = {
 
 
   // === COMBAT, HAZARDS, TARGETING & SIMULATION ENGINE ===
-  function addFloatText(x, y, text, color, size = 12) {
+  function addFloatText(x, y, text, color, size = 12, isDamage = false) {
+    if (isDamage && !meta.settings.damageNumbers) return;
     if (state.floatTexts.length > 55) state.floatTexts.shift();
-    state.floatTexts.push({ x, y, text, color, size, life: 0.85, maxLife: 0.85 });
+    state.floatTexts.push({ x, y, text, color, size, isDamage, life: 0.85, maxLife: 0.85 });
   }
 
   function addEffect(kind, x, y, r, color, dur = 0.35, extra = null) {
@@ -2155,7 +2186,7 @@ const AUDIO_SRCS = {
       e.y - 0.035,
       isCrit ? `${dmg}!` : `-${dmg}`,
       isCrit ? '#ffd54f' : color,
-      isCrit ? 15 : (e.isBoss ? 14 : 11)
+      isCrit ? 15 : (e.isBoss ? 14 : 11), true
     );
 
     if (e.hp <= 0) {
@@ -2247,7 +2278,6 @@ const AUDIO_SRCS = {
     state.spawnTimer = 0.2;
     if (hasBoss) {
       playSfx('boss', 0.68, 0.03);
-      addFloatText(0.5, 0.20, 'BOSS GELİYOR!', '#ff7043', 18);
       state.shakeTime = 0.36; state.shakeMag = 6;
     } else {
       playSfx('coin', 0.45, 0.05);
@@ -3017,7 +3047,7 @@ const AUDIO_SRCS = {
                 const reduce = Math.min(0.65, (sp && sp.dmgReduce ? sp.dmgReduce : 0) + (st.dmgReduceBonus || 0));
                 const taken = Math.max(2, Math.round(e.dmg * 1.4 * (1 - reduce)));
                 u.hp -= taken;
-                addFloatText(u.x, u.y - 0.04, `-${taken}`, '#ff5252', 13);
+                addFloatText(u.x, u.y - 0.04, `-${taken}`, '#ff5252', 13, true);
                 if (u.hp <= 0) { u.respawnTimer = 6.2; addFloatText(u.x, u.y - 0.06, 'Sersemledi', '#ffb74d', 12); }
               }
             }
@@ -3027,8 +3057,6 @@ const AUDIO_SRCS = {
         e.bossSkillCd -= simDt;
         if (e.bossSkillCd <= 0) {
           e.bossSkillCd = 6.5; e.bossTelegraph = 1.1;
-          const warn = e.bossKind === 'frost' ? 'BUZUL DALGASI!' : (e.bossKind === 'emperor' ? 'GÖLGE ÇAĞRISI!' : 'ALEV DALGASI!');
-          addFloatText(e.x, e.y - 0.08, warn, '#ff5252', 14);
           continue;
         }
       }
@@ -3062,7 +3090,7 @@ const AUDIO_SRCS = {
           const reduce = Math.min(0.65, (sp && sp.dmgReduce ? sp.dmgReduce : 0) + (st.dmgReduceBonus || 0));
           const taken = Math.max(2, Math.round(e.dmg * (1 - reduce)));
           blocker.hp -= taken;
-          addFloatText(blocker.x, blocker.y - 0.04, `-${taken}`, '#ff8a80', 11);
+          addFloatText(blocker.x, blocker.y - 0.04, `-${taken}`, '#ff8a80', 11, true);
           if (blocker.hp <= 0) {
             blocker.respawnTimer = 6.2;
             addFloatText(blocker.x, blocker.y - 0.06, 'Yenileniyor', '#ffb74d', 12);
@@ -3363,14 +3391,27 @@ const AUDIO_SRCS = {
       ctx.restore();
     }
 
-    const bw = size * (e.isBoss ? 0.95 : 0.72), bh = e.isBoss ? 6 : 4;
-    const by = py - size * 0.56 - bob - lift;
-    ctx.fillStyle = 'rgba(0,0,0,0.74)'; ctx.fillRect(px - bw / 2, by, bw, bh);
-    ctx.fillStyle = e.burnTimer > 0 ? '#ff8a50' : (e.isBoss ? '#ff3d00' : (e.isFlying ? '#5ce1e6' : '#ef5350'));
-    ctx.fillRect(px - bw / 2, by, bw * Math.max(0, e.hp / e.maxHp), bh);
+    ctx.restore();
+  }
 
+  function drawEnemyHealthBar(e) {
+    const size = cw * e.size;
+    const lift = e.isFlying ? 15 + Math.sin(state.time * 7 + e.id) * 4 : 0;
+    const bob = e.isFlying ? 0 : Math.abs(Math.sin(state.time * (e.isBoss ? 5 : 9) + e.id)) * 3.5;
+    const bw = Math.max(16, size * (e.isBoss ? 0.95 : 0.74)), bh = e.isBoss ? 6 : 4;
+    const px = Math.max(bw / 2 + 2, Math.min(cw - bw / 2 - 2, e.x * cw));
+    const by = Math.max(4, e.y * ch - size * 0.61 - bob - lift);
+    const ratio = Math.min(1, Math.max(0, e.hp / e.maxHp));
+    ctx.save();
+    ctx.fillStyle = '#101318';
+    ctx.fillRect(px - bw / 2 - 1, by - 1, bw + 2, bh + 2);
+    ctx.strokeStyle = 'rgba(245, 239, 225, 0.78)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(px - bw / 2 - 0.5, by - 0.5, bw + 1, bh + 1);
+    ctx.fillStyle = e.burnTimer > 0 ? '#ff9e62' : (e.isBoss ? '#ff743e' : (e.isFlying ? '#5ce1e6' : '#ff6668'));
+    ctx.fillRect(px - bw / 2, by, bw * ratio, bh);
     if (e.antiHealTimer > 0) {
-      ctx.fillStyle = '#b388ff';
+      ctx.fillStyle = '#d1b4ff';
       ctx.font = '900 9px Inter, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('✕', px + bw / 2 + 5, by + 4);
     }
@@ -3674,6 +3715,8 @@ const AUDIO_SRCS = {
       ctx.restore();
     }
 
+    // Health is drawn above effects, selection ghosts and optional damage numbers.
+    for (const e of state.enemies) if (e.hp > 0) drawEnemyHealthBar(e);
     ctx.restore();
   }
 
@@ -3775,6 +3818,19 @@ const AUDIO_SRCS = {
   const mTabAudio = document.getElementById('m-tab-audio');
 
   const sidePanelBody = document.getElementById('side-panel-body');
+  const sideInspectorSlot = document.getElementById('side-inspector-slot');
+  const compactInspectorSlot = document.getElementById('game-shell');
+  const deck = document.getElementById('bottom-deck');
+  const desktopLayout = window.matchMedia('(min-width: 960px)');
+
+  function placeInspector() {
+    const destination = desktopLayout.matches ? sideInspectorSlot : compactInspectorSlot;
+    if (unitPanel.parentElement === destination) return;
+    const focus = unitPanel.contains(document.activeElement) ? document.activeElement : null;
+    if (desktopLayout.matches) destination.appendChild(unitPanel);
+    else destination.insertBefore(unitPanel, deck);
+    if (focus) focus.focus({ preventScroll: true });
+  }
   const spRegionTag = document.getElementById('sp-region-tag');
   const dTabLive = document.getElementById('d-tab-live');
   const dTabEncy = document.getElementById('d-tab-ency');
@@ -3793,8 +3849,8 @@ const AUDIO_SRCS = {
 
   function resizeCanvas() {
     const rect = canvas.parentElement.getBoundingClientRect();
-    cw = Math.max(200, rect.width);
-    ch = Math.max(300, rect.height);
+    cw = Math.max(1, rect.width);
+    ch = Math.max(1, rect.height);
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
@@ -4000,6 +4056,10 @@ const AUDIO_SRCS = {
         </div>
       </div>
       <div class="info-card">
+        <div class="info-card-title">Savaş Görünümü</div>
+        <div class="info-card-body"><label id="damage-numbers-toggle"><input type="checkbox" data-damage-numbers ${meta.settings.damageNumbers ? 'checked' : ''}> Hasar sayılarını göster</label></div>
+      </div>
+      <div class="info-card">
         <div class="info-card-title">Klavye Kısayolları &amp; İpuçları</div>
         <div class="info-card-body">
           <div class="guide-item"><strong>1 - 6</strong>: Birim kartı seç</div>
@@ -4011,6 +4071,12 @@ const AUDIO_SRCS = {
           <div class="guide-item"><strong>Esc</strong>: Seçimi / Paneli iptal et</div>
         </div>
       </div>`;
+    container.querySelector('[data-damage-numbers]').addEventListener('change', ev => {
+      meta.settings.damageNumbers = ev.target.checked;
+      document.querySelectorAll('[data-damage-numbers]').forEach(input => { input.checked = ev.target.checked; });
+      if (!ev.target.checked) state.floatTexts = state.floatTexts.filter(f => !f.isDamage);
+      saveMeta();
+    });
     const musicStatus = container.querySelectorAll('[data-music-status]')[0];
     container.querySelectorAll('[data-local-music]').forEach(inp => {
       inp.addEventListener('change', () => { if (musicStatus) chooseLocalMusic(inp.files[0], musicStatus); });
@@ -4217,15 +4283,23 @@ const AUDIO_SRCS = {
       }
     }
 
-    // Boss HP Bar (always smooth)
-    const boss = state.enemies.find(e => e.isBoss);
-    if (boss) {
-      bossBarWrap.style.display = 'block';
-      bossNameLabel.textContent = boss.name;
-      bossHpLabel.textContent = `${Math.max(0, Math.ceil(boss.hp))} / ${boss.maxHp}`;
-      bossBarFill.style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
-    } else {
-      bossBarWrap.style.display = 'none';
+    // Put the active or incoming boss above the canvas, never on its sprite.
+    const boss = state.enemies.find(e => e.isBoss && e.hp > 0);
+    const incoming = !boss && state.spawnQueue.find(e => ENEMY_DEFS[e.type]?.isBoss);
+    const bossVisible = Boolean((boss || incoming) && state.started && !state.ended && startModal.style.display === 'none');
+    bossBarWrap.style.display = bossVisible ? 'block' : 'none';
+    compactInspectorSlot.classList.toggle('boss-strip-open', bossVisible);
+    if (bossVisible) {
+      bossBarWrap.classList.toggle('is-incoming', !boss);
+      const name = boss?.name || ENEMY_DEFS[incoming.type].name;
+      const warning = boss?.bossTelegraph > 0
+        ? (boss.bossKind === 'frost' ? 'Buzul dalgası' : boss.bossKind === 'emperor' ? 'Gölge çağrısı' : 'Alev dalgası')
+        : '';
+      const label = warning ? `${name} · ${warning}` : name;
+      const hp = boss ? `${Math.max(0, Math.ceil(boss.hp))} / ${boss.maxHp}` : 'Yaklaşıyor';
+      if (bossNameLabel.textContent !== label) bossNameLabel.textContent = label;
+      if (bossHpLabel.textContent !== hp) bossHpLabel.textContent = hp;
+      bossBarFill.style.width = boss ? `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%` : '100%';
     }
 
     // Bag Drawer (rebuilt ONLY on state change)
@@ -5013,13 +5087,15 @@ const AUDIO_SRCS = {
     closeMobileInfoIfDesktop();
   });
   if (window.matchMedia) {
-    window.matchMedia('(min-width: 960px)').addEventListener('change', closeMobileInfoIfDesktop);
+    desktopLayout.addEventListener('change', () => { placeInspector(); closeMobileInfoIfDesktop(); });
   }
 
   window.addEventListener('load', () => {
     ensureDailyState();
     state = createFreshState();
+    placeInspector();
     resizeCanvas();
+    if (window.ResizeObserver) new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
     setStartTab('maps');
     syncHud(true);
     renderPanelTab(sidePanelBody, desktopTab);
