@@ -47,3 +47,6 @@ Node.js 18+ ile `npm test` komutu sözdizimi, mevcut regresyonlar, varlık yolla
 V8 ikinci aşama: sabit 60 Hz simülasyon adımı, bağımsız savaş matematiği, ön plan can barları, sınırlı savaş metni, 24 ses kanalı üst sınırı ve ses düğümü temizliği. Canvas 2D ve mevcut varlıklar korunur. Sabit adım 60 FPS garantisi değildir.
 
 GitHub Actions ayrıca Chromium'da 390×844 ve 1366×900 ekranlarda açılış, birim yerleştirme, dalga, duraklatma ve dalga sınırı kaydını test eder. Tarayıcı testinin Playwright bağımlılığı yalnız CI için kurulur; oyun çalışma zamanı bağımlılıksızdır.
+
+## V9 önizleme (production dışı)
+WebGL2 harita dokusu ve tek draw-call ortam parçacıkları, Canvas2D taktik çizimleriyle birlikte çalışır. GPU bağlamı kaybolursa otomatik Canvas2D geri dönüşü yapılır. `?renderer=canvas` zorunlu geri dönüş; `?debug=1` sınırlı örneklemli FPS/p95 göstergesi. Yeni düşman yürüyüş deformasyonu ve mevcut örneklerden hazırlanan skill ses katmanları. Gerçek cihaz performansı, ses kalitesi ve yeni sprite sheet üretimi doğrulanmış değildir. Headless Chromium SwiftShader testi donanım GPU ölçümü değildir.

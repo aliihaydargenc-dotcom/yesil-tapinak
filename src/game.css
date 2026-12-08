@@ -625,3 +625,9 @@ button:focus-visible, summary:focus-visible { outline:2px solid var(--jade); out
 #boss-bar-title { font-size:10px;margin-bottom:2px;gap:5px; }
 #boss-bar-track { height:5px; }
 @media (prefers-reduced-motion:reduce){#boss-bar-fill{transition:none;}}
+
+/* GPU background and transparent gameplay canvas share a single viewport. */
+#gpu-canvas{position:absolute;inset:0;pointer-events:none;}
+#gpu-canvas[hidden],#frame-metrics[hidden]{display:none;}
+#game-canvas{position:relative;z-index:0;}
+#frame-metrics{position:absolute;bottom:5px;left:5px;z-index:24;background:#081411dc;color:#c9f8e3;font:10px monospace;padding:3px 5px;border-radius:4px;pointer-events:none;}

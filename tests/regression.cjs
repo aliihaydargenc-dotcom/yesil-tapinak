@@ -9,6 +9,8 @@ const modules = {
   ...await import('../src/game-data.mjs'),
   ...await import('../src/renderer.mjs'),
   ...await import('../src/frame-clock.mjs'),
+  ...await import('../src/gpu-scene.mjs'),
+  ...await import('../src/frame-metrics.mjs'),
   ...await import('../src/battle-math.mjs'),
   enemyProgress: (await import('../src/battle-math.mjs')).getEnemyProgress
 };
@@ -218,5 +220,6 @@ assert.equal(g.state.floatTexts.length,1);assert.equal(g.state.floatTexts[0].cou
 for(let i=0;i<100;i++)g.addFloatText(.4,.5,'+'+i,'#fff');
 assert(g.state.floatTexts.length<=24);
 console.log('PASS fixed clock, catch-up, combat text budget');
+const metrics=modules.createFrameMetrics(4);for(let i=0;i<=6;i++)metrics.sample(i*20);assert.equal(metrics.summary().samples,4);assert.equal(metrics.summary().fps,50);assert.equal(metrics.summary().p95,20);assert.equal(modules.createGpuScene(null),null);console.log('PASS bounded metrics and unavailable GPU fallback');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1,5 +1,5 @@
 /** Canvas renderer. The simulation owns state; the renderer receives a frame snapshot. */
-export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNearestValidPad, getFrame }) {
+export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNearestValidPad, getFrame, drawBackground = () => false }) {
   let cw, ch, state, activeRegion, activePads;
   // === RENDERER (60 FPS, Zero ctx.filter, Custom Hazard & New Enemy Visuals) ===
   function drawShieldEmblem(px, py, r, strokeCol, fillCol) {
@@ -202,7 +202,8 @@ export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNea
     if (im && im.complete && im.naturalWidth > 0) {
       ctx.save();
       ctx.translate(px, py - size * 0.1 - bob - lift);
-      ctx.scale(e.facing, 1);
+      const stride=e.isFlying||e.stunTimer>0||e.blockedBy?0:Math.sin(state.time*(e.isBoss?5:9)+e.id)*.025;
+      ctx.scale(e.facing*(1+stride),1-stride);
       if (e.type === 'stone_golem' || e.isMini) ctx.scale(1.12, 0.94);
       if (e.type === 'spirit_warden') ctx.scale(0.95, 1.05);
       ctx.drawImage(im, -size / 2, -size / 2, size, size);
@@ -253,12 +254,17 @@ export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNea
 
   function render() {
     ({ cw, ch, state, activeRegion, activePads } = getFrame());
+    const mapIm=IMGS[activeRegion.imgKey];
+    const gpuActive=drawBackground(mapIm,state.ambient,activeRegion);
+    ctx.clearRect(0,0,cw,ch);
     ctx.save();
-    if (state.shakeTime > 0) { const mag = Math.min(3, state.shakeMag); ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2); }
-
-    const mapIm = IMGS[activeRegion.imgKey];
-    if (mapIm && mapIm.complete && mapIm.naturalWidth > 0) ctx.drawImage(mapIm, 0, 0, cw, ch);
-    else { ctx.fillStyle = '#101d1a'; ctx.fillRect(0, 0, cw, ch); }
+    if(!gpuActive){
+      if(mapIm&&mapIm.complete&&mapIm.naturalWidth>0)ctx.drawImage(mapIm,0,0,cw,ch);
+      else {ctx.fillStyle='#101d1a';ctx.fillRect(0,0,cw,ch);}
+      for(const p of state.ambient){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle=p.isLeaf?activeRegion.leafCol:activeRegion.ambientCol;
+        ctx.beginPath();ctx.arc(p.x*cw,p.y*ch,p.r,0,Math.PI*2);ctx.fill();ctx.restore();}
+    }
+    if(state.shakeTime>0){const mag=Math.min(3,state.shakeMag);ctx.translate((Math.random()-.5)*mag*2,(Math.random()-.5)*mag*2);}
 
     // Pre-wave animated path flow
     if (!state.waveActive && !state.ended) {
@@ -531,14 +537,6 @@ export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNea
       }
       const im = IMGS[`${state.draggingCard}_1`];
       if (im && im.complete) { const s = cw * 0.15; ctx.globalAlpha = snap ? 0.92 : 0.6; ctx.drawImage(im, gx - s / 2, gy - s * 0.62, s, s); }
-      ctx.restore();
-    }
-
-    // Ambient region particles
-    for (const p of state.ambient) {
-      ctx.save(); ctx.globalAlpha = 0.55;
-      ctx.fillStyle = p.isLeaf ? activeRegion.leafCol : activeRegion.ambientCol;
-      ctx.beginPath(); ctx.arc(p.x * cw, p.y * ch, p.r, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 

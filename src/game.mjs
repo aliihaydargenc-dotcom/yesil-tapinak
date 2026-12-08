@@ -1,6 +1,8 @@
 import { ASSET_SRCS, AUDIO_SRCS } from './assets.mjs';
 import { DIFFICULTIES, TARGET_MODES, ENDLESS_MUTATIONS, REGIONS, UNIT_DEFS, EXTRA_SKILLS, RELIC_POOL, ENEMY_DEFS, SYNERGY_DEFS, TALENT_DEFS, ACH_DEFS, DAILY_QUEST_POOL, getTodayKey, getDailyQuestsForDate } from './game-data.mjs';
 import { createRenderer } from './renderer.mjs';
+import { createGpuScene } from './gpu-scene.mjs';
+import { createFrameMetrics } from './frame-metrics.mjs';
 import { createFrameClock } from './frame-clock.mjs';
 import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './battle-math.mjs';
 
@@ -14,6 +16,8 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   let audioInitialized = false, audioInitPromise = null;
   const lastSfxAt = {};
   const MAX_VOICES = 24;
+  const PRIORITY_VOICES = 5;
+  const prioritySounds = new Set(['boss','thunder','hit_sub','hit_epic','chime']);
   let activeVoices = 0;
   function trackVoice(source, nodes) {
     activeVoices++;
@@ -121,7 +125,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   }
 
   function playSfx(key, vol = 0.5, jitter = 0.08, pitchShift = 1.0, panX = 0.5, delaySec = 0) {
-    if (!sfxEnabled || !audioCtx || audioCtx.state !== 'running' || !audioBuffers[key] || !sfxGain || activeVoices >= MAX_VOICES) return;
+    if (!sfxEnabled || !audioCtx || audioCtx.state !== 'running' || !audioBuffers[key] || !sfxGain || activeVoices >= (prioritySounds.has(key)?MAX_VOICES:MAX_VOICES-PRIORITY_VOICES)) return;
     const now = performance.now();
     if (delaySec === 0 && lastSfxAt[key] && now - lastSfxAt[key] < 50) return;
     if (delaySec === 0) lastSfxAt[key] = now;
@@ -170,28 +174,22 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     } catch (_) {}
   }
 
-  function playSkillSignature(skill, panX = 0.5) {
-    if (skill === 'thunder') {
-      playSfx('thunder', 0.68, 0.04, 0.94, panX);
-      playSfx('hit_sub', 0.38, 0.03, 0.85, panX, 0.035);
-      skillTone('sine', 130, 37, 0.48, 0.22, 0, panX);
-      skillTone('triangle', 1500, 160, 0.20, 0.08, 0.012, panX);
-      playSfx('magic', 0.18, 0.03, 1.25, panX, 0.20);
-    } else if (skill === 'frost') {
-      playSfx('swoosh_hi', 0.42, 0.03, 0.78, panX);
-      for (let i = 0; i < 4; i++) {
-        const side = 0.2 + i * 0.2;
-        playSfx('chime', 0.22, 0.025, 0.88 + i * 0.17, side, 0.05 + i * 0.085);
-        skillTone('sine', 1050 + i * 220, 720 + i * 110, 0.44, 0.045, 0.04 + i * 0.075, side);
-      }
-      playSfx('hit_sub', 0.28, 0.03, 1.06, panX, 0.24);
-    } else if (skill === 'dragon') {
-      playSfx('boss', 0.62, 0.04, 0.82, panX);
-      skillTone('triangle', 67, 128, 0.65, 0.16, 0, panX);
-      skillTone('sine', 150, 42, 0.85, 0.21, 0.13, panX);
-      playSfx('swoosh_hi', 0.45, 0.03, 0.76, 0.25, 0.12);
-      playSfx('hit_epic', 0.44, 0.03, 0.78, 0.75, 0.29);
-      playSfx('thunder', 0.40, 0.03, 0.82, panX, 0.42);
+  // Sample-first signatures: no high-frequency oscillator layers over combat.
+  function playSkillSignature(skill,panX=.5){
+    if(skill==='thunder'){
+      playSfx('thunder',.72,.025,.97,panX);
+      playSfx('hit_sub',.42,.02,.88,panX,.025);
+      playSfx('magic',.14,.02,1.12,panX,.16);
+    }else if(skill==='frost'){
+      playSfx('swoosh_hi',.40,.02,.84,panX);
+      playSfx('chime',.23,.015,.97,.35,.045);
+      playSfx('chime',.17,.015,1.08,.65,.15);
+      playSfx('hit_sub',.24,.02,1.03,panX,.21);
+    }else if(skill==='dragon'){
+      playSfx('boss',.65,.025,.94,panX);
+      playSfx('swoosh_hi',.42,.025,.83,.25,.10);
+      playSfx('hit_epic',.46,.025,.90,.75,.25);
+      playSfx('thunder',.30,.025,.88,panX,.40);
     }
   }
 
@@ -1917,7 +1915,19 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   // === DOM REFERENCES ===
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
+  const params = window.location ? new URLSearchParams(window.location.search) : null;
+  const gpu = createGpuScene(document.getElementById('gpu-canvas'),{disabled:params?.get('renderer')==='canvas' || !window.location});
+  const metrics = createFrameMetrics();
+  const debug = params?.get('debug')==='1';
+  const debugLabel = document.getElementById('frame-metrics');
+  if(debug) debugLabel.hidden=false;
+  let lastMetricsAt=0;
   const render = createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNearestValidPad,
+    drawBackground:(image,ambient,region)=>{
+      const ok=gpu?.draw(image,ambient,region,dpr)===true;
+      canvas.dataset.renderer=ok?'webgl2-hybrid':'canvas2d';
+      return ok;
+    },
     getFrame: () => ({ cw, ch, state, activeRegion, activePads }) });
   const hpVal = document.getElementById('hp-val');
   const goldVal = document.getElementById('gold-val');
@@ -2024,6 +2034,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gpu?.resize(canvas.width,canvas.height);
   }
 
   function showToast(msg) {
@@ -3210,7 +3221,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       pauseForBackground();
       if (audioCtx?.state === 'running') audioCtx.suspend();
     }
-    frameClock.reset(performance.now());
+    frameClock.reset(performance.now());metrics.reset();
   });
   window.addEventListener('pagehide', () => { saveRunCheckpoint(); saveMeta(); });
 
@@ -3219,7 +3230,8 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     if (!document.hidden) {
       frameClock.advance(ts, update);
       render();
-    } else frameClock.reset(ts);
+      if(debug){metrics.sample(ts);if(ts-lastMetricsAt>=500){lastMetricsAt=ts;const s=metrics.summary();if(s)debugLabel.textContent=canvas.dataset.renderer+' · '+s.fps.toFixed(1)+' FPS · p95 '+s.p95.toFixed(1)+' ms';}}
+    } else {frameClock.reset(ts);metrics.reset();}
     rafId = requestAnimationFrame(loop);
   }
 
