@@ -30,3 +30,16 @@ Kayıt dalga sınırlarında alınır. Devam eden dalgada çıkılırsa son dalg
 `node tests/regression.cjs`
 
 Kayıt doğrulama, dalga başına dönüş, ganimetin korunması, artımlı Yeşim ödülleri, boss hedefleme ve menüden mevcut savaşa dönüş kontrollerini çalıştırır.
+
+## V8 — Altyapı temeli (geliştirme dalı)
+
+Bu aşamada mevcut Canvas 2D motoru, oyun kuralları, kayıt anahtarları ve varlıklar korunur. Harici paket veya derleme adımı gerekmez.
+
+- `index.html`: HTML arayüzü
+- `src/game.css`: arayüz stilleri
+- `src/assets.mjs`: görsel ve ses varlık haritası
+- `src/game-data.mjs`: bölge, birim, düşman, eşya, zorluk ve günlük görev tanımları
+- `src/renderer.mjs`: açık bağımlılıklarla bağımsız Canvas çizim modülü
+- `src/game.mjs`: oyun simülasyonu, ses, kayıt, arayüz ve giriş orkestrasyonu
+
+Node.js 18+ ile `npm test` komutu sözdizimi, mevcut regresyonlar, varlık yolları ve sahte Canvas bağlamıyla renderer bağlantı testini çalıştırır. Gerçek tarayıcı görsel karşılaştırması ve FPS ölçümü bu testin kapsamında değildir.
