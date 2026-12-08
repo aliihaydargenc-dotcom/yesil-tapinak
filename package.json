@@ -1,8 +1,8 @@
 {
   "name": "yesim-tapinak-gecidi",
-  "version": "9.0.0",
+  "version": "9.1.0",
   "private": true,
   "scripts": {
-    "test": "node --check src/game.mjs && node --check src/game-data.mjs && node --check src/assets.mjs && node --check src/renderer.mjs && node --check src/frame-clock.mjs && node --check src/battle-math.mjs && node --check src/gpu-scene.mjs && node --check src/frame-metrics.mjs && node tests/regression.cjs"
+    "test": "node --check src/game.mjs && node --check src/game-data.mjs && node --check src/assets.mjs && node --check src/renderer.mjs && node --check src/frame-clock.mjs && node --check src/battle-math.mjs && node --check src/gpu-scene.mjs && node --check src/frame-metrics.mjs && node --check src/animation.mjs && node --check src/ambient-scene.mjs && node --check src/combat-reactions.mjs && node tests/regression.cjs"
   }
 }

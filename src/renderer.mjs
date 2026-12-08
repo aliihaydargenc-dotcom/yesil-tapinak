@@ -1,6 +1,9 @@
+import { createSpriteAnimator, frameIndex, poseFrame, enemyVisualOffset } from './animation.mjs';
+import { drawLivingMap } from './ambient-scene.mjs';
 /** Canvas renderer. The simulation owns state; the renderer receives a frame snapshot. */
 export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNearestValidPad, getFrame, drawBackground = () => false }) {
   let cw, ch, state, activeRegion, activePads;
+  const animator=createSpriteAnimator();
   // === RENDERER (60 FPS, Zero ctx.filter, Custom Hazard & New Enemy Visuals) ===
   function drawShieldEmblem(px, py, r, strokeCol, fillCol) {
     ctx.save();
@@ -98,7 +101,8 @@ export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNea
         ctx.shadowColor = u.evolveGlow > 0 ? '#f5c969' : UNIT_DEFS[u.type].color;
         ctx.shadowBlur = u.evolveGlow > 0 ? 22 * u.evolveGlow : 12;
       }
-      ctx.drawImage(im, -size / 2, -size / 2, size, size);
+      const attacking=u.animT>0&&u.animDur>0;
+      animator.draw(ctx,im,attacking?'attack':'idle',attacking?poseFrame(1-u.animT/u.animDur):frameIndex(state.time,5,u.id),size);
       ctx.restore();
     }
 
@@ -133,7 +137,8 @@ export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNea
   }
 
   function drawEnemy(e) {
-    const px = e.x * cw, py = e.y * ch;
+    const offset=enemyVisualOffset(e,activeRegion.path,cw,ch);
+    const px=e.x*cw+offset.x,py=e.y*ch+offset.y;
     const im = IMGS[e.img];
     const size = cw * e.size;
     const lift = e.isFlying ? 15 + Math.sin(state.time * 7 + e.id) * 4 : 0;
@@ -206,7 +211,8 @@ export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNea
       ctx.scale(e.facing*(1+stride),1-stride);
       if (e.type === 'stone_golem' || e.isMini) ctx.scale(1.12, 0.94);
       if (e.type === 'spirit_warden') ctx.scale(0.95, 1.05);
-      ctx.drawImage(im, -size / 2, -size / 2, size, size);
+      const frozen=e.stunTimer>0,walking=!e.isFlying&&!e.blockedBy&&!frozen;
+      animator.draw(ctx,im,walking?'walk':'idle',frozen?0:frameIndex(state.time,walking?10:5,e.id),size);
       if (e.hitFlash > 0) {
         ctx.globalCompositeOperation = 'lighter';
         ctx.fillStyle = 'rgba(255, 240, 190, 0.42)';
@@ -233,7 +239,8 @@ export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNea
 
   // Foreground health indicators remain visible above battle effects.
   function drawEnemyHealth(e) {
-    const px=e.x*cw,py=e.y*ch,size=cw*e.size;
+    const offset=enemyVisualOffset(e,activeRegion.path,cw,ch);
+    const px=e.x*cw+offset.x,py=e.y*ch+offset.y,size=cw*e.size;
     const lift=e.isFlying?15+Math.sin(state.time*7+e.id)*4:0;
     const bob=e.isFlying||e.stunTimer>0||e.blockedBy?0:Math.abs(Math.sin(state.time*(e.isBoss?5:9)+e.id))*3.5;
     const bw=Math.max(e.isBoss?38:19,size*(e.isBoss?.95:.72)),bh=e.isBoss?6:4;
@@ -255,7 +262,7 @@ export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNea
   function render() {
     ({ cw, ch, state, activeRegion, activePads } = getFrame());
     const mapIm=IMGS[activeRegion.imgKey];
-    const gpuActive=drawBackground(mapIm,state.ambient,activeRegion);
+    const gpuActive=drawBackground(mapIm,state.ambient,activeRegion,state.time);
     ctx.clearRect(0,0,cw,ch);
     ctx.save();
     if(!gpuActive){
@@ -264,6 +271,7 @@ export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNea
       for(const p of state.ambient){ctx.save();ctx.globalAlpha=.55;ctx.fillStyle=p.isLeaf?activeRegion.leafCol:activeRegion.ambientCol;
         ctx.beginPath();ctx.arc(p.x*cw,p.y*ch,p.r,0,Math.PI*2);ctx.fill();ctx.restore();}
     }
+    drawLivingMap(ctx,activeRegion,cw,ch,state.time,gpuActive);
     if(state.shakeTime>0){const mag=Math.min(3,state.shakeMag);ctx.translate((Math.random()-.5)*mag*2,(Math.random()-.5)*mag*2);}
 
     // Pre-wave animated path flow
@@ -327,7 +335,7 @@ export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNea
       const st = u.cachedStats || computeUnitStats(u);
       for (const link of st.links) {
         ctx.save(); ctx.beginPath(); ctx.moveTo(u.x * cw, u.y * ch); ctx.lineTo(link.to.x * cw, link.to.y * ch);
-        ctx.strokeStyle = link.color; ctx.globalAlpha = 0.34 + Math.sin(state.time * 4) * 0.12;
+        ctx.strokeStyle = link.color; ctx.globalAlpha = 0.17 + Math.sin(state.time * 4) * 0.06;
         ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.restore();
       }
     }
@@ -365,7 +373,7 @@ export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNea
         ctx.beginPath();
         p.trail.forEach((pt, idx) => { if (idx === 0) ctx.moveTo(pt.x * cw, pt.y * ch); else ctx.lineTo(pt.x * cw, pt.y * ch); });
         ctx.lineTo(px, py);
-        ctx.strokeStyle = p.color; ctx.globalAlpha = 0.45; ctx.lineWidth = p.kind === 'fireball' ? 6 : 2.5; ctx.stroke();
+        ctx.strokeStyle = p.color; ctx.globalAlpha = 0.30; ctx.lineWidth = p.kind === 'fireball' ? 4 : 2; ctx.stroke();
         ctx.globalAlpha = 1;
       }
       if (p.kind === 'fireball') {

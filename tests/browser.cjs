@@ -20,6 +20,7 @@ const { chromium } = require('playwright');
         return {width:c.width,height:c.height,gpuHidden:gpu.hidden};
       });
       assert(pixels.width>0&&pixels.height>0);assert.equal(pixels.gpuHidden,mode==='canvas');
+      if(mode==='webgl'){const glError=await page.evaluate(()=>document.querySelector('#gpu-canvas').getContext('webgl2').getError());assert.equal(glError,0,'WebGL living map shader');}
       console.log('FRAME '+mode+' '+viewport.width+'x'+viewport.height+' '+await page.locator('#frame-metrics').textContent());
       const before = Number(await page.locator('#gold-val').textContent());
       await page.keyboard.press('2');

@@ -11,6 +11,7 @@ const modules = {
   ...await import('../src/frame-clock.mjs'),
   ...await import('../src/gpu-scene.mjs'),
   ...await import('../src/frame-metrics.mjs'),
+  ...await import('../src/combat-reactions.mjs'),
   ...await import('../src/battle-math.mjs'),
   enemyProgress: (await import('../src/battle-math.mjs')).getEnemyProgress
 };
@@ -221,5 +222,9 @@ for(let i=0;i<100;i++)g.addFloatText(.4,.5,'+'+i,'#fff');
 assert(g.state.floatTexts.length<=24);
 console.log('PASS fixed clock, catch-up, combat text budget');
 const metrics=modules.createFrameMetrics(4);for(let i=0;i<=6;i++)metrics.sample(i*20);assert.equal(metrics.summary().samples,4);assert.equal(metrics.summary().fps,50);assert.equal(metrics.summary().p95,20);assert.equal(modules.createGpuScene(null),null);console.log('PASS bounded metrics and unavailable GPU fallback');
+const anim=await import('../src/animation.mjs');
+assert.equal(anim.frameIndex(0),0);assert.equal(anim.frameIndex(.125),1);assert.equal(anim.poseFrame(1),5);
+const e={id:2,wp:1};const offset=anim.enemyVisualOffset(e,[{x:0,y:0},{x:0,y:1}],360,640);assert(Math.abs(offset.x)<=5&&offset.y===0);assert.deepEqual(anim.enemyVisualOffset({...e,isBoss:true},[],360,640),{x:0,y:0});
+const hot={burnTimer:1,slowTimer:1};assert.equal(modules.thermalShock(hot,100,0,{}),12);assert.equal(modules.thermalShock({...hot,isBoss:true},1000,0,{}),35);assert.equal(modules.thermalShock({...hot,nextThermalShockAt:2},100,1,{}),0);assert.equal(modules.thermalShock({burnTimer:1},100,0,{}),0);assert.equal(modules.thermalShock(hot,100,0,null),0);console.log('PASS sprite frame selection, visual lane offset and thermal shock bounds');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

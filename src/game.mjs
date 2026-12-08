@@ -1,3 +1,4 @@
+import { thermalShock } from './combat-reactions.mjs';
 import { ASSET_SRCS, AUDIO_SRCS } from './assets.mjs';
 import { DIFFICULTIES, TARGET_MODES, ENDLESS_MUTATIONS, REGIONS, UNIT_DEFS, EXTRA_SKILLS, RELIC_POOL, ENEMY_DEFS, SYNERGY_DEFS, TALENT_DEFS, ACH_DEFS, DAILY_QUEST_POOL, getTodayKey, getDailyQuestsForDate } from './game-data.mjs';
 import { createRenderer } from './renderer.mjs';
@@ -176,6 +177,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
 
   // Sample-first signatures: no high-frequency oscillator layers over combat.
   function playSkillSignature(skill,panX=.5){
+    if(audioCtx?.state==='running'&&bgmGain&&bgmEnabled){const t=audioCtx.currentTime;const gain=bgmGain.gain;gain.cancelScheduledValues(t);gain.setTargetAtTime(bgmVolume*.56,t,.035);gain.setTargetAtTime(bgmVolume,t+.55,.20);}
     if(skill==='thunder'){
       playSfx('thunder',.72,.025,.97,panX);
       playSfx('hit_sub',.42,.02,.88,panX,.025);
@@ -779,7 +781,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   // === COMBAT, HAZARDS, TARGETING & SIMULATION ENGINE ===
   function addFloatText(x, y, text, color, size = 12) {
     const label = String(text);
-    const numeric = /^[+−-]?\d+(?:[.,]\d+)?$/.test(label);
+    const numeric = /^[+−-]?\d+(?:[.,]\d+)?!?$/.test(label);
     if (numeric) {
       const prev = state.floatTexts.find(f => f.text === label && f.color === color && f.life > 0.55 &&
         Math.abs(f.x-x)<0.035 && Math.abs(f.y-y)<0.035);
@@ -898,7 +900,9 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     if (!ignoreArmor && opts.dmgKind === 'magic' && e.magicResist > 0) {
       effective *= (1 - e.magicResist);
     }
-    const dmg = Math.max(2, Math.round(effective));
+    const reaction=opts.dmgKind!=='true'?thermalShock(e,effective,state.simElapsed,opts.sourceUnit):0;
+    if(reaction>0){e.nextThermalShockAt=state.simElapsed+1.5;addEffect('ring',e.x,e.y,.055,'#b8e8ef',.22);}
+    const dmg = Math.max(2, Math.round(effective))+reaction;
     const dealt = Math.min(e.hp, dmg);
     e.hp -= dmg;
     e.hitFlash = 0.12;
@@ -1923,8 +1927,8 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   if(debug) debugLabel.hidden=false;
   let lastMetricsAt=0;
   const render = createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNearestValidPad,
-    drawBackground:(image,ambient,region)=>{
-      const ok=gpu?.draw(image,ambient,region,dpr)===true;
+    drawBackground:(image,ambient,region,time)=>{
+      const ok=gpu?.draw(image,ambient,region,dpr,time)===true;
       canvas.dataset.renderer=ok?'webgl2-hybrid':'canvas2d';
       return ok;
     },
@@ -2199,6 +2203,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   // === SHARED TACTICAL & ENCYCLOPEDIA RENDERERS (Desktop Sidebar + Mobile Modal + Guide Tab) ===
   function buildEncyclopediaHtml() {
     let html = '<div class="info-card"><div class="info-card-title">Birim Sinerjileri (7 Adet)</div><div class="info-card-body">';
+    html += '<div class="guide-item"><strong>Termal Şok</strong> — Yanan ve yavaşlayan/donmuş düşmana doğrudan birim vuruşu +%12 hasar (en fazla 80); boss +%6 (en fazla 35). Düşman başına 1,5 sn bekleme.</div>';
     html += SYNERGY_DEFS.map(s => `<div class="guide-item"><strong>${s.name}</strong> (${s.pair})<br>${s.desc}</div>`).join('');
     html += '</div></div>';
 
