@@ -30,7 +30,7 @@ function rgb(hex){
   const n=parseInt(String(hex).replace('#',''),16);
   return Number.isFinite(n)?[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]:[1,1,1];
 }
-export function createGpuScene(canvas,{disabled=false}={}){
+export function createGpuScene(canvas,{disabled=false,force=false}={}){
   if(disabled||!canvas)return null;
   let gl, resources=null, image=null, lost=false, failed=false;
   const points=new Float32Array(512*6);
@@ -56,6 +56,13 @@ export function createGpuScene(canvas,{disabled=false}={}){
   try{
     gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false});
     if(!gl||!gl.createShader)return null;
+    // Software rasterizers are unsuitable for default gameplay. Explicit test mode may override.
+    const info=gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer=info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):'';
+    if(!force&&/swiftshader|llvmpipe|softpipe|software rasterizer|software renderer/i.test(renderer)){
+      canvas.hidden=true;
+      return null;
+    }
     initialize();
   }catch(_){return null;}
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;canvas.hidden=true;});

@@ -1916,7 +1916,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
   const params = window.location ? new URLSearchParams(window.location.search) : null;
-  const gpu = createGpuScene(document.getElementById('gpu-canvas'),{disabled:params?.get('renderer')==='canvas' || !window.location});
+  const gpu = createGpuScene(document.getElementById('gpu-canvas'),{disabled:params?.get('renderer')==='canvas' || !window.location,force:params?.get('renderer')==='webgl'});
   const metrics = createFrameMetrics();
   const debug = params?.get('debug')==='1';
   const debugLabel = document.getElementById('frame-metrics');

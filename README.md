@@ -50,3 +50,5 @@ GitHub Actions ayrıca Chromium'da 390×844 ve 1366×900 ekranlarda açılış, 
 
 ## V9 önizleme (production dışı)
 WebGL2 harita dokusu ve tek draw-call ortam parçacıkları, Canvas2D taktik çizimleriyle birlikte çalışır. GPU bağlamı kaybolursa otomatik Canvas2D geri dönüşü yapılır. `?renderer=canvas` zorunlu geri dönüş; `?debug=1` sınırlı örneklemli FPS/p95 göstergesi. Yeni düşman yürüyüş deformasyonu ve mevcut örneklerden hazırlanan skill ses katmanları. Gerçek cihaz performansı, ses kalitesi ve yeni sprite sheet üretimi doğrulanmış değildir. Headless Chromium SwiftShader testi donanım GPU ölçümü değildir.
+
+Yazılımsal GPU (SwiftShader/llvmpipe/softpipe) algılandığında varsayılan olarak Canvas seçilir. `?renderer=webgl` tanılama amaçlı zorunlu WebGL yoludur; gerçek cihazda GPU hızlandırması veya 60 FPS doğrulanmış değildir.

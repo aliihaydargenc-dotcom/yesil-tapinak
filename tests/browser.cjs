@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       page.on('response', r => { if (r.status() >= 400 && /\/src\/|\/assets\//.test(r.url())) errors.push(r.status()+' '+r.url()); });
-      const url=new URL(process.env.BASE_URL||'http://127.0.0.1:8000/');url.searchParams.set('debug','1');if(mode==='canvas')url.searchParams.set('renderer','canvas');
+      const url=new URL(process.env.BASE_URL||'http://127.0.0.1:8000/');url.searchParams.set('debug','1');url.searchParams.set('renderer',mode);
       await page.goto(url.href, {waitUntil:'load'});
       await page.waitForFunction(() => document.querySelectorAll('#map-grid .map-card').length === 6);
       await page.locator('#btn-start-game').click();
@@ -47,5 +47,11 @@ const { chromium } = require('playwright');
       console.log('PASS Chromium '+mode+' '+viewport.width+'x'+viewport.height+': boot, canvas, unit, wave, pause/resume, reload and checkpoint');
       await page.close();
     }
+    const auto=await browser.newPage({viewport:{width:390,height:844}});
+    await auto.goto(process.env.BASE_URL||'http://127.0.0.1:8000/');
+    await auto.waitForFunction(()=>document.querySelector('#game-canvas').dataset.renderer==='canvas2d');
+    assert(await auto.locator('#gpu-canvas').isHidden());
+    console.log('PASS automatic software GPU fallback');
+    await auto.close();
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});
