@@ -49,6 +49,7 @@ class BattleScene extends Phaser.Scene {
     this.effects = new Effects(this, effects, labels)
     this.actors = new Actors(this, actors, shadows, status)
     canvas.dataset.renderer = this.game.renderer.type === Phaser.WEBGL ? 'webgl' : 'canvas'
+    canvas.dataset.animation = this.game.renderer.type === Phaser.WEBGL ? 'skeletal-mesh' : 'sprite-frames'
     canvas.dataset.phaser = Phaser.VERSION
   }
 

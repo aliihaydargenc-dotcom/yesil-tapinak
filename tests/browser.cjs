@@ -45,6 +45,7 @@ async function open(browser, profile, save) {
   const canvas = page.locator('#game-canvas');
   assert.equal(await canvas.getAttribute('data-phaser'), '4.2.1');
   assert.equal(await canvas.getAttribute('data-renderer'), fallback ? 'canvas' : 'webgl');
+  assert.equal(await canvas.getAttribute('data-animation'), fallback ? 'sprite-frames' : 'skeletal-mesh');
   return { context, page, canvas, errors };
 }
 
