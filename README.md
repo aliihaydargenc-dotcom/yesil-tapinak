@@ -45,3 +45,5 @@ Bu aşamada mevcut Canvas 2D motoru, oyun kuralları, kayıt anahtarları ve var
 Node.js 18+ ile `npm test` komutu sözdizimi, mevcut regresyonlar, varlık yolları ve sahte Canvas bağlamıyla renderer bağlantı testini çalıştırır. Gerçek tarayıcı görsel karşılaştırması ve FPS ölçümü bu testin kapsamında değildir.
 
 V8 ikinci aşama: sabit 60 Hz simülasyon adımı, bağımsız savaş matematiği, ön plan can barları, sınırlı savaş metni, 24 ses kanalı üst sınırı ve ses düğümü temizliği. Canvas 2D ve mevcut varlıklar korunur. Sabit adım 60 FPS garantisi değildir.
+
+GitHub Actions ayrıca Chromium'da 390×844 ve 1366×900 ekranlarda açılış, birim yerleştirme, dalga, duraklatma ve dalga sınırı kaydını test eder. Tarayıcı testinin Playwright bağımlılığı yalnız CI için kurulur; oyun çalışma zamanı bağımlılıksızdır.

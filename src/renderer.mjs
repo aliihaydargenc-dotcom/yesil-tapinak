@@ -137,7 +137,7 @@ export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNea
     const im = IMGS[e.img];
     const size = cw * e.size;
     const lift = e.isFlying ? 15 + Math.sin(state.time * 7 + e.id) * 4 : 0;
-    const bob = e.isFlying ? 0 : Math.abs(Math.sin(state.time * (e.isBoss ? 5 : 9) + e.id)) * 3.5;
+    const bob = e.isFlying || e.stunTimer > 0 || e.blockedBy ? 0 : Math.abs(Math.sin(state.time * (e.isBoss ? 5 : 9) + e.id)) * 3.5;
 
     ctx.save();
     if (e.isBoss && e.bossTelegraph > 0) {
@@ -234,7 +234,7 @@ export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNea
   function drawEnemyHealth(e) {
     const px=e.x*cw,py=e.y*ch,size=cw*e.size;
     const lift=e.isFlying?15+Math.sin(state.time*7+e.id)*4:0;
-    const bob=e.isFlying?0:Math.abs(Math.sin(state.time*(e.isBoss?5:9)+e.id))*3.5;
+    const bob=e.isFlying||e.stunTimer>0||e.blockedBy?0:Math.abs(Math.sin(state.time*(e.isBoss?5:9)+e.id))*3.5;
     const bw=Math.max(e.isBoss?38:19,size*(e.isBoss?.95:.72)),bh=e.isBoss?6:4;
     const x=Math.max(2,Math.min(cw-bw-2,px-bw/2));
     const y=Math.max(2,Math.min(ch-bh-2,py-size*.56-bob-lift));
@@ -254,7 +254,7 @@ export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNea
   function render() {
     ({ cw, ch, state, activeRegion, activePads } = getFrame());
     ctx.save();
-    if (state.shakeTime > 0) ctx.translate((Math.random() - 0.5) * state.shakeMag * 2, (Math.random() - 0.5) * state.shakeMag * 2);
+    if (state.shakeTime > 0) { const mag = Math.min(3, state.shakeMag); ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2); }
 
     const mapIm = IMGS[activeRegion.imgKey];
     if (mapIm && mapIm.complete && mapIm.naturalWidth > 0) ctx.drawImage(mapIm, 0, 0, cw, ch);
@@ -480,7 +480,10 @@ export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNea
     }
 
     // Dynamic Particles
-    for (const p of state.particles) {
+    // Rendering budget only: gameplay particle lifetimes and simulation remain intact.
+    const particleStride = state.particles.length > 140 ? 2 : 1;
+    for (let i = 0; i < state.particles.length; i += particleStride) {
+      const p = state.particles[i];
       ctx.save();
       ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
       ctx.fillStyle = p.color;
