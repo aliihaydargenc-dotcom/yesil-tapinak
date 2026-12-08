@@ -1,6 +1,7 @@
 import { ASSET_SRCS, AUDIO_SRCS } from './assets.mjs';
 import { DIFFICULTIES, TARGET_MODES, ENDLESS_MUTATIONS, REGIONS, UNIT_DEFS, EXTRA_SKILLS, RELIC_POOL, ENEMY_DEFS, SYNERGY_DEFS, TALENT_DEFS, ACH_DEFS, DAILY_QUEST_POOL, getTodayKey, getDailyQuestsForDate } from './game-data.mjs';
-import { createRenderer } from './renderer.mjs';
+import { startBattle } from './engine/battle-scene.ts';
+import { createFoley } from './engine/foley.ts';
 import { createFrameClock } from './frame-clock.mjs';
 import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './battle-math.mjs';
 
@@ -47,6 +48,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       audioCtx = new AC();
+      Object.assign(audioBuffers, createFoley(audioCtx));
       masterComp = audioCtx.createDynamicsCompressor();
       masterComp.threshold.value = -14;
       masterComp.knee.value = 18;
@@ -146,7 +148,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     } catch (_) {}
   }
 
-  // Original synthesized accents, layered over the existing licensed/locally supplied samples.
+  // Original synthesized accents, layered over the existing samples.
   function skillTone(type, from, to, duration, volume, delay = 0, panX = 0.5) {
     if (!audioCtx || audioCtx.state !== 'running' || !sfxGain || !sfxEnabled || activeVoices >= MAX_VOICES) return;
     try {
@@ -196,6 +198,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   }
 
   function playLayeredAttack(type, level, ascend, panX, armoredTarget = false) {
+    playSfx(`foley_${type}`, 0.17, 0.12, 1.0, panX);
     const pitchDrop = level === 1 ? 1.06 : (level === 2 ? 0.96 : Math.max(0.80, 0.88 - ascend * 0.015));
     if (type === 'monk') {
       playSfx(armoredTarget ? 'metal' : 'staff', 0.44 + level * 0.05, 0.07, pitchDrop, panX);
@@ -339,7 +342,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   let activeWaves = [];
   let activePads = [];
   let state = null;
-  let cw = 360, ch = 640, dpr = 1;
+  let cw = 360, ch = 640;
   let hudDirty = true;
 
   function markHudDirty() { hudDirty = true; }
@@ -468,7 +471,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       bossKills: 0, skyKills: 0, runTotalDmg: 0, simElapsed: 0,
       frostSlowTimer: 0, blizzardCd: 20, blizzardTimer: 0, geyserCd: 11,
       spawnQueue: [], spawnTimer: 0,
-      units: [], enemies: [], projectiles: [], skyStrikes: [], piercingWaves: [],
+      units: [], enemies: [], defeated: [], projectiles: [], skyStrikes: [], piercingWaves: [],
       dragonSweep: null, dragonFury: 0, effects: [], lavaZones: [], particles: [], floatTexts: [],
       bagRelics: startRelics, bagOpen: false, fuseMode: false, fusePicks: [], equippingRelicIdx: null,
       selectedCard: null, draggingCard: null, dragPos: null,
@@ -543,6 +546,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     let windCut = false;
     let celestialDragon = false;
     let shieldWall = false;
+    let frostVolley = false;
 
     for (const other of state.units) {
       if (other.id === u.id) continue;
@@ -575,6 +579,12 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       }
       if ((u.type === 'dragon' && other.type === 'sage' || u.type === 'sage' && other.type === 'dragon') && d <= 0.36 && !celestialDragon) {
         celestialDragon = true; dmgBonus += 0.18; tags.push('Göksel Ejder Mührü'); links.push({ to: other, color: '#f5c969' });
+      }
+      if (u.type === 'archer' && other.type === 'shaman' && d <= 0.26 && !frostVolley) {
+        frostVolley = true;
+        slowHit = Math.max(slowHit, 0.24);
+        tags.push('Ayaz Salvosu');
+        links.push({ to: other, color: '#80deea' });
       }
       if (u.type === 'monk' && other.type === 'monk' && d <= 0.28 && !shieldWall) {
         shieldWall = true; dmgReduceBonus += 0.15; tags.push('Kalkan Duvarı'); links.push({ to: other, color: '#ffd54f' });
@@ -610,7 +620,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       rate: def.rate[idx] * (1 + hasteBonus) * specRateMult * (cursed ? 0.78 : 1) * frostPenalty * blizzardPenalty,
       range: def.range[idx] * rangeMult,
       flameArrows, shockSlam, healRate, slowHit, freezeChance, antiHeal,
-      armorShred, pctHpDmg, knockbackChance, chainChance, vamp,
+      armorShred, pctHpDmg, knockbackChance, chainChance, vamp, frostVolley,
       critChance: Math.min(0.85, critChance), dmgReduceBonus, spec, links
     };
     u.cachedStats = computed;
@@ -846,6 +856,8 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       slowTimer: 0, slowAmt: 0, stunTimer: 0, controlRecovery: 0, antiHealTimer: 0,
       hitFlash: 0, atkCd: 0.6, bossSkillCd: 5.8, bossTelegraph: 0,
       blockedBy: null, facing: (overrides && overrides.facing) || 1,
+      wardCharges: type === 'terracotta' && state.wave >= 5 &&
+        (activeRegion.id >= 3 || state.endless) ? 2 : 0,
       _deadAwarded: false, _enraged: false
     };
     state.enemies.push(enemy);
@@ -855,6 +867,8 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   function awardEnemyKill(e, sourceUnit = null) {
     if (!e || e._deadAwarded) return;
     e._deadAwarded = true;
+    if (state.defeated.length >= 40) state.defeated.shift();
+    state.defeated.push({ ...e, defeatedAt: state.time });
     const swampBonus = (activeRegion.hazard && activeRegion.hazard.id === 'swamp_fog') ? 1.18 : 1.0;
     const endlessIncome = state.endless ? 1 / (1 + Math.max(0, state.wave - activeRegion.waveCount) * 0.035) : 1;
     const reward = Math.max(1, Math.round(e.gold * (1 + (meta.talents.bounty || 0) * 0.08) * swampBonus * endlessIncome));
@@ -899,6 +913,15 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     let effective = ignoreArmor ? rawDmg : (rawDmg - e.armor * 0.45);
     if (!ignoreArmor && opts.dmgKind === 'magic' && e.magicResist > 0) {
       effective *= (1 - e.magicResist);
+    }
+    // Jade armor absorbs part of two direct hits. A magic hit or armor shred clears both charges.
+    if (e.wardCharges > 0) {
+      const breaksWard = opts.dmgKind === 'magic' || opts.sourceUnit?.cachedStats?.armorShred > 0;
+      if (breaksWard || (!ignoreArmor && opts.dmgKind !== 'true')) {
+        e.wardCharges = breaksWard ? 0 : e.wardCharges - 1;
+        if (!breaksWard) effective *= 0.35;
+        addEffect('ring', e.x, e.y, 0.048, '#f5c969', 0.22);
+      }
     }
     const dmg = Math.max(2, Math.round(effective));
     const dealt = Math.min(e.hp, dmg);
@@ -1314,6 +1337,9 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   // === MAIN UPDATE LOOP ===
   function update(dt) {
     state.time += dt;
+    while (state.defeated.length && state.time - state.defeated[0].defeatedAt > 0.36) {
+      state.defeated.shift();
+    }
     for (const p of state.ambient) {
       p.x += p.vx * dt + Math.sin(state.time + p.phase) * 0.004 * dt;
       p.y += p.vy * dt;
@@ -1553,7 +1579,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
               sourceUnit: u, dmgKind: 'physical',
               slowHit: st.slowHit, freezeChance: st.freezeChance, antiHeal: st.antiHeal,
               armorShred: st.armorShred, pctHpDmg: st.pctHpDmg, knockbackChance: st.knockbackChance, chainChance: st.chainChance,
-              color: isCrit ? '#ffd54f' : (st.flameArrows ? '#ff8a50' : '#5ce1e6'), trail: []
+              color: isCrit ? '#ffd54f' : st.flameArrows ? '#ff8a50' : st.frostVolley ? '#b9f7ff' : '#5ce1e6', trail: []
             });
           }
         } else if (u.type === 'mage') {
@@ -1717,6 +1743,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         e.healCd -= simDt;
         if (e.healCd <= 0) {
           e.healCd = 3.2;
+          e.skillAt = state.time;
           addEffect('ring', e.x, e.y, 0.16, '#3de0a8', 0.4);
           for (const ally of state.enemies) {
             if (ally.hp > 0 && ally.hp < ally.maxHp && !(ally.antiHealTimer > 0) && distNorm(e, ally) <= 0.18) {
@@ -1731,6 +1758,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       // Shadow Assassin Blink along road polyline
       if (e.canBlink && !e.blinked && e.hp < e.maxHp * 0.55) {
         e.blinked = true;
+        e.skillAt = state.time;
         e.blockedBy = null;
         addEffect('burst', e.x, e.y, 0.08, '#b388ff', 0.3);
         let rem = 0.11;
@@ -1755,6 +1783,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         if (e.bossTelegraph > 0) {
           e.bossTelegraph -= simDt;
           if (e.bossTelegraph <= 0) {
+            e.skillAt = state.time;
             const waveR = 0.24;
             const col = e.bossKind === 'frost' ? '#5ce1e6' : (e.bossKind === 'emperor' ? '#b388ff' : '#ff3d00');
             addEffect('burst', e.x, e.y, waveR, col, 0.48);
@@ -1819,6 +1848,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         e.atkCd -= simDt;
         if (e.atkCd <= 0) {
           e.atkCd = 1.15;
+          e.attackAt = state.time;
           const sp = blocker.spec ? UNIT_DEFS.monk.specs[blocker.spec] : null;
           const st = blocker.cachedStats || computeUnitStats(blocker);
           const reduce = Math.min(0.65, (sp && sp.dmgReduce ? sp.dmgReduce : 0) + (st.dmgReduceBonus || 0));
@@ -1899,15 +1929,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   }
 
 
-  // Renderer is created after the canvas and image registry exist.
   // === UI, INPUT, TACTICAL SIDEBAR, FUSION & BOOTSTRAP ===
-  const IMGS = {};
-  for (const [k, src] of Object.entries(ASSET_SRCS)) {
-    const im = new Image();
-    im.src = src;
-    IMGS[k] = im;
-  }
-
   // Populate unit card portraits from ASSET_SRCS (avoids duplicate base64 in HTML)
   document.querySelectorAll('img[data-asset]').forEach(img => {
     const key = img.getAttribute('data-asset');
@@ -1915,10 +1937,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   });
 
   // === DOM REFERENCES ===
-  const canvas = document.getElementById('game-canvas');
-  const ctx = canvas.getContext('2d');
-  const render = createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNearestValidPad,
-    getFrame: () => ({ cw, ch, state, activeRegion, activePads }) });
+  const canvas = document.getElementById('canvas-wrap');
   const hpVal = document.getElementById('hp-val');
   const goldVal = document.getElementById('gold-val');
   const waveVal = document.getElementById('wave-val');
@@ -2013,17 +2032,12 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   let lastFastSig = '';
   let lastSideSyncAt = 0;
   let toastTimer = null;
-  let rafId = null;
   const frameClock = createFrameClock();
 
   function resizeCanvas() {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    cw = Math.max(200, rect.width);
-    ch = Math.max(300, rect.height);
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(cw * dpr);
-    canvas.height = Math.round(ch * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const rect = canvas.getBoundingClientRect();
+    cw = Math.max(1, rect.width);
+    ch = Math.max(1, rect.height);
   }
 
   function showToast(msg) {
@@ -2189,6 +2203,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   function buildEncyclopediaHtml() {
     let html = '<div class="info-card"><div class="info-card-title">Birim Sinerjileri (7 Adet)</div><div class="info-card-body">';
     html += SYNERGY_DEFS.map(s => `<div class="guide-item"><strong>${s.name}</strong> (${s.pair})<br>${s.desc}</div>`).join('');
+    html += '<div class="guide-item"><strong>Yeşim Zırhı</strong> · Üçüncü ve sonraki bölgelerde, 5. dalgadan itibaren Toprak Muhafızları iki fiziksel vuruşu zayıflatır. Büyü veya zırh kırma kalkanı söker.</div>';
     html += '</div></div>';
 
     html += '<div class="info-card"><div class="info-card-title">Kahramanlar &amp; Roller</div><div class="info-card-body">';
@@ -2834,7 +2849,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   }
 
   canvas.addEventListener('pointerdown', (ev) => {
-    if (!state.started || state.ended || state.paused) return;
+    if (ev.target.id !== 'game-canvas' || !state.started || state.ended || state.paused) return;
     initAudio();
     const { x: nx, y: ny } = clientToNorm(ev.clientX, ev.clientY);
     if (state.thunderAim) { castThunderAt(nx, ny); return; }
@@ -3107,7 +3122,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     state.wave = Math.max(activeRegion.waveCount, state.wave - 1);
     state.hp = Math.max(10, 10 + (meta.talents.hp || 0));
     state.gold += 85;
-    state.enemies = []; state.spawnQueue = []; state.projectiles = [];
+    state.enemies = []; state.defeated = []; state.spawnQueue = []; state.projectiles = [];
     state.skyStrikes = []; state.lavaZones = [];
     state.piercingWaves = []; state.dragonSweep = null; state.activeMutation = null;
     state.blizzardTimer = 0; state.frostSlowTimer = 0;
@@ -3214,15 +3229,6 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   });
   window.addEventListener('pagehide', () => { saveRunCheckpoint(); saveMeta(); });
 
-  // === MAIN LOOP & PWA REGISTRATION ===
-  function loop(ts) {
-    if (!document.hidden) {
-      frameClock.advance(ts, update);
-      render();
-    } else frameClock.reset(ts);
-    rafId = requestAnimationFrame(loop);
-  }
-
   function closeMobileInfoIfDesktop() {
     if (window.innerWidth >= 960) {
       if (infoModal.style.display === 'flex') {
@@ -3253,9 +3259,12 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
 
 
 
-    if (rafId) cancelAnimationFrame(rafId);
     frameClock.reset(performance.now());
-    rafId = requestAnimationFrame(loop);
+    startBattle(canvas, {
+      advance: time => frameClock.advance(time, update),
+      getFrame: () => ({ cw, ch, state, activeRegion, activePads }),
+      unitDefinitions: UNIT_DEFS, computeUnitStats, findNearestValidPad
+    });
   });
 
 })();

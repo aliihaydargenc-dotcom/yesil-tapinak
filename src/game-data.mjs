@@ -215,6 +215,7 @@ export const ENEMY_DEFS = {
   };
 
 export const SYNERGY_DEFS = [
+    { name: 'Ayaz Salvosu', pair: 'Okçu + Şaman', desc: 'Yakındaki Şaman, okların hedefi %24 yavaşlatmasını sağlar.' },
     { name: 'Şaman Aurası', pair: 'Ruh Şamanı + Yakın Birimler', desc: 'Menzilindeki tüm birimlere ek hasar ve hız verir (artık diğer bonusların üzerine eklenir!); Keşişleri iyileştirir.' },
     { name: 'Alevli Ok', pair: 'Okçu + Alev Büyücüsü', desc: 'Oklar düşmanı yakar ve Okçu hasarını +%25 artırır.' },
     { name: 'Alev Şoku', pair: 'Keşiş + Alev Büyücüsü', desc: 'Keşiş vuruşları yakındaki düşmanlara alan şoku vurur.' },

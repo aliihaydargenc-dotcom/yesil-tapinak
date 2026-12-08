@@ -1,0 +1,96 @@
+{
+  "ytg_v4_meta": {
+    "jade": 40,
+    "cleared": [],
+    "clearedDiffs": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [],
+      "5": [],
+      "6": []
+    },
+    "bestWaves": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0
+    },
+    "achs": [],
+    "talents": {
+      "gold": 0,
+      "dmg": 0,
+      "haste": 0,
+      "hp": 0,
+      "spell": 0,
+      "bounty": 0,
+      "relic_start": 0,
+      "refund": 0,
+      "early_dragon": 0
+    },
+    "daily": {
+      "date": "2026-12-08",
+      "stats": {
+        "kills": 0,
+        "fusions": 0,
+        "ults": 0,
+        "bosses": 0,
+        "wins": 0,
+        "hardWins": 0
+      },
+      "claimed": []
+    },
+    "settings": {
+      "bgmEnabled": true,
+      "sfxEnabled": true,
+      "bgmVolume": 0.34,
+      "sfxVolume": 0.75,
+      "autoWave": false
+    }
+  },
+  "ytg_v7_run": {
+    "v": 7,
+    "savedAt": 1796757336033,
+    "regionId": 1,
+    "difficultyId": "normal",
+    "wave": 0,
+    "leaks": 0,
+    "rewardedJade": 0,
+    "lootChoices": [],
+    "thunderCd": 0,
+    "hp": 20,
+    "gold": 90,
+    "endless": false,
+    "dragonFury": 0,
+    "kills": 0,
+    "bossKills": 0,
+    "skyKills": 0,
+    "runTotalDmg": 0,
+    "simElapsed": 0.2333333333333333,
+    "nextId": 2,
+    "bagRelics": [],
+    "units": [
+      {
+        "id": 1,
+        "type": "archer",
+        "padId": "r6",
+        "x": 0.578,
+        "y": 0.58,
+        "level": 1,
+        "ascend": 0,
+        "spec": null,
+        "invested": 75,
+        "relics": [],
+        "skills": [],
+        "targetMode": "first",
+        "totalDmg": 0,
+        "kills": 0,
+        "hp": 100,
+        "respawnTimer": 0,
+        "moveCd": 0
+      }
+    ]
+  }
+}

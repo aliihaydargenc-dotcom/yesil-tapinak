@@ -1,14 +1,21 @@
-# Yeşim Tapınak Geçidi
+# Yeşim Tapınak Geçidi V10
 
-Altı bölge, bölge tehlikeleri, üç zorluk, günlük görevler, efsanevi eşyalar ve sonsuz mod içeren Türkçe kule savunma oyunu.
+Altı bölge, üç zorluk, günlük görevler, efsanevi eşyalar ve sonsuz mod içeren Türkçe kule savunma oyunu.
 
 ## Çalıştırma
 
-Proje dizininde `python -m http.server 8000` çalıştır ve `http://localhost:8000` adresini aç.
+Node.js 24 önerilir. Kurulum ve yerel sunucu için:
 
-## Kontroller
+```sh
+npm ci
+npm run dev
+```
 
-Kart seçip kaideye dokun. Birime dokunarak yükselt, hedef önceliğini seç veya sürükleyerek taşı.
+Oyun 3000 numaralı portta çalışır. Dağıtım çıktısı için `npm run build`, çıktıyı yerel doğrulamak için `npm run preview` çalıştırın. Vercel önizlemesi için de aynı derleme komutu kullanılır ve çıktı `dist/` dizinindedir.
+
+## Oynanış
+
+Kart seçip uygun kaideye dokunun. Birime dokunarak yükseltin, hedef önceliğini seçin veya sürükleyerek taşıyın.
 
 - 1–6 birim seçer
 - Q yıldırım, W buzul fırtınası, E ejderha ultisi
@@ -17,33 +24,41 @@ Kart seçip kaideye dokun. Birime dokunarak yükselt, hedef önceliğini seç ve
 - Boşluk uygun durumda dalgayı başlatır, aktif dalgada duraklatır
 - Esc seçimi ve açık bilgileri kapatır
 
-## V7 revizyonu
+Yakın Şaman ve Okçu, Ayaz Salvosu ile düşmanları yavaşlatır. Üçüncü bölge ve sonrasında, beşinci dalgadan başlayarak Toprak Muhafızları Yeşim Zırhı taşır. İlk iki fiziksel vuruşu zayıflatan bu zırhı büyü ve zırh kıran birimler kaldırabilir.
 
-Gönderilen V7 sürümü temel alınmıştır. Hedef seçimi, menzil önizlemesi, canlı istatistikler, zorluklar ve bölge mekanikleri bu sürümde bulunur.
+## Kayıtlar
 
-Bu revizyonda boss önceliği, mevcut savaşa dönüş, arka planda otomatik duraklatma ve kayıt doğrulama eklendi. Ganimet seçenekleri kayda alındı. Sonsuz modda ödüllerin tekrarlanması ve can onarımıyla hasarsız savunma başarımı alınması düzeltildi.
+Önceki sürümlerle aynı `ytg_v4_meta` ve `ytg_v7_run` anahtarları kullanılır. Aynı site adresinde ve tarayıcıda eski ilerleme okunur. Kayıt dalga sınırlarında alınır. Devam eden dalgada çıkılırsa son dalga başlangıcına dönülür. Vercel önizleme adresinin tarayıcı depolaması canlı site adresinden ayrıdır.
 
-Kayıt dalga sınırlarında alınır. Devam eden dalgada çıkılırsa son dalga başlangıcına dönülür. İlerleme aynı site adresinde ve tarayıcıda saklanır.
+## Mimari ve varlıklar
+
+- Phaser 4.2.1, TypeScript ve Vite. Phaser sahnesi sabit 60 Hz simülasyonu çalıştırır. Savaş mantığı ve kayıt şeması mevcut ES modüllerinde bulunur.
+- Sahne katmanları arazi, hareketli yüzey, atmosfer, taktik işaretleri, gölge, savaş efektleri, karakterler ve can barları için ayrıdır.
+- Altı orijinal harita zemini korunur. Su ve lav vurguları resimlerden çıkarılarak ayrı dokuya alınmıştır. Sis, ışık ve yapraklar ayrı geçişte işlenir.
+- Mevcut çizimlerden üretilmiş 22 animasyon karesi her karakterin atlasında bekleme, yürüme, saldırı, yetenek ve yenilme döngülerini oluşturur. Kareler bölgesel deformasyonla hazırlanır ve sabit simülasyon zamanından seçilir.
+- WebGL karakter ve efekt nesneleri aynı doku atlasını kullanır. Görsel nesneler havuzlanır. Kare süresi yükseldiğinde çizim çözünürlüğü, efekt ve atmosfer yoğunluğu düşer. Phaser Canvas geri dönüşü desteklenir.
+
+Phaser'ın yayın paketindeki beceriler ve `phaserjs/phaser` deposundaki çekirdek beceri incelendi. Yükleyici, katman ve atlas API'leri 4.2.1 tipleriyle doğrulandı. `phaserjs/examples` atlas örneğinin kodu referans alındı. DragonBonesJS Phaser adaptörünün belgelenen uyumluluğu Phaser 3.12+ olduğu için animasyonlar Phaser atlasından oynatılır.
+
+Atlası ve yüzey dokularını yeniden üretmek için Python ve Pillow 13 ile `python tools/build-art.py` çalıştırın. Derleme, depodaki hazır çıktıları kullanır. Yeni dış kaynaklı görsel veya ses dosyası eklenmedi. Türetilmiş atlas ve yüzey dokuları mevcut sanatın haklarına tabidir. Eski sanat ve MP3 dosyalarının lisans kökeni depoda belgelenmemiştir. Foley katmanı kodla üretilir. Phaser MIT lisanslıdır.
 
 ## Doğrulama
 
-`node tests/regression.cjs`
+```sh
+npm test
+npm run build
+npm run preview
+```
 
-Kayıt doğrulama, dalga başına dönüş, ganimetin korunması, artımlı Yeşim ödülleri, boss hedefleme ve menüden mevcut savaşa dönüş kontrollerini çalıştırır.
+Önizleme çalışırken ikinci bir terminalden:
 
-## V8 — Altyapı temeli (geliştirme dalı)
+```sh
+SOFTWARE_GPU=1 npm run test:browser
+CANVAS_FALLBACK=1 npm run test:browser
+SOFTWARE_GPU=1 BENCHMARK=1 npm run test:browser
+SOFTWARE_GPU=1 RECORD=1 npm run test:browser
+```
 
-Bu aşamada mevcut Canvas 2D motoru, oyun kuralları, kayıt anahtarları ve varlıklar korunur. Harici paket veya derleme adımı gerekmez.
+Playwright Chromium kurulumu için `npx playwright install chromium` kullanın. Mevcut Chromium için `CHROMIUM_PATH` verilebilir. Video kaydı FFmpeg gerektirir. Ekran görüntüleri, video ve ham performans örnekleri `test-results/` dizinine yazılır. Görsel karşılaştırma kontrollü Chromium ekran görüntülerini kullanır. `UPDATE_VISUALS=1` yalnızca incelenmiş yeni referans görüntüleri kaydetmek için kullanılır.
 
-- `index.html`: HTML arayüzü
-- `src/game.css`: arayüz stilleri
-- `src/assets.mjs`: görsel ve ses varlık haritası
-- `src/game-data.mjs`: bölge, birim, düşman, eşya, zorluk ve günlük görev tanımları
-- `src/renderer.mjs`: açık bağımlılıklarla bağımsız Canvas çizim modülü
-- `src/game.mjs`: oyun simülasyonu, ses, kayıt, arayüz ve giriş orkestrasyonu
-
-Node.js 18+ ile `npm test` komutu sözdizimi, mevcut regresyonlar, varlık yolları ve sahte Canvas bağlamıyla renderer bağlantı testini çalıştırır. Gerçek tarayıcı görsel karşılaştırması ve FPS ölçümü bu testin kapsamında değildir.
-
-V8 ikinci aşama: sabit 60 Hz simülasyon adımı, bağımsız savaş matematiği, ön plan can barları, sınırlı savaş metni, 24 ses kanalı üst sınırı ve ses düğümü temizliği. Canvas 2D ve mevcut varlıklar korunur. Sabit adım 60 FPS garantisi değildir.
-
-GitHub Actions ayrıca Chromium'da 390×844 ve 1366×900 ekranlarda açılış, birim yerleştirme, dalga, duraklatma ve dalga sınırı kaydını test eder. Tarayıcı testinin Playwright bağımlılığı yalnız CI için kurulur; oyun çalışma zamanı bağımlılıksızdır.
+Performans örneklemesi savaş sırasında yapılır ve video kaydından ayrı çalışır. Bellek metriği Chromium'un JavaScript heap ve backing storage ölçümüdür. SwiftShader ölçümleri fiziksel cihaz performansını temsil etmez.

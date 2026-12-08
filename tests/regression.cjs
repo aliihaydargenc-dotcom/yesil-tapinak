@@ -7,18 +7,10 @@ async function main() {
 const modules = {
   ...await import('../src/assets.mjs'),
   ...await import('../src/game-data.mjs'),
-  ...await import('../src/renderer.mjs'),
   ...await import('../src/frame-clock.mjs'),
   ...await import('../src/battle-math.mjs'),
   enemyProgress: (await import('../src/battle-math.mjs')).getEnemyProgress
 };
-let imageDraws = 0;
-const ctx = new Proxy({
-  drawImage() { imageDraws++; },
-  createRadialGradient() { return { addColorStop() {} }; },
-  createLinearGradient() { return { addColorStop() {} }; }
-}, { get(target, key) { return key in target ? target[key] : () => {}; } });
-
 function boot(meta = null) {
   const elements = new Map();
   const storage = new Map();
@@ -34,7 +26,7 @@ function boot(meta = null) {
       appendChild(child) { this.children.push(child); },
       querySelectorAll() { return []; },
       getBoundingClientRect() { return { width: 390, height: 700 }; },
-      getContext() { return ctx; }
+
     };
   }
   const getElement = id => {
@@ -42,7 +34,9 @@ function boot(meta = null) {
     return elements.get(id);
   };
   const listeners = {};
+  let battleSource;
   const sandbox = {
+    startBattle(_parent, source) { battleSource = source; },
     ...modules,
     console, performance: { now: () => 100 }, structuredClone,
     setTimeout() {}, clearTimeout() {}, Image: class { complete = true; naturalWidth = 64; }, Uint8Array,
@@ -67,7 +61,7 @@ function boot(meta = null) {
     createFreshState, loadRegionData, placeUnitOnPad, startNextWave, finishGame,
     saveRunCheckpoint, loadSavedRun, restoreSavedRun, isValidSavedRun,
     pickTarget, openRelicLoot, renderMapGrid, getMaxGateHp,
-    getAscendCost, computeWaveScale, spawnEnemy, update, render, addFloatText,
+    getAscendCost, computeWaveScale, spawnEnemy, damageEnemy, computeUnitStats, update, addFloatText,
     get state(){return state}, set state(value){state=value},
     get meta(){return meta}, get pads(){return activePads},
     get region(){return activeRegion}, get difficulty(){return activeDifficulty}
@@ -79,7 +73,7 @@ function boot(meta = null) {
   game.state.started = true;
   getElement('start-modal').style.display = 'none';
   getElement('info-modal').style.display = 'none';
-  return { game, storage, getElement, listeners };
+  return { game, storage, getElement, listeners, get battleSource() { return battleSource; } };
 }
 
 const { game: g, storage, getElement, listeners } = boot({
@@ -191,20 +185,43 @@ assert(!html.includes('<details id="battle-info" open'));
 assert.equal((html.match(/id="mut-banner"/g) || []).length, 1);
 console.log('PASS campaign scaling, endless pressure, late ascension costs, continuous-stun recovery, collapsed battle information');
 
-// Exercise the extracted renderer through the real game wiring using a mock Canvas context.
-g.state = g.createFreshState();
-g.state.started = true;
-assert(g.placeUnitOnPad(g.pads.find(p => p.kind === 'ranged'), 'archer'));
-g.spawnEnemy('terracotta');
-const beforeDraw = imageDraws;
-g.render();
-assert(imageDraws - beforeDraw >= 3, 'Renderer should draw map, placed unit and enemy');
+const integration = boot();
+integration.listeners.load();
+const battle = integration.battleSource;
+assert.equal(battle.getFrame().activeRegion.id, 1);
+assert(integration.game.placeUnitOnPad(integration.game.pads.find(p => p.kind === 'ranged'), 'archer'));
+integration.game.spawnEnemy('terracotta');
+assert.equal(battle.getFrame().state.units[0].type, 'archer');
+assert.equal(battle.getFrame().state.enemies[0].type, 'terracotta');
 assert(html.includes('src="./src/game.mjs"'));
 assert(html.includes('href="./src/game.css"'));
 for (const src of [...Object.values(modules.ASSET_SRCS), ...Object.values(modules.AUDIO_SRCS)]) {
-  assert(fs.existsSync(path.join(__dirname, '..', src)), 'Missing asset: ' + src);
+  assert(fs.existsSync(path.join(__dirname, '../public', src)), 'Missing asset: ' + src);
 }
-console.log('PASS renderer wiring, extracted entrypoints, asset manifest');
+console.log('PASS Phaser scene boundary and asset manifest');
+const tactics = boot().game;
+tactics.loadRegionData(3);
+tactics.state = tactics.createFreshState();
+tactics.state.started = true;
+tactics.state.wave = 5;
+const protectedEnemy = tactics.spawnEnemy('terracotta');
+assert.equal(protectedEnemy.wardCharges, 2);
+assert(tactics.damageEnemy(protectedEnemy, 30, '#fff', false, false, { dmgKind: 'physical' }) < 15);
+assert.equal(protectedEnemy.wardCharges, 1);
+assert.equal(tactics.damageEnemy(protectedEnemy, 30, '#fff', true, false, { dmgKind: 'magic' }), 30);
+assert.equal(protectedEnemy.wardCharges, 0);
+const [archerPad, shamanPad] = tactics.pads.filter(p => p.kind === 'ranged');
+tactics.state.gold = 500;
+assert(tactics.placeUnitOnPad(archerPad, 'archer'));
+assert(tactics.placeUnitOnPad(shamanPad, 'shaman'));
+const [archer, shaman] = tactics.state.units;
+shaman.x = archer.x + .1;
+shaman.y = archer.y;
+assert.equal(tactics.computeUnitStats(archer).slowHit, .24);
+shaman.x = archer.x + .3;
+assert.equal(tactics.computeUnitStats(archer).frostVolley, false);
+console.log('PASS jade ward charges, magic interruption and frost volley positioning');
+
 for(const hz of [30,60,120,144]){
   const clock=modules.createFrameClock();clock.reset(0);let ticks=0;
   for(let i=1;i<=hz;i++)clock.advance(i*1000/hz,dt=>{assert.equal(dt,1/60);ticks++;});
