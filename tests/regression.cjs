@@ -61,7 +61,7 @@ function boot(meta = null) {
     createFreshState, loadRegionData, placeUnitOnPad, startNextWave, finishGame,
     saveRunCheckpoint, loadSavedRun, restoreSavedRun, isValidSavedRun,
     pickTarget, openRelicLoot, renderMapGrid, getMaxGateHp,
-    getAscendCost, computeWaveScale, spawnEnemy, damageEnemy, computeUnitStats, update, addFloatText,
+    getAscendCost, computeWaveScale, spawnEnemy, damageEnemy, computeUnitStats, update, addFloatText, setCombatTextPreference,
     get state(){return state}, set state(value){state=value},
     get meta(){return meta}, get pads(){return activePads},
     get region(){return activeRegion}, get difficulty(){return activeDifficulty}
@@ -235,5 +235,30 @@ assert.equal(g.state.floatTexts.length,1);assert.equal(g.state.floatTexts[0].cou
 for(let i=0;i<100;i++)g.addFloatText(.4,.5,'+'+i,'#fff');
 assert(g.state.floatTexts.length<=24);
 console.log('PASS fixed clock, catch-up, combat text budget');
+g.state.floatTexts=[];
+g.addFloatText(.4,.5,'-10','#fff',12,'damage');
+g.addFloatText(.4,.5,'20!','#fff',12,'damage');
+g.addFloatText(.4,.5,'DONDU!','#fff');
+g.setCombatTextPreference('showDamage',false);
+assert.equal(g.state.floatTexts.length,1);
+g.addFloatText(.4,.5,'-40','#fff',12,'damage');
+g.addFloatText(.4,.5,'60!','#fff',12,'damage');
+assert.equal(g.state.floatTexts.length,1);
+const damageTarget=g.spawnEnemy('terracotta');
+const beforeDamage=damageTarget.hp;
+g.damageEnemy(damageTarget,10,'#fff',true,false,{dmgKind:'magic'});
+assert(damageTarget.hp<beforeDamage);
+assert(!g.state.floatTexts.some(f=>f.kind==='damage'));
+g.setCombatTextPreference('showCombatMessages',false);
+assert.equal(g.state.floatTexts.length,0);
+g.addFloatText(.4,.5,'+10','#fff');
+assert.equal(g.state.floatTexts.length,0);
+g.setCombatTextPreference('showDamage',true);
+g.addFloatText(.4,.5,'15!','#fff',12,'damage');
+assert.equal(g.state.floatTexts.length,1);
+const restored=boot(JSON.parse(storage.get('ytg_v4_meta'))).game;
+assert.equal(restored.meta.settings.showDamage,true);
+assert.equal(restored.meta.settings.showCombatMessages,false);
+console.log('PASS independent combat text preferences, actual damage and persistence');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

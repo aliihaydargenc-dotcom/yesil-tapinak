@@ -263,7 +263,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       relic_start: 0, refund: 0, early_dragon: 0
     },
     daily: { date: '', stats: {}, claimed: [] },
-    settings: { bgmEnabled: true, sfxEnabled: true, bgmVolume: 0.34, sfxVolume: 0.75, autoWave: false }
+    settings: { bgmEnabled: true, sfxEnabled: true, bgmVolume: 0.34, sfxVolume: 0.75, autoWave: false, showDamage: true, showCombatMessages: true }
   };
 
   let meta = JSON.parse(JSON.stringify(DEFAULT_META));
@@ -301,7 +301,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   meta.bestWaves = bestWaves;
   if (!meta.daily || !meta.daily.stats || typeof meta.daily.stats !== "object" || !Array.isArray(meta.daily.claimed)) meta.daily = structuredClone(DEFAULT_META.daily);
   for (const key of ['kills', 'fusions', 'ults', 'bosses', 'wins', 'hardWins']) meta.daily.stats[key] = safeNumber(meta.daily.stats[key]);
-  for (const key of ['bgmEnabled', 'sfxEnabled', 'autoWave']) {
+  for (const key of ['bgmEnabled', 'sfxEnabled', 'autoWave', 'showDamage', 'showCombatMessages']) {
     if (typeof meta.settings[key] !== 'boolean') meta.settings[key] = DEFAULT_META.settings[key];
   }
   for (const key of ['bgmVolume', 'sfxVolume']) meta.settings[key] = safeNumber(meta.settings[key], DEFAULT_META.settings[key], 1);
@@ -789,11 +789,22 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
 
 
   // === COMBAT, HAZARDS, TARGETING & SIMULATION ENGINE ===
-  function addFloatText(x, y, text, color, size = 12) {
+  function setCombatTextPreference(key, enabled) {
+    if (key !== 'showDamage' && key !== 'showCombatMessages') return;
+    meta.settings[key] = !!enabled;
+    if (!enabled && state) {
+      const kind = key === 'showDamage' ? 'damage' : 'message';
+      state.floatTexts = state.floatTexts.filter(f => f.kind !== kind);
+    }
+    saveMeta();
+  }
+
+  function addFloatText(x, y, text, color, size = 12, kind = 'message') {
+    if (kind === 'damage' ? !meta.settings.showDamage : !meta.settings.showCombatMessages) return;
     const label = String(text);
-    const numeric = /^[+−-]?\d+(?:[.,]\d+)?$/.test(label);
+    const numeric = /^[+−-]?\d+(?:[.,]\d+)?!?$/.test(label);
     if (numeric) {
-      const prev = state.floatTexts.find(f => f.text === label && f.color === color && f.life > 0.55 &&
+      const prev = state.floatTexts.find(f => f.kind === kind && f.text === label && f.color === color && f.life > 0.55 &&
         Math.abs(f.x-x)<0.035 && Math.abs(f.y-y)<0.035);
       if (prev) { prev.count=(prev.count||1)+1; return; }
     }
@@ -801,7 +812,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       const idx=state.floatTexts.findIndex(f=>f.numeric);
       state.floatTexts.splice(idx<0?0:idx,1);
     }
-    state.floatTexts.push({x,y,text:label,color,size,numeric,life:0.85,maxLife:0.85});
+    state.floatTexts.push({x,y,text:label,color,size,numeric,kind,life:0.85,maxLife:0.85});
   }
 
   function addEffect(kind, x, y, r, color, dur = 0.35, extra = null) {
@@ -940,7 +951,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       e.y - 0.035,
       isCrit ? `${dmg}!` : `-${dmg}`,
       isCrit ? '#ffd54f' : color,
-      isCrit ? 15 : (e.isBoss ? 14 : 11)
+      isCrit ? 15 : (e.isBoss ? 14 : 11), 'damage'
     );
 
     if (e.hp <= 0) {
@@ -1808,7 +1819,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
                 const reduce = Math.min(0.65, (sp && sp.dmgReduce ? sp.dmgReduce : 0) + (st.dmgReduceBonus || 0));
                 const taken = Math.max(2, Math.round(e.dmg * 1.4 * (1 - reduce)));
                 u.hp -= taken;
-                addFloatText(u.x, u.y - 0.04, `-${taken}`, '#ff5252', 13);
+                addFloatText(u.x, u.y - 0.04, `-${taken}`, '#ff5252', 13, 'damage');
                 if (u.hp <= 0) { u.respawnTimer = 6.2; addFloatText(u.x, u.y - 0.06, 'Sersemledi', '#ffb74d', 12); }
               }
             }
@@ -1854,7 +1865,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
           const reduce = Math.min(0.65, (sp && sp.dmgReduce ? sp.dmgReduce : 0) + (st.dmgReduceBonus || 0));
           const taken = Math.max(2, Math.round(e.dmg * (1 - reduce)));
           blocker.hp -= taken;
-          addFloatText(blocker.x, blocker.y - 0.04, `-${taken}`, '#ff8a80', 11);
+          addFloatText(blocker.x, blocker.y - 0.04, `-${taken}`, '#ff8a80', 11, 'damage');
           if (blocker.hp <= 0) {
             blocker.respawnTimer = 6.2;
             addFloatText(blocker.x, blocker.y - 0.06, 'Yenileniyor', '#ffb74d', 12);
@@ -1867,7 +1878,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
           state.leaks++;
           state.hp = Math.max(0, state.hp - e.leak);
           state.shakeTime = 0.25; state.shakeMag = 5;
-          addFloatText(0.5, 0.85, `-${e.leak} Can`, '#ff5252', 15);
+          addFloatText(0.5, 0.85, `-${e.leak} Can`, '#ff5252', 15, 'damage');
           state.enemies.splice(i, 1);
           markHudDirty();
           if (state.hp <= 0) { finishGame(false); return; }
@@ -2221,10 +2232,21 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   }
 
   function renderAudioAndHotkeysHtml(container) {
+    const toggle = (key, label, desc) => `<label class="setting-row"><span><strong>${label}</strong><small>${desc}</small></span><input type="checkbox" role="switch" data-setting="${key}" ${meta.settings[key] ? 'checked' : ''}></label>`;
     container.innerHTML = `
+      <div class="info-card settings-card">
+        <div class="info-card-title">Savaş Görünümü</div>
+        <div class="info-card-body">
+          ${toggle('showDamage', 'Hasar sayıları', 'Normal ve kritik hasar değerlerini göster.')}
+          ${toggle('showCombatMessages', 'Savaş yazıları', 'Altın, iyileşme ve diğer savaş içi bildirimleri göster.')}
+          <p class="settings-note">Can barları ve savaş hesapları bu ayarlardan etkilenmez.</p>
+        </div>
+      </div>
       <div class="info-card">
         <div class="info-card-title">Ses Kontrolleri</div>
         <div class="info-card-body">
+          ${toggle('bgmEnabled', 'Müzik', 'Arka plan müziğini aç veya kapat.')}
+          ${toggle('sfxEnabled', 'Ses efektleri', 'Savaş ve yetenek seslerini aç veya kapat.')}
           <div class="vol-row">
             <span>Müzik (${Math.round(bgmVolume * 100)}%)</span>
             <input type="range" min="0" max="100" value="${Math.round(bgmVolume * 100)}" data-vol="bgm">
@@ -2233,14 +2255,14 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
             <span>Efektler (${Math.round(sfxVolume * 100)}%)</span>
             <input type="range" min="0" max="100" value="${Math.round(sfxVolume * 100)}" data-vol="sfx">
           </div>
-          <div class="guide-item"><strong>Yerel ana müzik</strong> — Kullanım hakkına sahip olduğun bir ses dosyasını seç. Dosya sunucuya yüklenmez.</div>
+          <details class="settings-extra"><summary>Özel müzik seçimi</summary><div class="guide-item"><strong>Yerel ana müzik</strong> — Kullanım hakkına sahip olduğun bir ses dosyasını seç. Dosya sunucuya yüklenmez.</div>
           <input type="file" accept="audio/*" data-local-music aria-label="Yerel ana müzik seç" style="max-width:100%">
           <button type="button" class="act-btn" data-reset-music>Varsayılan müzik</button>
-          <div data-music-status role="status">${customBgm ? 'Yerel müzik etkin.' : 'Varsayılan müzik etkin.'}</div>
+          <div data-music-status role="status">${customBgm ? 'Yerel müzik etkin.' : 'Varsayılan müzik etkin.'}</div></details>
         </div>
       </div>
-      <div class="info-card">
-        <div class="info-card-title">Klavye Kısayolları &amp; İpuçları</div>
+      <details class="info-card settings-extra">
+        <summary class="info-card-title">Klavye Kısayolları &amp; İpuçları</summary>
         <div class="info-card-body">
           <div class="guide-item"><strong>1 - 6</strong>: Birim kartı seç</div>
           <div class="guide-item"><strong>Q</strong>: Gök Yıldırımı hedefle</div>
@@ -2250,7 +2272,23 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
           <div class="guide-item"><strong>F</strong>: Oyun hızını değiştir (1x / 2x / 3x)</div>
           <div class="guide-item"><strong>Esc</strong>: Seçimi / Paneli iptal et</div>
         </div>
-      </div>`;
+      </details>`;
+    container.querySelectorAll('[data-setting]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const key = inp.dataset.setting;
+        if (key === 'showDamage' || key === 'showCombatMessages') setCombatTextPreference(key, inp.checked);
+        else {
+          initAudio();
+          meta.settings[key] = inp.checked;
+          const volumeKey = key === 'bgmEnabled' ? 'bgmVolume' : 'sfxVolume';
+          if (inp.checked && meta.settings[volumeKey] === 0) meta.settings[volumeKey] = DEFAULT_META.settings[volumeKey];
+          applyAudioSettings(meta.settings);
+          saveMeta();
+          syncAudioIcons();
+        }
+        refreshSettingsControls();
+      });
+    });
     const musicStatus = container.querySelectorAll('[data-music-status]')[0];
     container.querySelectorAll('[data-local-music]').forEach(inp => {
       inp.addEventListener('change', () => { if (musicStatus) chooseLocalMusic(inp.files[0], musicStatus); });
@@ -2278,8 +2316,21 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         const lbl = inp.previousElementSibling;
         if (lbl) lbl.textContent = `${inp.dataset.vol === 'bgm' ? 'Müzik' : 'Efektler'} (${Math.round(val * 100)}%)`;
         syncAudioIcons();
+        refreshSettingsControls();
       });
     });
+  }
+
+  function refreshSettingsControls() {
+    for (const container of [sidePanelBody, mobileInfoBody]) {
+      container.querySelectorAll('[data-setting]').forEach(inp => { inp.checked = !!meta.settings[inp.dataset.setting]; });
+      container.querySelectorAll('[data-vol]').forEach(inp => {
+        const isBgm = inp.dataset.vol === 'bgm';
+        const value = Math.round(meta.settings[isBgm ? 'bgmVolume' : 'sfxVolume'] * 100);
+        inp.value = String(value);
+        if (inp.previousElementSibling) inp.previousElementSibling.textContent = `${isBgm ? 'Müzik' : 'Efektler'} (${value}%)`;
+      });
+    }
   }
 
   function renderLiveTab(container) {
@@ -3036,15 +3087,27 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   mTabEncy.addEventListener('click', () => switchMobileTab('ency'));
   mTabAudio.addEventListener('click', () => switchMobileTab('audio'));
 
+  function openSettings() {
+    if (window.innerWidth >= 960) { switchDesktopTab('audio'); return; }
+    openMobileInfo('audio');
+  }
+  function openMobileInfo(tab) {
+    if (!state) return;
+    if (infoModal.style.display !== 'flex') infoWasPaused = state.paused;
+    state.paused = true;
+    cancelDrag();
+    switchMobileTab(tab);
+    infoModal.style.display = 'flex';
+    markHudDirty(); syncHud(true);
+  }
+  document.getElementById('btn-settings').addEventListener('click', openSettings);
+  document.getElementById('btn-menu-settings').addEventListener('click', openSettings);
   btnInfo.addEventListener('click', () => {
     if (window.innerWidth >= 960) {
       switchDesktopTab(desktopTab === 'live' ? 'ency' : 'live');
       return;
     }
-    infoWasPaused = state.paused;
-    state.paused = true;
-    switchMobileTab(mobileTab);
-    infoModal.style.display = 'flex';
+    openMobileInfo('live');
   });
   btnCloseInfo.addEventListener('click', () => {
     infoModal.style.display = 'none';
