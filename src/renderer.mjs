@@ -227,16 +227,26 @@ export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNea
       ctx.restore();
     }
 
-    const bw = size * (e.isBoss ? 0.95 : 0.72), bh = e.isBoss ? 6 : 4;
-    const by = py - size * 0.56 - bob - lift;
-    ctx.fillStyle = 'rgba(0,0,0,0.74)'; ctx.fillRect(px - bw / 2, by, bw, bh);
-    ctx.fillStyle = e.burnTimer > 0 ? '#ff8a50' : (e.isBoss ? '#ff3d00' : (e.isFlying ? '#5ce1e6' : '#ef5350'));
-    ctx.fillRect(px - bw / 2, by, bw * Math.max(0, e.hp / e.maxHp), bh);
+    ctx.restore();
+  }
 
-    if (e.antiHealTimer > 0) {
-      ctx.fillStyle = '#b388ff';
-      ctx.font = '900 9px Inter, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('✕', px + bw / 2 + 5, by + 4);
+  // Foreground health indicators remain visible above battle effects.
+  function drawEnemyHealth(e) {
+    const px=e.x*cw,py=e.y*ch,size=cw*e.size;
+    const lift=e.isFlying?15+Math.sin(state.time*7+e.id)*4:0;
+    const bob=e.isFlying?0:Math.abs(Math.sin(state.time*(e.isBoss?5:9)+e.id))*3.5;
+    const bw=Math.max(e.isBoss?38:19,size*(e.isBoss?.95:.72)),bh=e.isBoss?6:4;
+    const x=Math.max(2,Math.min(cw-bw-2,px-bw/2));
+    const y=Math.max(2,Math.min(ch-bh-2,py-size*.56-bob-lift));
+    const ratio=e.maxHp>0?Math.max(0,Math.min(1,e.hp/e.maxHp)):0;
+    ctx.save();
+    ctx.fillStyle='rgba(0,0,0,.9)';ctx.fillRect(x-1,y-1,bw+2,bh+2);
+    ctx.fillStyle='#38292a';ctx.fillRect(x,y,bw,bh);
+    ctx.fillStyle=e.burnTimer>0?'#ff8a50':e.isBoss?'#ff7043':e.isFlying?'#5ce1e6':'#ef5350';
+    ctx.fillRect(x,y,bw*ratio,bh);
+    if(e.antiHealTimer>0){
+      ctx.fillStyle='#b388ff';ctx.font='900 9px Inter,sans-serif';ctx.textAlign='center';
+      ctx.fillText('✕',Math.min(cw-5,x+bw+5),y+4);
     }
     ctx.restore();
   }
@@ -532,13 +542,16 @@ export function createRenderer({ ctx, IMGS, UNIT_DEFS, computeUnitStats, findNea
     // Floating texts
     for (const f of state.floatTexts) {
       ctx.save(); ctx.globalAlpha = Math.min(1, f.life / (f.maxLife * 0.5));
-      ctx.font = `900 ${f.size}px Inter, sans-serif`; ctx.textAlign = 'center';
-      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.88)';
-      ctx.strokeText(f.text, f.x * cw, f.y * ch);
-      ctx.fillStyle = f.color; ctx.fillText(f.text, f.x * cw, f.y * ch);
+      const label=f.count>1?f.text+' ×'+f.count:f.text;
+      ctx.font=`800 ${Math.min(f.numeric?12:13,f.size)}px Inter,sans-serif`;ctx.textAlign='center';
+      ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.88)';
+      const x=Math.max(5,Math.min(cw-5,f.x*cw)),y=Math.max(13,f.y*ch);
+      ctx.strokeText(label,x,y,cw*.76);ctx.fillStyle=f.color;ctx.fillText(label,x,y,cw*.76);
       ctx.restore();
     }
 
+    for(const e of state.enemies)if(e.hp>0&&!e.isBoss)drawEnemyHealth(e);
+    for(const e of state.enemies)if(e.hp>0&&e.isBoss)drawEnemyHealth(e);
     ctx.restore();
   }
 

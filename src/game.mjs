@@ -1,6 +1,8 @@
 import { ASSET_SRCS, AUDIO_SRCS } from './assets.mjs';
 import { DIFFICULTIES, TARGET_MODES, ENDLESS_MUTATIONS, REGIONS, UNIT_DEFS, EXTRA_SKILLS, RELIC_POOL, ENEMY_DEFS, SYNERGY_DEFS, TALENT_DEFS, ACH_DEFS, DAILY_QUEST_POOL, getTodayKey, getDailyQuestsForDate } from './game-data.mjs';
 import { createRenderer } from './renderer.mjs';
+import { createFrameClock } from './frame-clock.mjs';
+import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './battle-math.mjs';
 
 (function() {
   'use strict';
@@ -11,6 +13,14 @@ import { createRenderer } from './renderer.mjs';
   const audioBuffers = {};
   let audioInitialized = false, audioInitPromise = null;
   const lastSfxAt = {};
+  const MAX_VOICES = 24;
+  let activeVoices = 0;
+  function trackVoice(source, nodes) {
+    activeVoices++;
+    let released=false;
+    const release=()=>{if(released)return;released=true;activeVoices--;for(const node of [source,...nodes]){try{node.disconnect();}catch(_){}}};
+    source.onended=release;return release;
+  }
   let lastKiaiAt = 0;
   let customBgm = null, musicRevision = 0;
 
@@ -111,7 +121,7 @@ import { createRenderer } from './renderer.mjs';
   }
 
   function playSfx(key, vol = 0.5, jitter = 0.08, pitchShift = 1.0, panX = 0.5, delaySec = 0) {
-    if (!sfxEnabled || !audioCtx || !audioBuffers[key] || !sfxGain) return;
+    if (!sfxEnabled || !audioCtx || audioCtx.state !== 'running' || !audioBuffers[key] || !sfxGain || activeVoices >= MAX_VOICES) return;
     const now = performance.now();
     if (delaySec === 0 && lastSfxAt[key] && now - lastSfxAt[key] < 50) return;
     if (delaySec === 0) lastSfxAt[key] = now;
@@ -122,21 +132,23 @@ import { createRenderer } from './renderer.mjs';
       const g = audioCtx.createGain();
       g.gain.value = vol;
       src.connect(g);
+      const nodes=[g];
       if (typeof audioCtx.createStereoPanner === 'function') {
         const pan = audioCtx.createStereoPanner();
         pan.pan.value = Math.max(-0.8, Math.min(0.8, (panX - 0.5) * 1.3));
         g.connect(pan);
-        pan.connect(sfxGain);
+        pan.connect(sfxGain); nodes.push(pan);
       } else {
         g.connect(sfxGain);
       }
-      src.start(audioCtx.currentTime + delaySec);
+      const release=trackVoice(src,nodes);
+      try{src.start(audioCtx.currentTime+delaySec);}catch(error){release();throw error;}
     } catch (_) {}
   }
 
   // Original synthesized accents, layered over the existing licensed/locally supplied samples.
   function skillTone(type, from, to, duration, volume, delay = 0, panX = 0.5) {
-    if (!audioCtx || !sfxGain || !sfxEnabled) return;
+    if (!audioCtx || audioCtx.state !== 'running' || !sfxGain || !sfxEnabled || activeVoices >= MAX_VOICES) return;
     try {
       const t = audioCtx.currentTime + delay;
       const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
@@ -147,12 +159,14 @@ import { createRenderer } from './renderer.mjs';
       gain.gain.exponentialRampToValueAtTime(volume, t + 0.018);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
       osc.connect(gain);
+      const nodes=[gain];
       if (typeof audioCtx.createStereoPanner === 'function') {
         const pan = audioCtx.createStereoPanner();
         pan.pan.value = Math.max(-0.8, Math.min(0.8, (panX - 0.5) * 1.3));
-        gain.connect(pan); pan.connect(sfxGain);
+        gain.connect(pan); pan.connect(sfxGain); nodes.push(pan);
       } else gain.connect(sfxGain);
-      osc.start(t); osc.stop(t + duration + 0.025);
+      const release=trackVoice(osc,nodes);
+      try{osc.start(t);osc.stop(t+duration+0.025);}catch(error){release();throw error;}
     } catch (_) {}
   }
 
@@ -211,7 +225,7 @@ import { createRenderer } from './renderer.mjs';
   }
 
   function playKiai(vol = 0.32, pitchBase = 1.0) {
-    if (!sfxEnabled || !audioCtx || !sfxGain) return;
+    if (!sfxEnabled || !audioCtx || audioCtx.state !== 'running' || !sfxGain || activeVoices >= MAX_VOICES) return;
     const now = performance.now();
     if (now - lastKiaiAt < 1200) return;
     lastKiaiAt = now;
@@ -225,7 +239,8 @@ import { createRenderer } from './renderer.mjs';
       g.gain.value = vol;
       src.connect(g);
       g.connect(sfxGain);
-      src.start(0);
+      const release=trackVoice(src,[g]);
+      try{src.start(0);}catch(error){release();throw error;}
     } catch (_) {}
   }
 
@@ -765,8 +780,18 @@ import { createRenderer } from './renderer.mjs';
 
   // === COMBAT, HAZARDS, TARGETING & SIMULATION ENGINE ===
   function addFloatText(x, y, text, color, size = 12) {
-    if (state.floatTexts.length > 55) state.floatTexts.shift();
-    state.floatTexts.push({ x, y, text, color, size, life: 0.85, maxLife: 0.85 });
+    const label = String(text);
+    const numeric = /^[+−-]?\d+(?:[.,]\d+)?$/.test(label);
+    if (numeric) {
+      const prev = state.floatTexts.find(f => f.text === label && f.color === color && f.life > 0.55 &&
+        Math.abs(f.x-x)<0.035 && Math.abs(f.y-y)<0.035);
+      if (prev) { prev.count=(prev.count||1)+1; return; }
+    }
+    if (state.floatTexts.length >= 24) {
+      const idx=state.floatTexts.findIndex(f=>f.numeric);
+      state.floatTexts.splice(idx<0?0:idx,1);
+    }
+    state.floatTexts.push({x,y,text:label,color,size,numeric,life:0.85,maxLife:0.85});
   }
 
   function addEffect(kind, x, y, r, color, dur = 0.35, extra = null) {
@@ -788,48 +813,9 @@ import { createRenderer } from './renderer.mjs';
     }
   }
 
-  function getEnemyProgress(e) {
-    const path = activeRegion.path;
-    const prev = path[Math.max(0, e.wp - 1)];
-    const next = path[e.wp];
-    if (!next || !prev) return e.wp;
-    const segLen = Math.hypot(next.x - prev.x, next.y - prev.y);
-    if (segLen <= 0.0001) return e.wp;
-    const distRem = Math.hypot(next.x - e.x, next.y - e.y);
-    return e.wp - Math.min(1, distRem / segLen);
-  }
-
-  function pickTarget(u, st, def) {
-    const mode = u.targetMode || 'first';
-    let best = null;
-    let bestScore = mode === 'last' || mode === 'weak' ? Infinity : -Infinity;
-
-    for (const e of state.enemies) {
-      if (e.hp <= 0) continue;
-      if (u.type === 'monk' && e.isFlying) continue;
-      if (u.type === 'monk' && e.blockedBy === u.id) return e;
-      if (!def.globalRange && distNorm(u, e) > st.range) continue;
-
-      let score;
-      if (mode === 'boss') score = (e.isBoss ? activeRegion.path.length + 1 : 0) + getEnemyProgress(e);
-      else if (mode === 'first' || mode === 'last') score = getEnemyProgress(e);
-      else score = e.hp;
-
-      if (mode === 'last' || mode === 'weak') {
-        if (score < bestScore) { bestScore = score; best = e; }
-      } else {
-        if (score > bestScore) { bestScore = score; best = e; }
-      }
-    }
-    return best;
-  }
-
-  function computeWaveScale() {
-    const baseScale = 1 + (state.wave - 1) * 0.22 + (state.wave >= 5 ? (state.wave - 4) * 0.14 : 0);
-    // Each endless wave adds pressure beyond the completed campaign.
-    const endlessExp = state.endless ? Math.pow(1.135, Math.max(0, state.wave - activeRegion.waveCount)) : 1;
-    return baseScale * endlessExp * activeRegion.diffMult * activeDifficulty.hpMult;
-  }
+  function getEnemyProgress(e) { return enemyProgress(e, activeRegion.path); }
+  function pickTarget(u, st, def) { return selectTarget(u, st, def, state.enemies, activeRegion.path, ch / cw); }
+  function computeWaveScale() { return waveScale(state, activeRegion, activeDifficulty); }
 
   function spawnEnemy(type, overrides = null) {
     const def = ENEMY_DEFS[type];
@@ -2027,7 +2013,8 @@ import { createRenderer } from './renderer.mjs';
   let lastFastSig = '';
   let lastSideSyncAt = 0;
   let toastTimer = null;
-  let rafId = null, lastTs = 0;
+  let rafId = null;
+  const frameClock = createFrameClock();
 
   function resizeCanvas() {
     const rect = canvas.parentElement.getBoundingClientRect();
@@ -3002,6 +2989,8 @@ import { createRenderer } from './renderer.mjs';
   function togglePause() {
     if (!state.started || state.ended || state.lootPending || startModal.style.display === 'flex' || infoModal.style.display === 'flex') return;
     state.paused = !state.paused;
+    frameClock.reset(performance.now());
+    if (!state.paused) initAudio();
     btnPause.classList.toggle('active', state.paused);
     btnPause.innerHTML = state.paused
       ? '<svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><path d="M7 5L19 12L7 19V5Z" fill="currentColor"/></svg>'
@@ -3221,16 +3210,16 @@ import { createRenderer } from './renderer.mjs';
       pauseForBackground();
       if (audioCtx?.state === 'running') audioCtx.suspend();
     }
-    lastTs = performance.now();
+    frameClock.reset(performance.now());
   });
   window.addEventListener('pagehide', () => { saveRunCheckpoint(); saveMeta(); });
 
   // === MAIN LOOP & PWA REGISTRATION ===
   function loop(ts) {
-    const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
-    lastTs = ts;
-    update(dt);
-    render();
+    if (!document.hidden) {
+      frameClock.advance(ts, update);
+      render();
+    } else frameClock.reset(ts);
     rafId = requestAnimationFrame(loop);
   }
 
@@ -3265,7 +3254,7 @@ import { createRenderer } from './renderer.mjs';
 
 
     if (rafId) cancelAnimationFrame(rafId);
-    lastTs = performance.now();
+    frameClock.reset(performance.now());
     rafId = requestAnimationFrame(loop);
   });
 

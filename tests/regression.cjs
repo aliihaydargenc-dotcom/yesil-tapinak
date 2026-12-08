@@ -7,7 +7,10 @@ async function main() {
 const modules = {
   ...await import('../src/assets.mjs'),
   ...await import('../src/game-data.mjs'),
-  ...await import('../src/renderer.mjs')
+  ...await import('../src/renderer.mjs'),
+  ...await import('../src/frame-clock.mjs'),
+  ...await import('../src/battle-math.mjs'),
+  enemyProgress: (await import('../src/battle-math.mjs')).getEnemyProgress
 };
 let imageDraws = 0;
 const ctx = new Proxy({
@@ -64,7 +67,7 @@ function boot(meta = null) {
     createFreshState, loadRegionData, placeUnitOnPad, startNextWave, finishGame,
     saveRunCheckpoint, loadSavedRun, restoreSavedRun, isValidSavedRun,
     pickTarget, openRelicLoot, renderMapGrid, getMaxGateHp,
-    getAscendCost, computeWaveScale, spawnEnemy, update, render,
+    getAscendCost, computeWaveScale, spawnEnemy, update, render, addFloatText,
     get state(){return state}, set state(value){state=value},
     get meta(){return meta}, get pads(){return activePads},
     get region(){return activeRegion}, get difficulty(){return activeDifficulty}
@@ -202,5 +205,18 @@ for (const src of [...Object.values(modules.ASSET_SRCS), ...Object.values(module
   assert(fs.existsSync(path.join(__dirname, '..', src)), 'Missing asset: ' + src);
 }
 console.log('PASS renderer wiring, extracted entrypoints, asset manifest');
+for(const hz of [30,60,120,144]){
+  const clock=modules.createFrameClock();clock.reset(0);let ticks=0;
+  for(let i=1;i<=hz;i++)clock.advance(i*1000/hz,dt=>{assert.equal(dt,1/60);ticks++;});
+  assert.equal(ticks,60,'fixed ticks at '+hz+' Hz');
+  assert.equal(clock.advance(10000,()=>{}),3);
+  clock.reset(10000);assert.equal(clock.advance(10000,()=>{}),0);
+}
+g.state.floatTexts=[];
+g.addFloatText(.4,.5,'+10','#fff');g.addFloatText(.4,.5,'+10','#fff');
+assert.equal(g.state.floatTexts.length,1);assert.equal(g.state.floatTexts[0].count,2);
+for(let i=0;i<100;i++)g.addFloatText(.4,.5,'+'+i,'#fff');
+assert(g.state.floatTexts.length<=24);
+console.log('PASS fixed clock, catch-up, combat text budget');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

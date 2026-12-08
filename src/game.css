@@ -619,3 +619,9 @@ button:focus-visible, summary:focus-visible { outline:2px solid var(--jade); out
 #battle-info #mut-banner { position:static; transform:none; white-space:normal; border-radius:8px; max-width:100%; }
 #battle-info #hazard-badge { white-space:normal; text-align:left; }
 #battle-info summary:focus-visible { outline:2px solid var(--jade); outline-offset:2px; }
+
+/* Compact boss summary */
+#boss-bar-wrap { top:76px;width:66%;padding:3px 7px;border-radius:7px;box-shadow:none;background:rgba(22,9,9,.85); }
+#boss-bar-title { font-size:10px;margin-bottom:2px;gap:5px; }
+#boss-bar-track { height:5px; }
+@media (prefers-reduced-motion:reduce){#boss-bar-fill{transition:none;}}
