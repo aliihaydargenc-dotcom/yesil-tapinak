@@ -1,0 +1,8 @@
+{
+  "name": "yesim-tapinak-gecidi",
+  "version": "8.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --check src/game.mjs && node --check src/game-data.mjs && node --check src/assets.mjs && node --check src/renderer.mjs && node --check src/frame-clock.mjs && node --check src/battle-math.mjs && node tests/regression.cjs"
+  }
+}

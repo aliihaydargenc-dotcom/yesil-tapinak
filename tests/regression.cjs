@@ -3,6 +3,22 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 
+async function main() {
+const modules = {
+  ...await import('../src/assets.mjs'),
+  ...await import('../src/game-data.mjs'),
+  ...await import('../src/renderer.mjs'),
+  ...await import('../src/frame-clock.mjs'),
+  ...await import('../src/battle-math.mjs'),
+  enemyProgress: (await import('../src/battle-math.mjs')).getEnemyProgress
+};
+let imageDraws = 0;
+const ctx = new Proxy({
+  drawImage() { imageDraws++; },
+  createRadialGradient() { return { addColorStop() {} }; },
+  createLinearGradient() { return { addColorStop() {} }; }
+}, { get(target, key) { return key in target ? target[key] : () => {}; } });
+
 function boot(meta = null) {
   const elements = new Map();
   const storage = new Map();
@@ -18,7 +34,7 @@ function boot(meta = null) {
       appendChild(child) { this.children.push(child); },
       querySelectorAll() { return []; },
       getBoundingClientRect() { return { width: 390, height: 700 }; },
-      getContext() { return {}; }
+      getContext() { return ctx; }
     };
   }
   const getElement = id => {
@@ -27,8 +43,9 @@ function boot(meta = null) {
   };
   const listeners = {};
   const sandbox = {
+    ...modules,
     console, performance: { now: () => 100 }, structuredClone,
-    setTimeout() {}, clearTimeout() {}, Image: class {}, Uint8Array,
+    setTimeout() {}, clearTimeout() {}, Image: class { complete = true; naturalWidth = 64; }, Uint8Array,
     localStorage: {
       getItem: key => storage.get(key) ?? null,
       setItem: (key, value) => storage.set(key, value),
@@ -44,13 +61,13 @@ function boot(meta = null) {
       createElement: element, addEventListener() {}
     }
   };
-  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-  let source = html.split('<script>')[1].split('</script>')[0];
+  let source = fs.readFileSync(path.join(__dirname, '../src/game.mjs'), 'utf8')
+    .replace(/^import .*;\n/gm, '');
   source = source.replace(/\}\)\(\);\s*$/, `globalThis.game = {
     createFreshState, loadRegionData, placeUnitOnPad, startNextWave, finishGame,
     saveRunCheckpoint, loadSavedRun, restoreSavedRun, isValidSavedRun,
     pickTarget, openRelicLoot, renderMapGrid, getMaxGateHp,
-    getAscendCost, computeWaveScale, spawnEnemy, update,
+    getAscendCost, computeWaveScale, spawnEnemy, update, render, addFloatText,
     get state(){return state}, set state(value){state=value},
     get meta(){return meta}, get pads(){return activePads},
     get region(){return activeRegion}, get difficulty(){return activeDifficulty}
@@ -173,3 +190,33 @@ assert(html.includes('<details id="battle-info">'));
 assert(!html.includes('<details id="battle-info" open'));
 assert.equal((html.match(/id="mut-banner"/g) || []).length, 1);
 console.log('PASS campaign scaling, endless pressure, late ascension costs, continuous-stun recovery, collapsed battle information');
+
+// Exercise the extracted renderer through the real game wiring using a mock Canvas context.
+g.state = g.createFreshState();
+g.state.started = true;
+assert(g.placeUnitOnPad(g.pads.find(p => p.kind === 'ranged'), 'archer'));
+g.spawnEnemy('terracotta');
+const beforeDraw = imageDraws;
+g.render();
+assert(imageDraws - beforeDraw >= 3, 'Renderer should draw map, placed unit and enemy');
+assert(html.includes('src="./src/game.mjs"'));
+assert(html.includes('href="./src/game.css"'));
+for (const src of [...Object.values(modules.ASSET_SRCS), ...Object.values(modules.AUDIO_SRCS)]) {
+  assert(fs.existsSync(path.join(__dirname, '..', src)), 'Missing asset: ' + src);
+}
+console.log('PASS renderer wiring, extracted entrypoints, asset manifest');
+for(const hz of [30,60,120,144]){
+  const clock=modules.createFrameClock();clock.reset(0);let ticks=0;
+  for(let i=1;i<=hz;i++)clock.advance(i*1000/hz,dt=>{assert.equal(dt,1/60);ticks++;});
+  assert.equal(ticks,60,'fixed ticks at '+hz+' Hz');
+  assert.equal(clock.advance(10000,()=>{}),3);
+  clock.reset(10000);assert.equal(clock.advance(10000,()=>{}),0);
+}
+g.state.floatTexts=[];
+g.addFloatText(.4,.5,'+10','#fff');g.addFloatText(.4,.5,'+10','#fff');
+assert.equal(g.state.floatTexts.length,1);assert.equal(g.state.floatTexts[0].count,2);
+for(let i=0;i<100;i++)g.addFloatText(.4,.5,'+'+i,'#fff');
+assert(g.state.floatTexts.length<=24);
+console.log('PASS fixed clock, catch-up, combat text budget');
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });

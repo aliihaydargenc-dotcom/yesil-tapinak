@@ -30,3 +30,20 @@ Kayıt dalga sınırlarında alınır. Devam eden dalgada çıkılırsa son dalg
 `node tests/regression.cjs`
 
 Kayıt doğrulama, dalga başına dönüş, ganimetin korunması, artımlı Yeşim ödülleri, boss hedefleme ve menüden mevcut savaşa dönüş kontrollerini çalıştırır.
+
+## V8 — Altyapı temeli (geliştirme dalı)
+
+Bu aşamada mevcut Canvas 2D motoru, oyun kuralları, kayıt anahtarları ve varlıklar korunur. Harici paket veya derleme adımı gerekmez.
+
+- `index.html`: HTML arayüzü
+- `src/game.css`: arayüz stilleri
+- `src/assets.mjs`: görsel ve ses varlık haritası
+- `src/game-data.mjs`: bölge, birim, düşman, eşya, zorluk ve günlük görev tanımları
+- `src/renderer.mjs`: açık bağımlılıklarla bağımsız Canvas çizim modülü
+- `src/game.mjs`: oyun simülasyonu, ses, kayıt, arayüz ve giriş orkestrasyonu
+
+Node.js 18+ ile `npm test` komutu sözdizimi, mevcut regresyonlar, varlık yolları ve sahte Canvas bağlamıyla renderer bağlantı testini çalıştırır. Gerçek tarayıcı görsel karşılaştırması ve FPS ölçümü bu testin kapsamında değildir.
+
+V8 ikinci aşama: sabit 60 Hz simülasyon adımı, bağımsız savaş matematiği, ön plan can barları, sınırlı savaş metni, 24 ses kanalı üst sınırı ve ses düğümü temizliği. Canvas 2D ve mevcut varlıklar korunur. Sabit adım 60 FPS garantisi değildir.
+
+GitHub Actions ayrıca Chromium'da 390×844 ve 1366×900 ekranlarda açılış, birim yerleştirme, dalga, duraklatma ve dalga sınırı kaydını test eder. Tarayıcı testinin Playwright bağımlılığı yalnız CI için kurulur; oyun çalışma zamanı bağımlılıksızdır.
