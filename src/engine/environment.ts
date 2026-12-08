@@ -30,12 +30,12 @@ export class Environment {
 
     this.ground.setDisplaySize(width, height)
     this.surface.setPosition(Math.sin(time * 2.2) * 1.4, Math.cos(time * 1.5) * 1.6)
-      .setDisplaySize(width, height).setAlpha(.34 + Math.sin(time * 2.9) * .12)
+      .setDisplaySize(width, height).setAlpha(.25 + Math.sin(time * 2.9) * .07)
     const pool = this.atmosphere
     pool.begin()
     const fog = FOGS[region.id - 1]
     const light = LIGHTS[region.id - 1]
-    const mistAlpha = state.blizzardTimer > 0 ? .34 : region.id === 5 ? .25 : .13
+    const mistAlpha = state.blizzardTimer > 0 ? .34 : region.id === 5 ? .17 : .08
     for (let i = 0; i < quality.mistCount; i++) {
       const x = width * (.5 + Math.sin(time * .21 + i * 2) * .37)
       const y = height * (.23 + i * .20 + Math.sin(time * .43 + i) * .025)

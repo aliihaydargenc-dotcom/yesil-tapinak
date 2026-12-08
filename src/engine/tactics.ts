@@ -1,7 +1,6 @@
 import Phaser from 'phaser'
 import type { BattleFrame, BattleSource } from './frame'
-import { color } from './actors'
-import { ATLAS } from './pool'
+import { actorTexture, color } from './actors'
 
 export class Tactics {
   private marks: Phaser.GameObjects.Graphics
@@ -9,7 +8,7 @@ export class Tactics {
 
   constructor(scene: Phaser.Scene, layer: Phaser.GameObjects.Layer, private source: BattleSource) {
     this.marks = scene.add.graphics()
-    this.ghost = scene.add.image(0, 0, ATLAS, 'monk_1').setVisible(false)
+    this.ghost = scene.add.image(0, 0, actorTexture('monk_1'), 'monk_1').setVisible(false)
     layer.add([this.marks, this.ghost])
   }
 
@@ -69,7 +68,8 @@ export class Tactics {
         const multiplier = activeRegion.hazard.id === 'swamp_fog' ? .92 : 1
         this.range(x, y, w * definition.range[0] * multiplier, snap ? 0x3de0a8 : 0xef5350)
       }
-      this.ghost.setFrame(`${moving?.type ?? state.draggingCard}_${moving?.level === 3 ? 3 : 1}`)
+      const actor = `${moving?.type ?? state.draggingCard}_${moving?.level === 3 ? 3 : 1}`
+      this.ghost.setTexture(actorTexture(actor), actor)
         .setPosition(x, y - w * .023).setDisplaySize(w * .19, w * .19).setAlpha(.8).setVisible(true)
     }
   }

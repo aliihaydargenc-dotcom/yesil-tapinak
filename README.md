@@ -34,9 +34,9 @@ Yakın Şaman ve Okçu, Ayaz Salvosu ile düşmanları yavaşlatır. Üçüncü 
 
 - Phaser 4.2.1, TypeScript ve Vite. Phaser sahnesi sabit 60 Hz simülasyonu çalıştırır. Savaş mantığı ve kayıt şeması mevcut ES modüllerinde bulunur.
 - Sahne katmanları arazi, hareketli yüzey, atmosfer, taktik işaretleri, gölge, savaş efektleri, karakterler ve can barları için ayrıdır.
-- Altı orijinal harita zemini korunur. Su ve lav vurguları resimlerden çıkarılarak ayrı dokuya alınmıştır. Sis, ışık ve yapraklar ayrı geçişte işlenir.
-- Mevcut çizimlerden üretilmiş 22 animasyon karesi her karakterin atlasında bekleme, yürüme, saldırı, yetenek ve yenilme döngülerini oluşturur. Kareler bölgesel deformasyonla hazırlanır ve sabit simülasyon zamanından seçilir.
-- WebGL karakter ve efekt nesneleri aynı doku atlasını kullanır. Görsel nesneler havuzlanır. Kare süresi yükseldiğinde çizim çözünürlüğü, efekt ve atmosfer yoğunluğu düşer. Phaser Canvas geri dönüşü desteklenir.
+- Altı orijinal harita zemini korunur. Haritalar orijinal çizimlerden 2× dokulara yükseltilmiştir. Su ve lav vurguları resimlerden çıkarılarak ayrı dokuya alınmıştır. Sis, ışık ve yapraklar ayrı geçişte işlenir.
+- Mevcut çizimlerden tam boy çözünürlükte üretilmiş 32 animasyon karesi her karakterin atlasında bekleme, yürüme, saldırı, yetenek ve yenilme döngülerini oluşturur. Kareler baş, kol, gövde ve ayak hareketleriyle hazırlanır ve sabit simülasyon zamanından seçilir.
+- WebGL karakter ve efekt nesneleri aynı doku atlasını kullanır. Görsel nesneler havuzlanır. Sahne cihazın piksel yoğunluğuna göre, en fazla 2× çözünürlükte çizilir. Kare süresi yükseldiğinde efekt ve atmosfer yoğunluğu düşer. Phaser Canvas geri dönüşü desteklenir.
 
 Phaser'ın yayın paketindeki beceriler ve `phaserjs/phaser` deposundaki çekirdek beceri incelendi. Yükleyici, katman ve atlas API'leri 4.2.1 tipleriyle doğrulandı. `phaserjs/examples` atlas örneğinin kodu referans alındı. DragonBonesJS Phaser adaptörünün belgelenen uyumluluğu Phaser 3.12+ olduğu için animasyonlar Phaser atlasından oynatılır.
 

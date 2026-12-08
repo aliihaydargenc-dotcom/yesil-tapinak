@@ -1,5 +1,4 @@
 import Phaser from 'phaser'
-import { ASSET_SRCS } from '../assets.mjs'
 import { Actors } from './actors'
 import { Effects } from './effects'
 import { Environment } from './environment'
@@ -21,11 +20,14 @@ class BattleScene extends Phaser.Scene {
 
   preload() {
     for (let i = 1; i <= 6; i++) {
-      const key = `map_${i}` as keyof typeof ASSET_SRCS
-      this.load.image(key, ASSET_SRCS[key])
+      const key = `map_${i}`
+      this.load.image(key, `assets/v10/map-detail-${i}.webp`)
       this.load.image(`surface-${i}`, `assets/v10/surface-${i}.webp`)
     }
     this.load.atlas(ATLAS, 'assets/v10/battle.webp', 'assets/v10/battle.json')
+    for (let group = 0; group < 4; group++) {
+      this.load.atlas(`actors-${group}`, `assets/v10/actors-${group}.webp`, `assets/v10/actors-${group}.json`)
+    }
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => {
       this.game.canvas.dataset.loadError = String(file.key)
     })
@@ -60,10 +62,13 @@ class BattleScene extends Phaser.Scene {
     const delta = time - (this.lastWallTime ?? time)
     this.lastWallTime = time
     if (frame.state.waveActive && !frame.state.paused) this.quality.observe(delta)
-    const width = Math.max(1, Math.round(frame.cw * this.quality.resolution))
-    const height = Math.max(1, Math.round(frame.ch * this.quality.resolution))
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+    const width = Math.max(1, Math.round(frame.cw * pixelRatio))
+    const height = Math.max(1, Math.round(frame.ch * pixelRatio))
     if (width !== this.scale.width || height !== this.scale.height) {
       this.scale.resize(width, height)
+      this.game.canvas.style.width = `${frame.cw}px`
+      this.game.canvas.style.height = `${frame.ch}px`
       this.cameras.main.setOrigin(0, 0).setZoom(width / frame.cw, height / frame.ch)
     }
     this.environment.draw(frame, this.quality)
@@ -90,7 +95,7 @@ export function startBattle(parent: HTMLElement, source: BattleSource) {
     scale: { mode: Phaser.Scale.NONE },
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
     audio: { noAudio: true },
-    render: { antialias: true, antialiasGL: false },
+    render: { antialias: true, antialiasGL: true },
     disableContextMenu: true,
     scene: new BattleScene(source),
     callbacks: {

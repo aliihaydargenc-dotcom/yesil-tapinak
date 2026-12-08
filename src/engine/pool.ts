@@ -14,15 +14,16 @@ export class ImagePool {
     this.used = 0
   }
 
-  get(frame: string, x: number, y: number, width: number, height: number) {
+  get(frame: string, x: number, y: number, width: number, height: number, texture = ATLAS) {
     let image = this.images[this.used]
     if (!image) {
-      image = this.scene.add.image(0, 0, ATLAS, frame)
+      image = this.scene.add.image(0, 0, texture, frame)
       this.layer.add(image)
       this.images.push(image)
     }
     this.used++
-    if (image.frame.name !== frame) image.setFrame(frame)
+    if (image.texture.key !== texture) image.setTexture(texture, frame)
+    else if (image.frame.name !== frame) image.setFrame(frame)
     return image.setVisible(true).setPosition(x, y).setDisplaySize(width, height)
       .setAlpha(1).setRotation(0).setFlipX(false).clearTint()
   }

@@ -2,12 +2,20 @@ import Phaser from 'phaser'
 import type { BattleFrame, EnemyView, Point } from './frame'
 import { ImagePool } from './pool'
 
-const CLIPS = { idle: 4, walk: 6, attack: 4, skill: 4, defeat: 4 }
+const CLIPS = { idle: 6, walk: 8, attack: 6, skill: 6, defeat: 6 }
 type Clip = keyof typeof CLIPS
 
 function frameName(key: string, clip: Clip, phase: number) {
   const frame = Math.min(CLIPS[clip] - 1, Math.floor(Math.max(0, phase) * CLIPS[clip]))
   return `${key}/${clip}/${frame}`
+}
+
+export function actorTexture(key: string) {
+  const names = ['monk_1', 'archer_1', 'mage_1', 'shaman_1', 'sage_1',
+    'dragon_1', 'monk_3', 'archer_3', 'mage_3', 'shaman_3',
+    'sage_3', 'dragon_3', 'wolf', 'terracotta', 'imp',
+    'healer', 'assassin', 'boss', 'boss_frost', 'boss_emperor']
+  return `actors-${Math.floor(Math.max(0, names.indexOf(key)) / 5)}`
 }
 
 function cycle(time: number) { return time - Math.floor(time) }
@@ -66,7 +74,7 @@ export class Actors {
       const facing = walking ? move.to.x - move.from.x < 0 : unit.facing < 0
       const frame = frameName(`${unit.type}_${unit.level === 3 ? 3 : 1}`, clip, phase)
       this.shadows.get('shadow', x, y + size * .16, size * .8, size * .42).setTint(0x000000).setAlpha(.72)
-      this.bodies.get(frame, x, y - size * .10, size, size)
+      this.bodies.get(frame, x, y - size * .10, size, size, actorTexture(`${unit.type}_${unit.level === 3 ? 3 : 1}`))
         .setAlpha(defeated ? .35 : 1).setFlipX(facing).setDepth(100 + y)
       const tint = unit.level === 3 ? 0xf5c969 : 0x8bf5cb
       for (let level = 0; level < unit.level; level++) {
@@ -106,8 +114,10 @@ export class Actors {
     const phase = defeat ?? (skill && foe.bossTelegraph > 0 ? 1 - foe.bossTelegraph / 1.1 :
       skill ? (time - (foe.skillAt ?? time)) / .38 : attack ? (time - (foe.attackAt ?? time)) / .31 :
         cycle(time * (foe.isBoss ? 1.55 : 2.3) + foe.id * .37))
-    const body = this.bodies.get(frameName(foe.img, clip, phase), x, y - size * .10 - lift, size, size)
-      .setFlipX(foe.facing < 0).setDepth((foe.isFlying ? 2000 : 100) + y).setAlpha(hurt ? 1 - defeat * .94 : 1)
+    const body = this.bodies.get(frameName(foe.img, clip, phase), x, y - size * .10 - lift, size, size, actorTexture(foe.img))
+      .setFlipX(foe.facing < 0).setDepth((foe.isFlying ? 2000 : 100) + y)
+      .setRotation(hurt ? (foe.facing < 0 ? -1 : 1) * defeat * .65 : 0)
+      .setAlpha(hurt ? 1 - defeat * .94 : 1)
     if (!hurt && foe.hitFlash > 0) body.setTint(0xffedba)
     if (hurt) return
     this.shadows.get('shadow', x, y + size * .19, size * .76, size * .39).setTint(0x000000).setAlpha(.74)
