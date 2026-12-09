@@ -1,0 +1,23 @@
+
+> yesim-tapinak-gecidi@10.0.0 build
+> npm run typecheck && vite build
+
+
+> yesim-tapinak-gecidi@10.0.0 typecheck
+> tsc
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 19 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                    15.06 kB │ gzip:   4.00 kB
+dist/assets/index-nM7I4ZsY.css     21.85 kB │ gzip:   5.15 kB
+dist/assets/index-Bed8cqEH.js   1,486.76 kB │ gzip: 398.45 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 335ms

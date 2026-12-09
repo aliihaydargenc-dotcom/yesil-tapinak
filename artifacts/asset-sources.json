@@ -1,0 +1,1010 @@
+[
+  {
+    "file": "mods/fantasycore/animations/avatar/male/chain_boots.txt",
+    "sha256": "a32ac56e8878b5e8af708c100869e90aa20ccfc5ba2682ff382934d436f44a56",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/chain_coif.txt",
+    "sha256": "580b6da102372c1d7dccc897e543e4cb1010da2cee03e3984dc04ea6e50c385d",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/chain_cuirass.txt",
+    "sha256": "bce49e1ca286b076d02c5df44485905bea2e9f7e4901ba6fa8c7b8043a09c016",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/chain_gloves.txt",
+    "sha256": "07f54d821443cd9381fac8dd2ed1d4050b05a5e15b803a78d49b4d0b21eb3ed5",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/chain_greaves.txt",
+    "sha256": "343aa7eb4305c972012d6dc28f23a2a3db896d8347b89bd801a204d06dff4e16",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/cloth_gloves.txt",
+    "sha256": "3179dbdea3e30a296915c52b9534138f548c51d54dc989d69a76977e4d36a8ca",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/cloth_pants.txt",
+    "sha256": "fc9fca94a9de860014be94d20505fb5e44eb1fe32ab527843af3b3983400e407",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/cloth_sandals.txt",
+    "sha256": "7f082d6c3ffe58cb269425c55cac60b5a3623a48180b985294ce9e727f2233dd",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/cloth_shirt.txt",
+    "sha256": "741be11a63968aae83888af2e24b22cef9381535aa5a2b9dc101d86bebfb5867",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/default_chest.txt",
+    "sha256": "57380f3fb33e7d7b323d5ef4cbb7a63b0468ffff9765b9ceebfe40725d85b463",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/default_feet.txt",
+    "sha256": "011eb1799162e63528e05b272d39f965fee60db454d6add125276e879bf336a6",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/default_hands.txt",
+    "sha256": "692abfffeda707f6984e158da8ca51190f77517bc4cac13267a8e34a3fb17327",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/default_legs.txt",
+    "sha256": "f7531bb0157a67700fa120bb75301d33a992dc7589c163190850cca6d0f72c91",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/greatbow.txt",
+    "sha256": "8a2c78e1320b85bfe6202b9d12ae00b722530e4d2f3dff67bd0d921ae25c0225",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/greatstaff.txt",
+    "sha256": "f35962d0bc36f9952778a4b7839c35c443fa27c09784a261be7bc2eb0b8d221f",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/greatsword.txt",
+    "sha256": "6e3ff2b79658251686ce6402ec0907dc187d2bb41f3b80e146db64ddd9b217f9",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/head_bald.txt",
+    "sha256": "ded2a5ca185a436282220e77d3d50aeea017390bd597b2038a9ff20dc2639929",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/head_short.txt",
+    "sha256": "e7e057ddae7278b25938e48290b38cc16ef63a6d0c4142f12051a5998b2e6362",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/leather_boots.txt",
+    "sha256": "3c7f225002481bf7850d77f39e28d22e7a7d400b23c288227763af291fefacf6",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/leather_chest.txt",
+    "sha256": "da00448ea0402b89abba1954d99d7209aee4092766595ae4227f6056edd95c97",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/leather_gloves.txt",
+    "sha256": "3a70b1aa4d5d5ca39e062afa3b4efb4f155b5189f19af07cc3010bd5853d053a",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/leather_hood.txt",
+    "sha256": "9c2e4bd3930a8109094a532a36ad2e0289b0d63e809f5b7ed47180a25484d6e0",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/leather_pants.txt",
+    "sha256": "eac4c7efade1bfc888b97833c95dfdc06367e27e5d56ade2e5edcb36461e45aa",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/longbow.txt",
+    "sha256": "db804bd1f85033ccdd221e68ceb62b4e56087c9a75b0afce6e6a1d83b911eebb",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/longsword.txt",
+    "sha256": "d0d75f955a2deaae4adad949db0e93cae1d3aae4b1cccdf4110ddc16fbdf0508",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/mage_boots.txt",
+    "sha256": "fd550060c34c2bd79eb784ca039d9cb9c5045e36053ee5b47830813292e3a45d",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/mage_boots_alt1.txt",
+    "sha256": "2d2bc7173fb8dcafd93cb76f58c70a2486b18574ac6758abab98d4cbc269f062",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/mage_hood.txt",
+    "sha256": "e49fe5aeb08a047f27a9822e8a2d38a95268f4cfb4c4fd78543aeae9c47fc898",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/mage_hood_alt1.txt",
+    "sha256": "71bb3efd2b0469277a848fcde630aa8bfe9306f7b726ac3ef1ba10a9da51fd94",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/mage_skirt.txt",
+    "sha256": "dfa8ac6eb4dc0b8698a834ad01e15742290ad20157d98d224b916c9cbc00bfb5",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/mage_skirt_alt1.txt",
+    "sha256": "12c4192aca148da1511cc2cdca568f3d86443b896306b3025ca31a4abe4997f2",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/mage_sleeves.txt",
+    "sha256": "2b6922ec1b0d01e27cb66542e6617705902dd5324c3d98e271e161badb9432ba",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/mage_sleeves_alt1.txt",
+    "sha256": "1c05ff23819f4f447d04d1da9c81e9c7171b55ebb28b81401378e8b9b4d1fbf0",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/mage_vest.txt",
+    "sha256": "8790d4a561428a70e48fc1af7161b0e45bcc759c158f5b0bc13357d246771047",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/mage_vest_alt1.txt",
+    "sha256": "30fe10e12e0404df009a0a89d003a2ed7cfcb2aa164e3b9920d4898d62c2ae8c",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/plate_boots.txt",
+    "sha256": "894687377ba0117586f8890ba652c273e796c0a755175718dcc9aa14188b541f",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/plate_cuirass.txt",
+    "sha256": "d82405e8d005ad30c73ab9388826f4b61d02cf4753586f3feb9e62f832db8388",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/plate_gauntlets.txt",
+    "sha256": "eafa027686cfc3c6d0a9b26c8da9462294c9e68000a61f21a1dd58d863fbc62e",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/plate_greaves.txt",
+    "sha256": "d4fd9462bcc6446ff79d6b6ca60fd687d210ea9f2a1a35a91b957c9ce89e7603",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/plate_helm.txt",
+    "sha256": "38e4dd0cc73e4c140bbb9c07a29035975ad765cb383ba492e380ed31b9bfd048",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/rod.txt",
+    "sha256": "9ea1ab96e4eaf0c7b0d2bd84fbc4ea1068ff11a545b03de76020be53559d7b34",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/shield.txt",
+    "sha256": "315b89bc3d73553b2f166c22eb569ecc2c5c2f61367cf1a28f6c38489b3610ec",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/shortbow.txt",
+    "sha256": "6ef3eb1235cd1c37d0b7b865417bf4c07d09f51fe5b1181b69323ec73bd2c15b",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/avatar/male/staff.txt",
+    "sha256": "f005da13d86eb6fd211425c9403c493385721d7c8f9dfe88c2a36aeb011ea998",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/enemies/antlion.txt",
+    "sha256": "6fa4cbb56be6ad43c4d0138b6b271565d7cc283968fe59ed4cc3d7fde744d13f",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/enemies/fire_ant.txt",
+    "sha256": "580d6cd010a3998b48dc94c388cd78f8fe2bf76c92bf154d7ab011998228dfd4",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/enemies/goblin.txt",
+    "sha256": "5640359590a9edb5bb004686a3964c7a7f95fa29c6e7519e07fd7f7359130a7c",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/enemies/goblin_elite.txt",
+    "sha256": "fddc9039431414e28f4e0b1cd3cc66b46d1969a57cf59a7d90b16200b5c2dfd5",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/enemies/ice_ant.txt",
+    "sha256": "245f789dec93e669d9fc5aa95f76bb876f30447293e8e67ec2f5a258c4967190",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/enemies/minotaur.txt",
+    "sha256": "527e3c09ad09b616abf7458c9e61241633e40a6c753ea6a742d77a8a19e0a538",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/enemies/skeleton.txt",
+    "sha256": "c4cb1111293e5c5428edd78b67ddcf8dfdab09fc73728ec110aaead39bee5a93",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/enemies/skeleton_archer.txt",
+    "sha256": "88bc45d74354be30ffc95be31afd991f35838e6178c65271fa4041d47ca46459",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/enemies/skeleton_mage.txt",
+    "sha256": "b23c03f49224fb8c82776705db99802752e0245129c02ed0c544b8338b7a34b9",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/enemies/wyvern_air.txt",
+    "sha256": "02cf37daf6b34f81b0924f5d4228d232ba84c044c9159f522c202a5002fb8858",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/enemies/wyvern_fire.txt",
+    "sha256": "8ea40b0f38da640e4507ecb23daa342c9ced37941feecc5180d64def7a3854c3",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/enemies/wyvern_water.txt",
+    "sha256": "c2d0faf3a1f0fbdddd1712d56fd53da3770a05395a16291fc07c53d8abceeec8",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/powers/fireball.txt",
+    "sha256": "6ed54da00c6a1dacc8669cb3f86979c68a3b148d5319b7132b52f92d2a5d5194",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/animations/powers/lightning.txt",
+    "sha256": "9cf5b47282435b8cfd8940a9fea92feb808bb5cdb2dc637886434711e1842685",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/chain_boots.png",
+    "sha256": "cd7d962e150e0a3b408f0bbaa0a85b8a627ec22866d0c0e9ee8503f1c03e83a9",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/chain_coif.png",
+    "sha256": "46b7c60830e51503377af182cd1efb20b89a54c569f0463a925e372d2806fffb",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/chain_cuirass.png",
+    "sha256": "77a6163741ad6a294873ccbb84a12be5a3f6be7e5ee425d5717ba3c98ddcf30b",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/chain_gloves.png",
+    "sha256": "0049f33e2e1817b5462bb7f9a0eb2431624873889480c5a90bfce03d45c6b2b8",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/chain_greaves.png",
+    "sha256": "76e60109e6072c82cde2f29a7f1159cb0c63eae50e0f2ed7c50d491d28c29d0e",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/cloth_gloves.png",
+    "sha256": "87febcd6b99a83fbcebdd944c287746df58b3db871f92d160852179fa0dc603d",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/cloth_pants.png",
+    "sha256": "f75d1a500cbbd0adcf93930d9c31f6c93df413a8ef270b3cb90b20dd2e328393",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/cloth_sandals.png",
+    "sha256": "d3c3e90c9ad8dbda1f8b12b67f8fc9dcc90bf6b7e9d1b7569efd5cad62d8cf20",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/cloth_shirt.png",
+    "sha256": "24ee7cd0f1e549052eadea419912e5283bb1c11e267b6961b8fba986efe9a0b1",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/default_chest.png",
+    "sha256": "c33db0d2d09cc7dd33db13b5758ba0d46a7e5e5e1e20311875a94cc224d6db11",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/default_feet.png",
+    "sha256": "1b14d5fb53df1256dafe26b69a34f5db7d98b6171ba51bc62e9b262d5e65385d",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/default_hands.png",
+    "sha256": "004a40ec6aa3f63e4d7d8e1aae4286c92509861a61deb67027ee0821535254dc",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/default_legs.png",
+    "sha256": "30dd6ae496902719a25ac8b6c018e9e7df887ce12f3fbe33228324ab230d6435",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/greatbow.png",
+    "sha256": "a0b3b088fc2310ff11ebb2260bdea6ed277a59199631d53667f98b00abaebd48",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/greatstaff.png",
+    "sha256": "f4814d1662023301ab9eeb713d44f3f2e41b0a6f292fd13bb6bc1def4dc99640",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/greatsword.png",
+    "sha256": "783c75496fa54d5c762d8c2ae638f512c6ae0c0d48e822aba5f8d7ae05edc488",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/head_bald.png",
+    "sha256": "9f5e5f1c315ea6497b110caf6dcc9a93f5883562e4dc640158cc467b9c02ccc7",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/head_short.png",
+    "sha256": "6505e19ae262a2feedbc93fe42466214633a5387b0d4b18a52f182dfb860a655",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/leather_boots.png",
+    "sha256": "75415a9f3f5f05c53635bdd780d5acb159b44643e6f1a484201b5cba60b3b28d",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/leather_chest.png",
+    "sha256": "b6cb0acf19a2a2d19d18783a1387e469a1fc66adb8199352c461dca253e49409",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/leather_gloves.png",
+    "sha256": "e0458a6b2177a571dc631fae170e0fc4364c8302e74d15a2fcab64df5919699b",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/leather_hood.png",
+    "sha256": "400fedb8c6069dd7fe8f0947c1eac19ca74ab7fda6a31225753fdaf9cb05dd28",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/leather_pants.png",
+    "sha256": "51c2e33cd1faca7b17f39e3045cdc0088884400cb6a8b9b5d4db235cc7a7e08b",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/longbow.png",
+    "sha256": "6d7d2df48610ea906612652611ca0cddbcd806f74a2bcbfefd6748d76b60f6ec",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/longsword.png",
+    "sha256": "d8544aa5420d19b36d3d555285b0e933803ca0c8f8d168c797021eee3262f7cd",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/mage_boots.png",
+    "sha256": "e7b1b6f0dc48168d6ad102b8302f2e607471712224cd63003d79cf0abcf4e845",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/mage_boots_alt1.png",
+    "sha256": "731a488eb7327953c8812191850cc0d77e33323992d41089d1db761ebcad964f",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/mage_hood.png",
+    "sha256": "8049e0307a52606277ff8a2d0072dcecd9a56ff67906f8467246170d0ab46240",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/mage_hood_alt1.png",
+    "sha256": "0e9f08d4c5d5493f6247586a1b056807a7ee1694d294df325253fd753ecc1aac",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/mage_skirt.png",
+    "sha256": "b11d98d8ecb21a87697a3c77b464d561c06dfeaf19dda7d4c1ed726441869230",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/mage_skirt_alt1.png",
+    "sha256": "3a530d22a70cdefe884852643424b8e8a6bd819affc1aaaf1a0a7c4f47b78f2f",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/mage_sleeves.png",
+    "sha256": "6d8c18f73140e3c17e65ca2a4edc5898ac13fa2266e5296768316c1aa33f7faa",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/mage_sleeves_alt1.png",
+    "sha256": "0d0199dfb028290ec4b877b7854be362a68510ce870145dfc234e21dbd451225",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/mage_vest.png",
+    "sha256": "5bdfd81ecbfcad36551bda0b814d7c07d4269854104720466e7ba9af3a88ac5d",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/mage_vest_alt1.png",
+    "sha256": "52c6ab0219cae9f73fe81b7e8cc63e2f57e631828857924e1047a1c99d9100c5",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/plate_boots.png",
+    "sha256": "6b271d3be74734b8e7a0eba82f8431b2c63f918414107aee910677e93b20e67e",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/plate_cuirass.png",
+    "sha256": "f03b991666a5172a8c0e1e198bf1afdea102b388b98094a5f7ad913c82f453cd",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/plate_gauntlets.png",
+    "sha256": "3add05fa1d173476af6a23758096fd3800637243ea87769576c1975310a3565d",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/plate_greaves.png",
+    "sha256": "78d881710342ee45f6b0ec19056b224ade411d83321848681d24eeb123c2b7de",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/plate_helm.png",
+    "sha256": "7e03dc8a70d958757c738b6181031b58c11118a55069b92dbbf16c69b9f99d20",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/rod.png",
+    "sha256": "71f93a9d28add08746ddbe15f8e83068c9bef3a19527b23bb932b22edc8f9374",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/shield.png",
+    "sha256": "39c93fed0cf5b15dd528d9d53872bebb09b83d4b8003254eef4efffe5885108c",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/shortbow.png",
+    "sha256": "400df874181b8caac2dfa9e9c90d537774cf45f467f79b7da1390706267664d9",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/avatar/male/staff.png",
+    "sha256": "cbe60ff4cb87ffe5bd8439b448f77bd2d33ec63e97fab93fef548070c52dec9e",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/antlion.png",
+    "sha256": "c64d27d5f986a4816ae7471d5a854c95b6952f7205c66b2addc8eb19922fe38b",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/fire_ant.png",
+    "sha256": "2a29a44bbfe36967112cc6915bce277194fc0ef455c4de5940cf0109db7a230c",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/goblin.png",
+    "sha256": "98c7849e51ce78a0e97c0ff50cd0827fb6c2c41ba83da3caf60ea7c9f776c73f",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/goblin_elite.png",
+    "sha256": "b42e9dd423e30ceba9a76067e54a973551852b859fb7be0c64ce45a58e45d001",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/hobgoblin_archer.png",
+    "sha256": "3cd9f6ab83a417f67540dacc289d5abfe400c19993bb4e1423edbe89e7008106",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/ice_ant.png",
+    "sha256": "61d6a73cdd7ae508d49f0ebc59e2f1769c514c9a632b5289eaf38b02b183bd63",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/minotaur/minotaur_cast.png",
+    "sha256": "4381813e7c06d21581d3d28e26df13284d7ea1ea13987dc1da7e226fe9f1c1f8",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/minotaur/minotaur_die.png",
+    "sha256": "059b5e661cdc29866eba9352178e4883ade26e0975c916b701fd534dbc107147",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/minotaur/minotaur_run.png",
+    "sha256": "a47df09563ad8f51518c6603610259cdccbac455826927a76323c58242214012",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/minotaur/minotaur_stance.png",
+    "sha256": "3092a0bdb0b8088433c0e42b1fac2dd274addf504484d8a43f482297740c0627",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/minotaur/minotaur_swing.png",
+    "sha256": "4156fffacddaf89f16d25d71643b07faa47a5dcc448ac9f5ee16db2b4ebef488",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/skeleton.png",
+    "sha256": "cac5395ac62a611e0f9bf2b6a8d8ae58347562f13dd847bafc215b35a2cf53d4",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/skeleton_archer.png",
+    "sha256": "ea960e7b5669dffba1482ac36cea06acd5dbf7176164a05227bf63d60fd6d893",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/skeleton_mage.png",
+    "sha256": "f3cffa23fe0fe2dc89e599673207baf58823dd2177a10df1be95d84a52d91237",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/wyvern_air/wyvern_air_cast.png",
+    "sha256": "670f6e76f187203eee6a270eafb9fd103901bc55f94f121c7a4c047e499da62f",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/wyvern_air/wyvern_air_die.png",
+    "sha256": "8b44370aad3ac26750b1face343e7d54fa6fd6e0ffe60714265334130d9f41bc",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/wyvern_air/wyvern_air_hit.png",
+    "sha256": "d8222f181589c9ca6ae3de496aa8824714740ef099a2db4e021f0d25f76c591f",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/wyvern_air/wyvern_air_run.png",
+    "sha256": "99a879e4ace175bb8c2db4382084a63f82c3d835631bdaaefcc936cf11f37453",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/wyvern_air/wyvern_air_stance.png",
+    "sha256": "608932e7dcee8450a8168b52d2586b619ba3b6c8eb30afdbdca992314378a5df",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/wyvern_air/wyvern_air_swing.png",
+    "sha256": "752ce2d75d57aabc3734318b8d82ea0cba43e882ccc4ca3840c9c9eee1547608",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/wyvern_fire/wyvern_fire_cast.png",
+    "sha256": "3be177620379ed55a9da54b0dc5962053332c54e555834b4c937d2c4e9444bcc",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/wyvern_fire/wyvern_fire_die.png",
+    "sha256": "e2a65f7031523ee08cd7131d10bb7a97304e3e82b23d5f834e8e3612565ffad1",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/wyvern_fire/wyvern_fire_hit.png",
+    "sha256": "a08f74503f400d530bc68fdd76b717b57905364463f2b3ca3a09ca1255f674b5",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/wyvern_fire/wyvern_fire_run.png",
+    "sha256": "e8a20f6dd777431ebb5a8baff99a8bbb52d74de6aca50055b5290db9230876a1",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/wyvern_fire/wyvern_fire_stance.png",
+    "sha256": "01a609031dda4b0152f4252cda3bed3b7811e2ec0445da3aba2c19cba4f664a3",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/wyvern_fire/wyvern_fire_swing.png",
+    "sha256": "82786dada888a3a6a36afaf509656784372da9a067ca4296bb7531b213f39feb",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/wyvern_water/wyvern_water_cast.png",
+    "sha256": "4e99f99755a4a5ef674ddd141fd7218d1a576e181471307d7681e60049b8d746",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/wyvern_water/wyvern_water_die.png",
+    "sha256": "bc5bfb830bb7d132ff1117c25699b80ce5bb3ccd22a1bf97c94b6d08ac598822",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/wyvern_water/wyvern_water_hit.png",
+    "sha256": "29bdde0f0db7991ed0100a65d3684b2a7891ff4d1a27e5b58c08a0a92edd428d",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/wyvern_water/wyvern_water_run.png",
+    "sha256": "a77106671bb375da348c27f754686fc66b7522ceaf5d6e0b2833044f6c419c6e",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/wyvern_water/wyvern_water_stance.png",
+    "sha256": "ab27940f8d1931d56d912819f3d0b809987907035bb56500b27f745869ed5f16",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/enemies/wyvern_water/wyvern_water_swing.png",
+    "sha256": "125a74e8d2edf786e05b03baf4b78e383a507d1bff3627c8de23bdacbad44a57",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/powers/fireball.png",
+    "sha256": "d0c86e837b4b7318243f20eb8dfdd48b13539b42ab9717d6e9761ff3ba523475",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/powers/lightning.png",
+    "sha256": "a8f4bb45c9732845c15ef5a45a0021ab60c71b61270440cadcfab773efd81479",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/tilesets/tileset_cave.png",
+    "sha256": "e4a85a818a01521e48ac477e3f9bba0d59c4d70447a37608ab2cbe2d086e32d8",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/tilesets/tileset_dungeon.png",
+    "sha256": "5ff7051291cc579ddf09eb4f81b939bebe92f259a341283b01a334ae3db998bc",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/tilesets/tileset_grassland.png",
+    "sha256": "db795f49ee915b0259c4831898e54455fa2d0c0c1e8e0f6be012ac996eec6945",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/images/tilesets/tileset_snowplains.png",
+    "sha256": "15ef8c883c82a0dc06bd5d3195a090aa865830d42df3cbf6c623b5bc623814b1",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/tilesetdefs/tileset_cave.txt",
+    "sha256": "a840f12c98b62c3e3831ca279653d01212ca925eb269e59743273342040d4e4a",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/tilesetdefs/tileset_dungeon.txt",
+    "sha256": "309ef683a4d0a82a928f2c941d414770ebdac9295fb24757888e4c708783b78f",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/tilesetdefs/tileset_grassland.txt",
+    "sha256": "96d3bfd2dd5522c865913f29005693f78056648757ecf6f0eadb1589ae7f0b6c",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  },
+  {
+    "file": "mods/fantasycore/tilesetdefs/tileset_snowplains.txt",
+    "sha256": "4784188c6334d009aa1bade973728f17130205a46574f34261d7d49f4e43c3ca",
+    "source": "https://github.com/flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors; retained CREDITS.txt"
+  }
+]

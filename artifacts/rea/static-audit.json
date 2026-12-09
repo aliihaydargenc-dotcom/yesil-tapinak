@@ -1,0 +1,284 @@
+[
+  {
+    "file": "src/assets.mjs",
+    "bytes": 1846,
+    "lines": 53,
+    "imports": [],
+    "domIds": [],
+    "functionCount": 0
+  },
+  {
+    "file": "src/battle-math.mjs",
+    "bytes": 1750,
+    "lines": 43,
+    "imports": [],
+    "domIds": [],
+    "functionCount": 3
+  },
+  {
+    "file": "src/campaign.mjs",
+    "bytes": 2420,
+    "lines": 31,
+    "imports": [],
+    "domIds": [],
+    "functionCount": 1
+  },
+  {
+    "file": "src/frame-clock.mjs",
+    "bytes": 542,
+    "lines": 17,
+    "imports": [],
+    "domIds": [],
+    "functionCount": 1
+  },
+  {
+    "file": "src/game-data.mjs",
+    "bytes": 21617,
+    "lines": 285,
+    "imports": [],
+    "domIds": [],
+    "functionCount": 2
+  },
+  {
+    "file": "src/game.mjs",
+    "bytes": 147704,
+    "lines": 3304,
+    "imports": [
+      "./campaign.mjs",
+      "./assets.mjs",
+      "./game-data.mjs",
+      "./engine/battle-scene.ts",
+      "./engine/foley.ts",
+      "./frame-clock.mjs",
+      "./battle-math.mjs"
+    ],
+    "domIds": [
+      "canvas-wrap",
+      "hp-val",
+      "gold-val",
+      "wave-val",
+      "region-badge",
+      "hazard-badge",
+      "relic-bar",
+      "mut-banner",
+      "boss-bar-wrap",
+      "boss-name-label",
+      "boss-hp-label",
+      "boss-bar-fill",
+      "hint-banner",
+      "unit-panel",
+      "up-avatar",
+      "up-name",
+      "up-sub",
+      "up-target-row",
+      "up-tags",
+      "up-equip-row",
+      "up-actions",
+      "btn-close-panel",
+      "btn-thunder",
+      "thunder-label",
+      "btn-repair",
+      "repair-label",
+      "btn-dragon-ult",
+      "dragon-ult-label",
+      "dragon-role-lbl",
+      "btn-wave",
+      "wave-btn-label",
+      "btn-speed",
+      "btn-auto",
+      "btn-info",
+      "btn-bgm",
+      "btn-sfx",
+      "btn-pause",
+      "start-modal",
+      "jade-wallet-val",
+      "resume-run-box",
+      "resume-run-info",
+      "btn-resume-run",
+      "btn-discard-run",
+      "diff-row",
+      "map-grid",
+      "talent-grid",
+      "daily-list",
+      "ach-list",
+      "ach-toast",
+      "modal-guide-content",
+      "tab-maps",
+      "tab-talents",
+      "tab-achs",
+      "tab-guide",
+      "view-maps",
+      "view-talents",
+      "view-achs",
+      "view-guide",
+      "btn-start-game",
+      "loot-modal",
+      "loot-list",
+      "end-modal",
+      "end-badge",
+      "end-title",
+      "end-desc",
+      "end-mvp-card",
+      "btn-restart",
+      "btn-choose-region",
+      "btn-endless",
+      "btn-retry-wave",
+      "info-modal",
+      "btn-close-info",
+      "mobile-info-body",
+      "m-tab-live",
+      "m-tab-ency",
+      "m-tab-audio",
+      "side-panel-body",
+      "sp-region-tag",
+      "d-tab-live",
+      "d-tab-ency",
+      "d-tab-audio",
+      "btn-return-battle",
+      "home-menu",
+      "campaign-content",
+      "back-home",
+      "home-campaign",
+      "home-upgrades",
+      "back-home",
+      "home-menu",
+      "campaign-content",
+      "back-home",
+      "home-settings",
+      "settings-body",
+      "settings-modal",
+      "close-settings",
+      "settings-modal",
+      "btn-return-battle",
+      "battle-info",
+      "pause-overlay",
+      "pause-overlay",
+      "btn-return-battle"
+    ],
+    "functionCount": 95
+  },
+  {
+    "file": "src/modal-accessibility.mjs",
+    "bytes": 2451,
+    "lines": 49,
+    "imports": [],
+    "domIds": [
+      "game-canvas"
+    ],
+    "functionCount": 1
+  },
+  {
+    "file": "src/engine/actors.ts",
+    "bytes": 7217,
+    "lines": 148,
+    "imports": [
+      "phaser",
+      "./frame",
+      "./pool",
+      "./skeleton",
+      "./skeleton"
+    ],
+    "domIds": [],
+    "functionCount": 3
+  },
+  {
+    "file": "src/engine/battle-scene.ts",
+    "bytes": 4046,
+    "lines": 110,
+    "imports": [
+      "phaser",
+      "./actors",
+      "./effects",
+      "./environment",
+      "./frame",
+      "./pool",
+      "./quality",
+      "./tactics"
+    ],
+    "domIds": [],
+    "functionCount": 1
+  },
+  {
+    "file": "src/engine/effects.ts",
+    "bytes": 6375,
+    "lines": 138,
+    "imports": [
+      "phaser",
+      "./frame",
+      "./quality",
+      "./actors",
+      "./pool"
+    ],
+    "domIds": [],
+    "functionCount": 0
+  },
+  {
+    "file": "src/engine/environment.ts",
+    "bytes": 2625,
+    "lines": 59,
+    "imports": [
+      "phaser",
+      "./frame",
+      "./pool",
+      "./quality"
+    ],
+    "domIds": [],
+    "functionCount": 0
+  },
+  {
+    "file": "src/engine/foley.ts",
+    "bytes": 1521,
+    "lines": 34,
+    "imports": [],
+    "domIds": [],
+    "functionCount": 1
+  },
+  {
+    "file": "src/engine/frame.ts",
+    "bytes": 3137,
+    "lines": 122,
+    "imports": [],
+    "domIds": [],
+    "functionCount": 0
+  },
+  {
+    "file": "src/engine/pool.ts",
+    "bytes": 1003,
+    "lines": 35,
+    "imports": [
+      "phaser"
+    ],
+    "domIds": [],
+    "functionCount": 0
+  },
+  {
+    "file": "src/engine/quality.ts",
+    "bytes": 920,
+    "lines": 29,
+    "imports": [],
+    "domIds": [],
+    "functionCount": 0
+  },
+  {
+    "file": "src/engine/skeleton.ts",
+    "bytes": 7487,
+    "lines": 200,
+    "imports": [
+      "phaser"
+    ],
+    "domIds": [],
+    "functionCount": 7
+  },
+  {
+    "file": "src/engine/tactics.ts",
+    "bytes": 3741,
+    "lines": 82,
+    "imports": [
+      "phaser",
+      "./frame",
+      "./actors"
+    ],
+    "domIds": [],
+    "functionCount": 0
+  }
+]

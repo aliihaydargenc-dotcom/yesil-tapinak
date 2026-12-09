@@ -1,0 +1,40 @@
+rea analyze-javascript-application — Statically reconstruct a local JavaScript/Electron application
+
+Usage: rea analyze-javascript-application <path> [options]
+
+Arguments:
+  path  ASAR or extracted application path
+
+Options:
+  --artifact-format <auto|asar|directory>        Application artifact format (default: auto)
+  --integrity-policy <fail|record-and-continue>  Behavior when declared application integrity does not match (default: fail)
+  --source-path <array>                          Exact relevant file paths from the artifact inventory, relative to the application root, analyzed in first-request order before unselected scopes; no globs or implicit dependencies. Omit to analyze all sources.
+  --semantic-analysis <complete|structure-only>  complete (default) builds semantic analysis for every selected source; structure-only returns static and application-graph facts without semantic analysis.
+  --semantic-precision <string>                  Inline JSON or JSON file with per-source semantic_precision evaluator budgets; independent of graph retention and worker memory.
+  --max-semantic-nodes <value>                   Maximum retained semantic nodes across the application; defaults to 100000. Worker heap and parent result admission remain enforced.
+  --max-semantic-nodes-per-file <value>          Maximum retained semantic nodes per source file; defaults to 20000, additionally bounded by max_semantic_nodes and memory/transfer limits.
+  --max-semantic-unknowns <value>                Maximum retained semantic unknown records across the application; defaults to 100000. Omitted emission occurrences are counted by family and reason.
+  --max-semantic-unknowns-per-file <value>       Maximum retained semantic unknown records per source file; defaults to 20000, additionally bounded by max_semantic_unknowns and memory/transfer limits.
+  --max-heap-mb <value>                          Maximum V8 old-space heap in MiB for the isolated JavaScript source analyzer; defaults to 1024. This does not change the CLI/MCP process heap. When REA runs on Bun, which ignores V8 heap flags, Windows instead limits the analyzer's committed memory to this budget plus a 512 MiB runtime reserve; other Bun hosts enforce no limit.
+  --analysis-timeout-ms <value>                  Maximum startup, analysis and transfer time per JavaScript source, in milliseconds; defaults to 300000. On timeout, return collected partial Evidence and stop the analysis.
+  --detail <complete|summary>                    Omit for complete Evidence when it fits the agent result budget (32768 compact JSON bytes by default, about 11k tokens) and its summary otherwise; complete always delivers everything; summary needs --evidence_output
+  --view <string>                                JSON page selection; requires --detail summary and --evidence_output
+  --evidence_output <string>                     Save complete Evidence as a bundle; required for summary delivery. Never overwrites.
+  --source-paths-json <string>                   Inline JSON array or JSON file path of exact inventoried file paths relative to the application root, selected after any --source-path values. Use a file for selections that exceed the host command-line limit.
+
+Custom Global Options:
+  --timings  Write measured command timing to stderr.
+
+Global Options:
+  --columns <fields>                          Comma-separated row fields for --format csv or tsv, in output order
+  --filter-output <keys>                      Filter output by key paths (e.g. foo,bar.baz,a[0,3])
+  --format <toon|json|yaml|md|jsonl|csv|tsv>  Output format
+  --full-output                               Show full output envelope
+  --help                                      Show help
+  --json                                      Shorthand for --format json
+  --llms, --llms-full                         Print LLM-readable manifest
+  --no-retain                                 Write no over-budget result to the retained-Evidence cache
+  --schema                                    Show JSON Schema for command
+  --token-count                               Print token count of output (instead of output)
+  --token-limit <n>                           Limit output to n tokens
+  --token-offset <n>                          Skip first n tokens of output

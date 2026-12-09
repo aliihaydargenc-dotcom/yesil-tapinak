@@ -1,0 +1,26 @@
+
+> yesim-tapinak-gecidi@10.0.0 test
+> node --check src/game.mjs && npm run typecheck && node tests/regression.cjs
+
+
+> yesim-tapinak-gecidi@10.0.0 typecheck
+> tsc
+
+PASS save validation, checkpoint replay, pending loot, reward accounting, boss targeting, menu return, automatic pause
+PASS campaign scaling, endless pressure, late ascension costs, continuous-stun recovery, collapsed battle information
+PASS Phaser scene boundary and asset manifest
+PASS jade ward charges, magic interruption and frost volley positioning
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- false
+
+    at main (/workspace/yesil-tapinak-v11/tests/regression.cjs:241:8) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: false,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

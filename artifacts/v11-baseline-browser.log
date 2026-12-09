@@ -1,0 +1,14 @@
+
+> yesim-tapinak-gecidi@10.0.0 test:browser
+> node tests/browser.cjs
+
+PASS visual battle-desktop (0.03% changed)
+PASS desktop: authentic V8 save, pause, reload and checkpoint
+PASS visual battle-mobile (0.16% changed)
+PASS mobile: authentic V8 save, pause, reload and checkpoint
+PASS region 1: map texture, archer, wave 1 and checkpoint
+PASS region 2: map texture, archer, wave 1 and checkpoint
+PASS region 3: map texture, archer, wave 1 and checkpoint
+PASS region 4: map texture, archer, wave 1 and checkpoint
+PASS region 5: map texture, archer, wave 1 and checkpoint
+PASS region 6: map texture, archer, wave 1 and checkpoint

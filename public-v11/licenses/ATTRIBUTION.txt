@@ -1,0 +1,11 @@
+Yeşim Tapınak V11 visual art uses adapted Flare: Empyrean Campaign sprites and tilesets.
+Copyright ©2010-2013 Clint Bellanger. Contributors retain copyrights to their contributions.
+Full contributor credits: FLARE-CREDITS.txt
+Source: https://github.com/flareteam/flare-game
+License: Creative Commons Attribution-ShareAlike 3.0 Unported (later versions permitted).
+https://creativecommons.org/licenses/by-sa/3.0/
+Changes: cropped and packed animation frames, composed equipment layers, resized sprites,
+composed new original maps using the source terrain/decorations, non-graphic defeat fade.
+Adapted visual files actors-*.webp/json, character portraits, map-detail-*.webp and licensed
+combat sprites retain CC-BY-SA-3.0. Original game code and original audio are separate works.
+No endorsement by the original authors is implied.

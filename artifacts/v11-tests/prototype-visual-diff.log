@@ -1,0 +1,15 @@
+
+> yesim-tapinak-gecidi@11.0.0 test:browser
+> node tests/browser.cjs
+
+AssertionError [ERR_ASSERTION]: battle-desktop: 17.21% above per-pixel threshold
+    at compare (/workspace/yesil-tapinak-v11/tests/browser.cjs:108:3)
+    at checkProfile (/workspace/yesil-tapinak-v11/tests/browser.cjs:140:20)
+    at async /workspace/yesil-tapinak-v11/tests/browser.cjs:283:52 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

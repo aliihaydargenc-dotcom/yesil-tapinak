@@ -1,0 +1,12 @@
+{
+ "browser":{"mode":"launch","executable_path":"/usr/bin/chromium","headless":true},
+ "start_url":{"url":"http://127.0.0.1:3000/"},
+ "environment":{"viewport":{"width":390,"height":844,"device_scale_factor":1},"locale":"tr-TR","timezone":"Europe/Istanbul","reduced_motion":"reduce"},
+ "actions":[
+  {"step_id":"campaign","action":"click","locator":{"kind":"css","selector":"#home-campaign"},"timeout_ms":15000},
+  {"step_id":"start","action":"click","locator":{"kind":"css","selector":"#btn-start-game"},"timeout_ms":15000},
+  {"step_id":"archer","action":"click","locator":{"kind":"css","selector":".u-card[data-unit=archer]"},"timeout_ms":15000},
+  {"step_id":"wave","action":"click","locator":{"kind":"css","selector":"#btn-wave"},"timeout_ms":15000}
+ ],
+ "capture":{"after_each_step":["screenshot","accessibility"],"at_end":["screenshot","dom","accessibility","storage"],"events":["page-errors","network","console"]}
+}

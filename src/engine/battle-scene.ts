@@ -21,12 +21,12 @@ class BattleScene extends Phaser.Scene {
   preload() {
     for (let i = 1; i <= 6; i++) {
       const key = `map_${i}`
-      this.load.image(key, `assets/v10/map-detail-${i}.webp`)
-      this.load.image(`surface-${i}`, `assets/v10/surface-${i}.webp`)
+      this.load.image(key, `assets/v11/map-detail-${i}.webp`)
+      this.load.image(`surface-${i}`, `assets/v11/surface-${i}.webp`)
     }
-    this.load.atlas(ATLAS, 'assets/v10/battle.webp', 'assets/v10/battle.json')
+    this.load.atlas(ATLAS, 'assets/v11/battle.webp', 'assets/v11/battle.json')
     for (let group = 0; group < 4; group++) {
-      this.load.atlas(`actors-${group}`, `assets/v10/actors-${group}.webp`, `assets/v10/actors-${group}.json`)
+      this.load.atlas(`actors-${group}`, `assets/v11/actors-${group}.webp`, `assets/v11/actors-${group}.json`)
     }
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => {
       this.game.canvas.dataset.loadError = String(file.key)
@@ -49,7 +49,7 @@ class BattleScene extends Phaser.Scene {
     this.effects = new Effects(this, effects, labels)
     this.actors = new Actors(this, actors, shadows, status)
     canvas.dataset.renderer = this.game.renderer.type === Phaser.WEBGL ? 'webgl' : 'canvas'
-    canvas.dataset.animation = this.game.renderer.type === Phaser.WEBGL ? 'skeletal-mesh' : 'sprite-frames'
+    canvas.dataset.animation = 'sprite-frames'
     canvas.dataset.phaser = Phaser.VERSION
   }
 
