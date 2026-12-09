@@ -689,4 +689,4 @@ input[type=checkbox] { width:24px;height:24px;accent-color:var(--jade); }
 .home-art span { z-index:3;bottom:7px;background:#0d211bdd;padding:5px 8px;border-radius:6px; }
 .asset-credit { display:block;margin-top:13px;font-size:10px;color:#bed7c8; }.commander-card { margin-top:14px; }
 #hint-banner { max-width:90%;font-size:11px; }
-@media(orientation:landscape)and(max-height:500px){.home-art{height:145px}.home-art img{width:145px;height:145px}.home-art .party-left,.home-art .party-right{width:110px;height:110px}.asset-credit{display:none}}
+@media (orientation:landscape) and (max-height:500px){.home-art{height:145px}.home-art img{width:145px;height:145px}.home-art .party-left,.home-art .party-right{width:110px;height:110px}.asset-credit{display:none}}
