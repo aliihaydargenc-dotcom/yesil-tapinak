@@ -1,8 +1,8 @@
 [
   {
     "file": "src/assets.mjs",
-    "bytes": 1805,
-    "lines": 52,
+    "bytes": 1846,
+    "lines": 53,
     "imports": [],
     "domIds": [],
     "functionCount": 0
@@ -41,8 +41,8 @@
   },
   {
     "file": "src/game.mjs",
-    "bytes": 146936,
-    "lines": 3306,
+    "bytes": 147704,
+    "lines": 3304,
     "imports": [
       "./campaign.mjs",
       "./assets.mjs",
@@ -155,19 +155,21 @@
       "pause-overlay",
       "btn-return-battle"
     ],
-    "functionCount": 97
+    "functionCount": 95
   },
   {
     "file": "src/modal-accessibility.mjs",
-    "bytes": 2089,
-    "lines": 44,
+    "bytes": 2451,
+    "lines": 49,
     "imports": [],
-    "domIds": [],
+    "domIds": [
+      "game-canvas"
+    ],
     "functionCount": 1
   },
   {
     "file": "src/engine/actors.ts",
-    "bytes": 7218,
+    "bytes": 7217,
     "lines": 148,
     "imports": [
       "phaser",
@@ -198,8 +200,8 @@
   },
   {
     "file": "src/engine/effects.ts",
-    "bytes": 6608,
-    "lines": 145,
+    "bytes": 6375,
+    "lines": 138,
     "imports": [
       "phaser",
       "./frame",

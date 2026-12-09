@@ -1,0 +1,6 @@
+
+> yesim-tapinak-gecidi@11.0.0 test:browser
+> node tests/browser.cjs
+
+PASS desktop: authentic V8 save, pause, reload and checkpoint
+PASS mobile: authentic V8 save, pause, reload and checkpoint

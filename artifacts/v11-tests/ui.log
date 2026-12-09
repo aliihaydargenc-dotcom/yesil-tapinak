@@ -1,0 +1,4 @@
+PASS V11 UI 360x800: menu, persisted settings, Escape, touch, placement, wave, network
+PASS V11 UI 390x844: menu, persisted settings, Escape, touch, placement, wave, network
+PASS V11 UI 844x390: menu, persisted settings, Escape, touch, placement, wave, network
+PASS V11 UI 1366x900: menu, persisted settings, Escape, touch, placement, wave, network

@@ -1,0 +1,15 @@
+
+> yesim-tapinak-gecidi@11.0.0 test
+> node --check src/game.mjs && npm run typecheck && node tests/regression.cjs && node tests/v11-content.cjs
+
+
+> yesim-tapinak-gecidi@11.0.0 typecheck
+> tsc
+
+PASS save validation, checkpoint replay, pending loot, reward accounting, boss targeting, menu return, automatic pause
+PASS campaign scaling, endless pressure, late ascension costs, continuous-stun recovery, collapsed battle information
+PASS Phaser scene boundary and asset manifest
+PASS jade ward charges, magic interruption and frost volley positioning
+PASS V11 damage preference and twenty-wave campaign
+PASS fixed clock, catch-up, combat text budget
+PASS V11 authored waves, deterministic RNG, original public directory and animation path
