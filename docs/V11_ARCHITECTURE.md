@@ -1,0 +1,4 @@
+# Architecture
+Keep Phaser 4.2.1. game-data.mjs → game.mjs → BattleSource snapshot → BattleScene → Environment / Tactics / Actors / Effects. DOM input feeds simulation commands; fixed FrameClock caps catch-up to three ticks. Save keys ytg_v4_meta and ytg_v7_run remain unchanged. Audio starts after user action, voice cap 24. Renderer pools images; effects have bounded budgets.
+
+Hot paths: target selection loops units × enemies, projectile movement, enemy movement, frame snapshots and pooled render. No evidence supports spatial indexing yet; avoid speculative rewrite. Planned extraction: authored wave definitions and seeded gameplay RNG, preserve DOM wiring and stat formulas. Context7 Phaser 4 page confirms broadly compatible public APIs but does not document every method; installed 4.2.1 types remain authoritative.
