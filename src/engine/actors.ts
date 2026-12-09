@@ -61,7 +61,7 @@ export class Actors {
       const x = Phaser.Math.Linear(move.from.x, move.to.x, movement) * w
       const y = Phaser.Math.Linear(move.from.y, move.to.y, movement) * h
       const walking = movement < 1 && move.from !== unit
-      const size = w * (unit.level === 3 ? .162 : .142)
+      const size = w * (unit.level === 3 ? .215 : .19)
       const caster = unit.type === 'mage' || unit.type === 'shaman' || unit.type === 'sage'
       const defeated = unit.respawnTimer > 0
       const attacking = unit.animT > 0

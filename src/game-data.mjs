@@ -199,12 +199,12 @@ export const RELIC_POOL = [
   ];
 
 export const ENEMY_DEFS = {
-    wolf: { name: 'Gölge Kurdu', img: 'wolf', hp: 82, speed: 0.098, armor: 1, gold: 12, dmg: 16, size: 0.086, leak: 1, desc: 'Hızlı sürü düşmanı. Keşişlerle durdurulup alan hasarıyla kolay eritilir.' },
-    terracotta: { name: 'Terrakota Muhafız', img: 'terracotta', hp: 270, speed: 0.047, armor: 14, gold: 21, dmg: 25, size: 0.10, leak: 2, desc: 'Yüksek zırhlı tank. Büyü, Şaman, Zırh Delen Okçu veya Ejderha etkilidir.' },
+    wolf: { name: 'Gölge Akıncı', img: 'wolf', hp: 82, speed: 0.098, armor: 1, gold: 12, dmg: 16, size: 0.086, leak: 1, desc: 'Hızlı sürü düşmanı. Keşişlerle durdurulup alan hasarıyla kolay eritilir.' },
+    terracotta: { name: 'Kemik Muhafızı', img: 'terracotta', hp: 270, speed: 0.047, armor: 14, gold: 21, dmg: 25, size: 0.10, leak: 2, desc: 'Yüksek zırhlı tank. Büyü, Şaman, Zırh Delen Okçu veya Ejderha etkilidir.' },
     imp: { name: 'Lanet Ruhu', img: 'imp', hp: 130, speed: 0.075, armor: 4, gold: 16, dmg: 15, size: 0.082, leak: 1, curseAura: true, desc: 'Yakındaki birimlerin saldırı hızını -%22 düşüren lanet aurası taşır.' },
     healer: { name: 'Lanet Şifacısı', img: 'healer', hp: 185, speed: 0.056, armor: 4, gold: 24, dmg: 14, size: 0.092, leak: 2, isHealer: true, desc: 'Yakındaki düşmanları iyileştirir. Yerçekimi Taşı (Anti-Şifa) ile engellenir.' },
     assassin: { name: 'Gölge Suikastçısı', img: 'assassin', hp: 140, speed: 0.112, armor: 2, gold: 22, dmg: 26, size: 0.088, leak: 1, canBlink: true, desc: 'Canı %55’in altına inince yolda ileri sıçrar.' },
-    sky_crane: { name: 'Gölge Turnası', img: 'sky_crane', hp: 118, speed: 0.088, armor: 2, gold: 18, dmg: 12, size: 0.084, leak: 2, isFlying: true, desc: 'UÇAN DÜŞMAN: Keşişleri atlayarak uçar! Yalnızca menzilli birimler vurabilir.' },
+    sky_crane: { name: 'Gölge Kanadı', img: 'sky_crane', hp: 118, speed: 0.088, armor: 2, gold: 18, dmg: 12, size: 0.084, leak: 2, isFlying: true, desc: 'UÇAN DÜŞMAN: Keşişleri atlayarak uçar! Yalnızca menzilli birimler vurabilir.' },
     stone_golem: { name: 'Taş Golem', img: 'stone_golem', hp: 350, speed: 0.038, armor: 18, gold: 24, dmg: 30, size: 0.112, leak: 3, splitOnDeath: 2, desc: 'Ağır zırhlı dev. Öldüğünde 2 hızlı Kaya Parçası’na bölünür.' },
     mini_golem: { name: 'Kaya Parçası', img: 'mini_golem', hp: 92, speed: 0.086, armor: 5, gold: 8, dmg: 12, size: 0.068, leak: 1, isMini: true, desc: 'Taş Golem’in bölünmesiyle ortaya çıkan hızlı kaya parçası.' },
     spirit_warden: { name: 'Rün Muhafızı', img: 'spirit_warden', hp: 255, speed: 0.052, armor: 6, gold: 23, dmg: 22, size: 0.098, leak: 2, magicResist: 0.48, desc: 'BÜYÜ KALKANLI: Büyü/alev hasarını %48 azaltır; fiziksel Okçu ve Ejderha tam vurur.' },

@@ -31,9 +31,9 @@
         </div>
       </div>
       <div class="hud-group">
-        <button class="icon-btn" id="btn-speed" title="Oyun Hızı (F)">1x</button>
+        <button class="icon-btn" id="btn-speed" aria-label="Oyun hızı" title="Oyun Hızı (F)">1x</button>
         <button class="icon-btn" id="btn-auto" title="Otomatik Dalga">Oto</button>
-        <button class="icon-btn" id="btn-info" title="Canlı İstatistik & Rehber">?</button>
+        <button class="icon-btn" id="btn-info" aria-label="Ayarlar ve taktik" title="Canlı İstatistik & Rehber">?</button>
         <button class="icon-btn active" id="btn-bgm" title="Müzik">
           <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><path d="M9 18V6L20 4V16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></svg>
         </button>
@@ -181,10 +181,11 @@
         </div>
 
         <div id="home-menu">
-          <div class="home-art"><img src="assets/v11/dragon_3.webp" alt="Yeşim ejderha muhafızı"><span>ORMANIN KALBİ UYANIYOR</span></div>
+          <div class="home-art"><img class="party-left" src="assets/v11/mage_3.webp" alt=""><img src="assets/v11/dragon_3.webp" alt="Yeşim ejderha muhafızı"><img class="party-right" src="assets/v11/archer_3.webp" alt=""><span>ORMANIN KALBİ UYANIYOR</span></div>
           <p class="home-copy">Altı kadim diyar. Tek bir tapınak.<br>Hattını kur, muhafızlarını güçlendir.</p>
           <button id="home-campaign" class="primary-btn">Sefere Çık <span>→</span></button>
           <div class="home-actions"><button id="home-upgrades" class="tab-btn">Geliştirmeler</button><button id="home-settings" class="tab-btn">Ayarlar</button></div>
+          <a class="asset-credit" href="licenses/ATTRIBUTION.txt" target="_blank" rel="noopener">Sanat kaynakları ve lisanslar</a>
           <div class="commander-card"><img src="assets/v11/shaman_3.webp" alt=""><div><strong>Komutan Lale</strong><span>Gök Mührü · Hedefli yıldırım</span><small>Savaşta Yıldırım'a dokun, sonra hedef seç.</small></div></div>
         </div>
         <button id="back-home" class="tab-btn" style="display:none">← Ana Menü</button>

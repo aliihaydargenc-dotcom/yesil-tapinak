@@ -1,16 +1,15 @@
-# Asset provenance
+# V11 asset licenses
 
-V11 deploys **public-v11/** only (Vite publicDir). The old **public/** directory is retained in Git for rollback but is neither served by Vite nor copied to dist. Old WEBP/MP3 provenance is unknown; they are quarantined, not relicensed.
+The rejected geometric prototype is superseded by **real Flare sprites and tilesets**. Vite serves `public-v11/`; unknown legacy assets in `public/` remain quarantined.
 
-| Asset family | Author/source | License | Changes / attribution |
-|---|---|---|---|
-| Six regional map illustrations | V11 contributors; tools/build-v11-art.py, using our own REGIONS geometry | CC0-1.0 | Original drawing; no downloaded imagery |
-| Independent limb sprite frames, portraits, three tower tiers, enemy variants | V11 contributors; tools/build-v11-art.py | CC0-1.0 | Original drawing; limbs/accessories posed individually before baking |
-| Fog, shadows, sparks, leaf | V11 contributors; tools/build-v11-art.py | CC0-1.0 | Original mathematical stamps |
-| PCM music and sound samples | V11 contributors; tools/build-v11-art.py | CC0-1.0 | Offline composition and warm decaying plucks/percussion; no external samples |
-| Runtime foley | Existing project src/engine/foley.ts | Project code | Original procedural noise/wood transients |
-| Phaser 4.2.1 | https://github.com/phaserjs/phaser | MIT | Installed package license retained |
+| Deployed visual assets | Author/source | License and changes |
+|---|---|---|
+| Terrain, foliage, rocks, shrine, stone platforms, six composed maps | Clint Bellanger and Flare contributors, [flareteam/flare-game](https://github.com/flareteam/flare-game) | CC BY-SA 3.0; cropped, resized and composed into new maps |
+| Equipment-layered defenders and full enemy animations | Same; source animation metadata and sprite sheets | CC BY-SA 3.0; actual stance/run/swing/cast/shoot/hit frames, atlas packing; non-graphic fade |
+| Combat fire/lightning sprites | Same, images/powers | CC BY-SA 3.0; resized and packed |
+| Sound, ambient samples and soft shadow/fog stamps | V11 contributors, original generator | CC0-1.0; separate original work |
+| Phaser 4.2.1 | Phaser contributors | MIT |
 
-All generated V11 art and PCM files are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Attribution is appreciated but not required. The SHA-256 of **every** deployed source asset, source generator, modification description and author is in [ASSET_MANIFEST.json](ASSET_MANIFEST.json). Regenerate using Python/Pillow and Node: `python tools/build-v11-art.py`.
+The [Flare README](https://github.com/flareteam/flare-game#copyright-and-license) explicitly licenses all art/data under CC BY-SA 3.0, permitting commercial use with attribution and share-alike. The adapted visuals retain this license. Full license and credits are shipped under `public-v11/licenses/`; attribution is linked from the menu. This does not import the GPL Flare engine or relicense our game code. Source-file hashes and paths: `artifacts/asset-sources.json`; deployed-file hashes: `ASSET_MANIFEST.json`. Source revision is recorded in `artifacts/flare-source-revision.txt`.
 
-Candidate sources in the brief: https://kenney.nl/assets, https://quaternius.com/, https://opengameart.org/content/tower-defense-assets-isometric. No packages were admitted from these catalogs; no site-wide licensing assumption is made. Locally drawn art avoids mixed projection and uncertain legacy rights. No paid assets, services, providers or API dependencies were added.
+Quaternius Ultimate Animated Character Pack / Animated Monsters and Kenney Nature / Fantasy Town / Tower Defense Kit were examined under their individual CC0 licenses. Their Blender/low-poly trials are not deployed in the final selected art set. No paid pack, provider or API added.

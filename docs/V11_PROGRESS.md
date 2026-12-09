@@ -20,3 +20,6 @@ Decision: use original programmatic layered illustrations and recorded sample fi
 Decision: generated original geometry instead of importing external packs; no third-party package license assumed.
 Decision: V11 visual references live in tests/visual/v11; retain V10 references, same pixel threshold.
 Decision: physical phone unavailable; hardware performance NOT TESTED, SwiftShader failures reported without claiming acceptance.
+
+User steering (2026-12-09): geometric art rejected. All prior geometry art is prototype evidence only, not accepted final art. New scope prioritizes one complete professionally sourced map. Investigated Quaternius/Kenney CC0 and Flare detailed isometric sprite/tileset art, CC BY-SA 3.0 permits commercial use with credits/share-alike for adapted art. Choose Flare detailed sprites/tilesets for visual cohesion; no engine change needed to display real high-quality 2D assets. Kenney/Blender trial is research, not final art.
+User subsequently deferred Ghidra installation; download process cancelled before extraction/installation. Use existing REA JavaScript and browser capabilities. No native analysis completion claim.

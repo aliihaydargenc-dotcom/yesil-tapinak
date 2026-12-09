@@ -36,8 +36,8 @@ export class Effects {
         sprites.get('pixel', x, y, 14, projectile.isCrit ? 3 : 2).setTint(tint).setRotation(angle)
       } else {
         const size = fire ? 26 : 17
-        sprites.get('glow', x, y, size, size).setTint(tint)
-        sprites.get('spark', x, y, size * .67, size * .67).setTint(0xfff4ce)
+        if (fire) sprites.get(`fireball/${Math.floor(state.time * 15) % 4}`, x, y, size * 1.7, size * 1.7).setRotation(angle + Math.PI)
+        else sprites.get('glow', x, y, size, size).setTint(tint)
       }
       if (quality.level > 0 && projectile.trail.length > 1) {
         const start = projectile.trail[Math.max(0, projectile.trail.length - 4)]
@@ -84,14 +84,7 @@ export class Effects {
       const radius = fx.r * w * (.38 + progress * .62)
       const tint = color(fx.color)
       if (fx.kind === 'thunder' || fx.kind === 'bolt') {
-        const endX = (fx.extra?.tx ?? fx.x) * w
-        const endY = (fx.extra?.ty ?? fx.y) * h
-        const startY = fx.kind === 'thunder' ? Math.max(0, y - h * .32) : y
-        const startX = fx.kind === 'thunder' ? x + 10 : x
-        shapes.lineStyle(1 + fade * 2.6, 0xd8fbff, fade).beginPath()
-          .moveTo(startX, startY)
-          .lineTo((startX + endX) * .5 + Math.sin(fade * 25) * 10, (startY + endY) * .5)
-          .lineTo(endX, endY).strokePath()
+        sprites.get(`lightning/${Math.min(5, Math.floor(progress * 6))}`, (fx.extra?.tx ?? fx.x) * w, (fx.extra?.ty ?? fx.y) * h - 10, w * .19, w * .19).setAlpha(fade)
       }
       if (fx.kind === 'slash_arc') {
         const angle = fx.extra?.dir === -1 ? Math.PI : 0

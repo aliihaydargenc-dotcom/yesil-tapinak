@@ -1,578 +1,578 @@
 [
   {
     "file": "assets/v11/actors-0.json",
-    "sha256": "46164ad028e47565015895ea1898fdce938e4c1b14164a49247c363d202394c1",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "73e2c163df30e1076e82e65cfa2a068ae9b9db1c9c79112c1bdc672325741d64",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/actors-0.webp",
-    "sha256": "d4ab4df0e8f01bb98faaf55d8e870272db322737c6f0f0a32fd1eaf4f2a62307",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "8d7330186d14b972d8bb8f0a57b13fe43a7550dc6a162916dac3200e0e6b0cfa",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/actors-1.json",
-    "sha256": "0a5f1c997d8195f4fe57ae5bd843e8c19fe0fd190214c93623c93af2aa9a78b0",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "8bbb9fb60f4c53764ab0d8119d872089c063c0b1d3fed0ffc932108db0c24ace",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/actors-1.webp",
-    "sha256": "1ba7d8282d2d250e53d7b39606130109cfc96b46f9ad92076b4d67e4a411631d",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "387912114aad3f92a43844ea9724bdbf0b139fd4b54eef11090914349e500e75",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/actors-2.json",
-    "sha256": "8579ebc0b3aad0a7ca01c3bb143e486334b4bc2b34f8c940be47018608e5b70b",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "fed3330572472babc7db5aeb16ce7f1158583607cf112e44f651601b8d80bd95",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/actors-2.webp",
-    "sha256": "61582acf3f3f5dad1a00c7e0f78c64fec8e732e6f87ceadbbee3da7bdb692bf4",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "5bb087ebc7789cda108c5f0aca6d28e65bc8024a2f1583a87e3960c2d83ac8ab",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/actors-3.json",
-    "sha256": "ca235c3b8103054afc9f06c77ebece002af44d29a9ebdbd6a834a246beacc91b",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "c14fb0523914d74f5db3e209169ad7bed5c14ed0729fd96bc40ba841a83b3be7",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/actors-3.webp",
-    "sha256": "c456f1e82625232ca0a93f1568683b057c9a3fe45f6c3110bfbd28fa907eb66b",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "f4bdb47ac9da9d4298d14fb086c675ea6a6216587b12e28cb594dbbb49ed18eb",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/ambience.wav",
     "sha256": "6ba60e0d43086157db465e256006cb2804cf49f4557e5c4328a8be01cab81a24",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/archer_1.webp",
-    "sha256": "c46ebef3aa7907138d2bbe3c9b61ed3022120f35f92aa28916606f3cc5a13c37",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "eb49498ebcfb096d9c1533af2a01c61a9f728b209d1ba22c83b3e60b3e9f7faa",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/archer_2.webp",
-    "sha256": "f44e79bbac55c28be91bbcbe96205c669a741cdb266f542e3583523f9c756d6c",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "c23bed736cd272bb458872dce8f79114d5fb7909e14e94fc9cd10373b7eab86d",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/archer_3.webp",
-    "sha256": "b49974d896067bf7e9854fc5537569b70bf099de835787214cd209696fc75782",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "0b507ebf04a99d4b5cfb23eab5698f26b891f0375a0169927f273387cdf12966",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/arrow.wav",
     "sha256": "6c2f01afce8f031c146298989d5e10e6f3d1e6e0258677010153f648bc2121e1",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/assassin.webp",
-    "sha256": "6875bda3d9070cc8ed8e265cc177d49b5b4855c69360aa6c72919ff8eaf44f0e",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "7f1b9dcbfc589ea87c33f856ada7336f4ba45b455811e2b0889438d732e4ae62",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/battle.json",
-    "sha256": "a62625336e2c13b5839cce737bc94e6223d4341a6185bb01ef6dc71c3e50b99c",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "7cd2a6bc22c190a4344a65169ea96a8ab4232368026441940b60916d51377c9f",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/battle.webp",
-    "sha256": "7b74fc22bb519db0c80647adce2446f7116a42fbb1ce458cb3493534ad754742",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "19091330d00f45eb162928b94e8ac522812d7804e472b1cee2f5ebe65374eb05",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/bgm.wav",
     "sha256": "7ae743182831a2e5cf93686ebcee5ef32e2fcba4a99ece77aaf8e2e29bb317b0",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/boss.wav",
     "sha256": "0fd841507a16e3a0c588a6122a4aeba8261ee058488d2e311d5ec937217ac53e",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/boss.webp",
-    "sha256": "3bc72dfb508d45a144ac2d9a262fb5a0d8d407ddf07ae583188584be94d8b977",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "eda588824a6fb5e72ffb90ce65640a62b2016c0c1e33b6893ebe739b96e51d70",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/boss_emperor.webp",
-    "sha256": "d4c5025d14bff13457a1f2a40d68f605ffecf592b236edd29b479b039f544aad",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "44a202eaec2b1cd03ae05580773be1705a6a4d45e223d6d23d290676e17ea6d4",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/boss_frost.webp",
-    "sha256": "e8cc8a96c4b26effcc8f2479b693a072a7935f7d840619a0a318fa325a51b4d0",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "89ad034e4c0b969527695fcdf819790e096279c59a51a6267d21ccf91287a813",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/chime.wav",
     "sha256": "4025d503f6e0289d9530313b6effd9a7bf8e24bc57be305b510bcbd0c9944222",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/coin.wav",
     "sha256": "05c0221e5d3f09abdcdca921e872b7eec8f9747c86525e326dbc48c3be6c818c",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/dragon_1.webp",
-    "sha256": "6e83e21f42fc2e81c70ed0834db746bb581949eee5c7702e3c4ae5c7df39cf62",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "64c339c0326c48e1bf297c09f10bfd1bea71764a0d03c54a077c905b391cb424",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/dragon_2.webp",
-    "sha256": "6e83e21f42fc2e81c70ed0834db746bb581949eee5c7702e3c4ae5c7df39cf62",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "43227de0496a67559a84ebd0a14f9b6a9546658639c32fd436facf99efb9571c",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/dragon_3.webp",
-    "sha256": "6e83e21f42fc2e81c70ed0834db746bb581949eee5c7702e3c4ae5c7df39cf62",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "f51fa85f11f570927553b72f40e34866c43005e8a7839f8ae405b50eb43b37e9",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/expl_hi.wav",
     "sha256": "93ed23d7eabe26a46f08a19fc036160b3555e534458c693a4df7f530e2e631e4",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/fire.wav",
     "sha256": "18a3eaada8ec87c02b2ba7fa9b3bc9b220348642f5d693d5e1ebb84e6e565f75",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/healer.webp",
-    "sha256": "43947471c9e16680ad920bf2913bad6f98182a99dfa198489f60ef68b8656337",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "796f6f5e107f70944c678dd6c817a290ff723632a8993e17a89ffef672f110c6",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/hit_epic.wav",
     "sha256": "d45005d51903a542421f2e5759f99d380a84bf471197f9948b023a1bf2502e4c",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/hit_sub.wav",
     "sha256": "d68f2149dbdc68510f1ea2a43a4906595a79cdeeccc5ace796bb4c2ffa7fe8ce",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/imp.webp",
-    "sha256": "d91ca193353df78894854cdb4f7f880df4a6b426cd60264138adcc684d17c500",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "a5a677db29623402e7201aa9b812d517976025996e63c9de1de8853403150b03",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/kiai1.wav",
     "sha256": "60708924b19031aff8a2795e216c08c8121477bdeea49e80f4047fba0471712b",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/kiai2.wav",
     "sha256": "01350962f829ee551d4729f46b4dc752371ee8319dd5be2e1af99bad00541dd8",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/kiai3.wav",
     "sha256": "64dcd4d0b262b397d110e5e6f7ec0a0e3b183f99065eca7bdcb045cd9ea673ee",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/mage_1.webp",
-    "sha256": "faaa4813d8a4a1c3226768262453a06f2c50b574c05240937e6e5e4e715571c1",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "f4fdae3c1f6350e5b4588120779a3964f5d3e52ccbebdbd6e2093df9ae0e613d",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/mage_2.webp",
-    "sha256": "7dd80d1d37abf9a7a1369a0c574cc0588810514e39afc2124437f2206cf93c15",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "9d78c17a31d5f6333fe4d007fb78c368a1559417cd4b078368a36a65f825a24c",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/mage_3.webp",
-    "sha256": "1e9360a6caf935c271eae9bf655074310c184314976953b8d12c98d42f83734a",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "b69e856b4e4454328a7f186c9d210dc6ed60be7ee1b11cbd62f15d66e3726236",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/magic.wav",
     "sha256": "113d82f95532f3889d162aa8f7fbc20f332fbb2ae0ac95c3c0fd204ae0d28b02",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/map-detail-1.webp",
-    "sha256": "afdb00d41bfb0c4baec0557e82af7d383ac5442f6b605cce4405d560984faaaa",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "b3dba7630007ad1038885fe4b7c6dfcd335035a314001b24f51fe3faa13872d0",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/map-detail-2.webp",
-    "sha256": "8270121bf34ae1355e9731f7e5232942548909b9b3c5927d9cfea952e011c543",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "4c2654fccf7162e8cb9f337353dc21252c0a9533c05de025efbcbee96657cd25",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/map-detail-3.webp",
-    "sha256": "170a170f1b9371874074a3f4d023ca2188a8bd64d060eae67c6fa56227c2d342",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "74604ce2c05510ccf58693f1adbbddc4d963b3931cb08f819429a8d2ed429aaa",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/map-detail-4.webp",
-    "sha256": "ec716709f3a1f3b92b745ca90ba6eb2e1619a88dc90118ce8679f5d6d19de3ff",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "d55f675345819a379cdb1b5408e198b97f6dfafdf5da57ae0f969c9389b89041",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/map-detail-5.webp",
-    "sha256": "14278fbcabb51965075522ac6eec00ac29a82b07fdd9ef6c38152af5ac1612a7",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "b918486b858cafdfcf5c74185b52e17a3228b8576c6597633d6bee1eb355898d",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/map-detail-6.webp",
-    "sha256": "f8bb0b05850e76cb0d37c17e2cf0573a6955e259b4f4e8f07b2ddf22b8c143ee",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "79d356425dc3e8fdbfcac8afbd6512c3461957a1c98723c881729e47bba79e49",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/metal.wav",
     "sha256": "a5f7d66ad3aea045efe09e23aa09e6d77d4b6006ae9bf073ca1aebf6d8454ec1",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/mini_golem.webp",
-    "sha256": "8c910d1d2eb18c1fae5bd7b931cb79ae48ecc07960a2a5f542ccfe0c77c854fb",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "8e8125d688baad6e7f8c561a567e56f0d6265d86d73d31a591ea7792ca07b9ae",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/monk_1.webp",
-    "sha256": "e84a9642e0e49b6d0b508721123437f899b419a2fbd1c0f4b2204306be619ea2",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "b42eb69378b14e05685c76700fdb3266d8a422abb246a6cbe2ba191d6d5b5fe6",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/monk_2.webp",
-    "sha256": "a2dd031967a1a552527cac311838e78c339fdf44439d4d36abdd4da02f55b159",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "b42eb69378b14e05685c76700fdb3266d8a422abb246a6cbe2ba191d6d5b5fe6",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/monk_3.webp",
-    "sha256": "9b775d026e6da4e4b6c739f42886f2ffb3665cd875e0ed0d0711bd08bc168b33",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "37a9ab8edc64e64e9abcd7d341dbdb9ab25c18269a375d0111fe5efa7fc27b38",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/sage_1.webp",
-    "sha256": "f64c47ccf21aa0acce4ee2f671a8aeacde01750adccd2e097aabcd6fed2973d6",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "f4fdae3c1f6350e5b4588120779a3964f5d3e52ccbebdbd6e2093df9ae0e613d",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/sage_2.webp",
-    "sha256": "8a2affc0d1df8649cf1922a0e58ceaddfeafceca00441da461d826ea09bc2254",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "9d78c17a31d5f6333fe4d007fb78c368a1559417cd4b078368a36a65f825a24c",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/sage_3.webp",
-    "sha256": "a9156447c2cda4f35fde88211771fc1c6ad7cca664d25dfd3d94b0ab9f162afe",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "b69e856b4e4454328a7f186c9d210dc6ed60be7ee1b11cbd62f15d66e3726236",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/shaman_1.webp",
-    "sha256": "0281f78024616d494dc9890ef4e96e503f7927103266e7708de239222554ca31",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "8c93d5db7e10eecb47991905c8d6972883498c47bd81bd674916ccdc85474e53",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/shaman_2.webp",
-    "sha256": "82ff1317af2b8f2db9ed9efd7e72c685d54916404ace2dacd8de224a34358627",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "b6a4b733b282f0085389000592b636b284f1830c1aa2c7ba799814c58f0cec7b",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/shaman_3.webp",
-    "sha256": "80965dc023cf28a560a5ca78adac39a824d630df96f0a792f08f8199ce38adc4",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "b69e856b4e4454328a7f186c9d210dc6ed60be7ee1b11cbd62f15d66e3726236",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/sky_crane.webp",
-    "sha256": "e0a9cce3e69c90cc97eadb7b962427ba49e6a29c1bca0e443e629b7002bed906",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "36992ff9675c4d179ea7d4def29a840b514ea96645febb610acfe392fa79a356",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/slash.wav",
     "sha256": "9efa5003a4ecef64a77d7c660034a2d45fcb0ba34e0e02585794e6b9e6584ced",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/spirit_warden.webp",
-    "sha256": "e1d6774aee27f6892e648df8d4df74bedc9b0c306460fc5c9bc52f76f7bad2c1",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "6e299c8cab415eed0d38de495e5c6838b68daca041429d02d59f2f2d731e1f4c",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/staff.wav",
     "sha256": "807f3f81511057cac5038b6f5fc00176cc1a461f3162147a6f6108077a6d9d2a",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/stone_golem.webp",
-    "sha256": "8c910d1d2eb18c1fae5bd7b931cb79ae48ecc07960a2a5f542ccfe0c77c854fb",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "44a202eaec2b1cd03ae05580773be1705a6a4d45e223d6d23d290676e17ea6d4",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/surface-1.webp",
     "sha256": "e5a2f0af4dfb54bb6b7cc3cdc67e7478466a9323f1bcb57438ee47a2b763312b",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/surface-2.webp",
     "sha256": "e5a2f0af4dfb54bb6b7cc3cdc67e7478466a9323f1bcb57438ee47a2b763312b",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/surface-3.webp",
     "sha256": "e5a2f0af4dfb54bb6b7cc3cdc67e7478466a9323f1bcb57438ee47a2b763312b",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/surface-4.webp",
     "sha256": "e5a2f0af4dfb54bb6b7cc3cdc67e7478466a9323f1bcb57438ee47a2b763312b",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/surface-5.webp",
     "sha256": "e5a2f0af4dfb54bb6b7cc3cdc67e7478466a9323f1bcb57438ee47a2b763312b",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/surface-6.webp",
     "sha256": "e5a2f0af4dfb54bb6b7cc3cdc67e7478466a9323f1bcb57438ee47a2b763312b",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/swap.wav",
     "sha256": "c14ce03fc2048be9dad5ef10a9e6430c396eee87f82000ce94c8c9d0620e9202",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/swoosh_hi.wav",
     "sha256": "a9e1258387c2f51c2bc8c59ce1c24c1ba00f88f9c5119eac3c12d2c021773e08",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/terracotta.webp",
-    "sha256": "ecc66d09c8dc4797b9dcfee4d93017cc3a91d12c99e685eb5b8b158e37ed48ce",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "ab5fd31d6a2b1d0abcdde0fee3cea87d1e4ebb32056d25336eac57a607a79d15",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   },
   {
     "file": "assets/v11/thunder.wav",
     "sha256": "9e7a12f2678f0c241525057ef6266437af66e1ed15016ef6de78f7851f79fc59",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "author": "V11 contributors",
+    "modifications": "Original audio/soft shader stamp; battle atlas includes licensed combat sprites"
   },
   {
     "file": "assets/v11/wolf.webp",
-    "sha256": "ad140199ba79c1eba3e49ee7595a0b190dfb317b3e931b9bf1c9d45d450f97ad",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
+    "sha256": "bd2a50c19db6cd9dc9fea237bcdb75b19f463093dec5fa46d1d88340f4bdbf9a",
+    "source": "flareteam/flare-game",
+    "license": "CC-BY-SA-3.0",
+    "author": "Clint Bellanger and Flare contributors",
+    "modifications": "Cropped, equipment layers composed, resized, atlas packed; no generated shape stand-ins"
   }
 ]

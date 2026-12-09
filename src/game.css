@@ -682,3 +682,11 @@ input[type=checkbox] { width:24px;height:24px;accent-color:var(--jade); }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important;transition:none !important; } }
 /* Reserve HUD space so entry enemies and the boss summary never share it. */
 #top-hud { position:relative;flex:0 0 60px;min-height:60px; }
+/* Licensed, textured 2.5D art; keep interface framing quiet. */
+.home-art { height:190px;border-radius:12px;overflow:hidden;background:linear-gradient(0deg,#0d201ed9,#0d201e15),url('/assets/v11/map-detail-1.webp') center 48%/cover; }
+.home-art img { position:absolute;width:180px;height:180px;bottom:-9px;z-index:2;filter:drop-shadow(0 10px 9px #0009); }
+.home-art .party-left { width:150px;height:150px;left:-8px;bottom:2px;z-index:1; }.home-art .party-right { width:150px;height:150px;right:-8px;bottom:2px;z-index:1; }
+.home-art span { z-index:3;bottom:7px;background:#0d211bdd;padding:5px 8px;border-radius:6px; }
+.asset-credit { display:block;margin-top:13px;font-size:10px;color:#bed7c8; }.commander-card { margin-top:14px; }
+#hint-banner { max-width:90%;font-size:11px; }
+@media(orientation:landscape)and(max-height:500px){.home-art{height:145px}.home-art img{width:145px;height:145px}.home-art .party-left,.home-art .party-right{width:110px;height:110px}.asset-credit{display:none}}
