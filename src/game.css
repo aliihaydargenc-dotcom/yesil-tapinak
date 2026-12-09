@@ -680,3 +680,5 @@ input[type=checkbox] { width:24px;height:24px;accent-color:var(--jade); }
  #bottom-deck { padding:4px; }.u-card { min-height:44px; }.u-card img { width:22px;height:22px; }.u-card .u-role { display:none; }
 }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important;transition:none !important; } }
+/* Reserve HUD space so entry enemies and the boss summary never share it. */
+#top-hud { position:relative;flex:0 0 60px;min-height:60px; }

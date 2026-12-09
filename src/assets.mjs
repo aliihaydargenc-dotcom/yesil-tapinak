@@ -28,6 +28,7 @@ export const ASSET_SRCS = {
   };
 
 export const AUDIO_SRCS = {
+    ambience: "assets/v11/ambience.wav",
     bgm: "assets/v11/bgm.wav",
     arrow: "assets/v11/arrow.wav",
     slash: "assets/v11/slash.wav",

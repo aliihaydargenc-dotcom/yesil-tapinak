@@ -1,7 +1,7 @@
 // One focus owner for nested menus. No game state or storage access.
 const dialogs = [...document.querySelectorAll('.modal-backdrop')];
 let current = null;
-let returnTo = null;
+const openers = new Map();
 const controls = node => [...node.querySelectorAll('button,input,select,summary,[tabindex="0"]')].filter(el => !el.disabled && el.getClientRects().length);
 function sync() {
   const visible = dialogs.filter(el => getComputedStyle(el).display !== 'none');
@@ -14,13 +14,18 @@ function sync() {
     dialog.setAttribute('aria-label', dialog.querySelector('h1,h2,.sp-title')?.textContent || 'Oyun menüsü');
     dialog.inert = !active;
   }
-  if (next) {
-    if (!current) returnTo = document.activeElement;
-    current = next;
+  const previous = current;
+  const closing = previous && !visible.includes(previous);
+  if (next && !closing) openers.set(next, document.activeElement);
+  current = next;
+  const opener = closing ? openers.get(previous) : null;
+  if (opener?.isConnected && opener !== document.body && opener.getClientRects().length) {
+    opener.focus({preventScroll:true});
+  } else if (next) {
     controls(next)[0]?.focus({preventScroll:true});
   } else {
-    current = null;
-    if (returnTo?.isConnected) returnTo.focus({preventScroll:true});
+    const canvas = document.getElementById('game-canvas');
+    if (canvas) { canvas.tabIndex = 0; canvas.focus({preventScroll:true}); }
   }
   document.body.style.overflow = next ? 'hidden' : '';
 }
@@ -39,5 +44,5 @@ document.addEventListener('keydown', event => {
     else if (!event.shiftKey && (document.activeElement===last || !current.contains(document.activeElement))) {event.preventDefault();first.focus();}
   }
 },true);
-window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});
+// Keep observing through back/forward cache restoration; document teardown owns cleanup.
 sync();

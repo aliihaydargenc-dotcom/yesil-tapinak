@@ -64,6 +64,14 @@
     "modifications": "Original generated geometry and PCM, no third-party source"
   },
   {
+    "file": "assets/v11/ambience.wav",
+    "sha256": "6ba60e0d43086157db465e256006cb2804cf49f4557e5c4328a8be01cab81a24",
+    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
+    "source": "tools/build-v11-art.py",
+    "license": "CC0-1.0",
+    "modifications": "Original generated geometry and PCM, no third-party source"
+  },
+  {
     "file": "assets/v11/archer_1.webp",
     "sha256": "c46ebef3aa7907138d2bbe3c9b61ed3022120f35f92aa28916606f3cc5a13c37",
     "author": "Ye\u015fim Tap\u0131nak V11 contributors",
@@ -89,7 +97,7 @@
   },
   {
     "file": "assets/v11/arrow.wav",
-    "sha256": "e7fbae96aa3aca358c32413187d152f917c810af0d01a5b219cd8fed976e347b",
+    "sha256": "6c2f01afce8f031c146298989d5e10e6f3d1e6e0258677010153f648bc2121e1",
     "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
@@ -129,7 +137,7 @@
   },
   {
     "file": "assets/v11/boss.wav",
-    "sha256": "9e7a12f2678f0c241525057ef6266437af66e1ed15016ef6de78f7851f79fc59",
+    "sha256": "0fd841507a16e3a0c588a6122a4aeba8261ee058488d2e311d5ec937217ac53e",
     "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
@@ -161,7 +169,7 @@
   },
   {
     "file": "assets/v11/chime.wav",
-    "sha256": "05c0221e5d3f09abdcdca921e872b7eec8f9747c86525e326dbc48c3be6c818c",
+    "sha256": "4025d503f6e0289d9530313b6effd9a7bf8e24bc57be305b510bcbd0c9944222",
     "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
@@ -169,7 +177,7 @@
   },
   {
     "file": "assets/v11/coin.wav",
-    "sha256": "0fd841507a16e3a0c588a6122a4aeba8261ee058488d2e311d5ec937217ac53e",
+    "sha256": "05c0221e5d3f09abdcdca921e872b7eec8f9747c86525e326dbc48c3be6c818c",
     "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
@@ -201,7 +209,7 @@
   },
   {
     "file": "assets/v11/expl_hi.wav",
-    "sha256": "d68f2149dbdc68510f1ea2a43a4906595a79cdeeccc5ace796bb4c2ffa7fe8ce",
+    "sha256": "93ed23d7eabe26a46f08a19fc036160b3555e534458c693a4df7f530e2e631e4",
     "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
@@ -209,7 +217,7 @@
   },
   {
     "file": "assets/v11/fire.wav",
-    "sha256": "a5f7d66ad3aea045efe09e23aa09e6d77d4b6006ae9bf073ca1aebf6d8454ec1",
+    "sha256": "18a3eaada8ec87c02b2ba7fa9b3bc9b220348642f5d693d5e1ebb84e6e565f75",
     "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
@@ -225,7 +233,7 @@
   },
   {
     "file": "assets/v11/hit_epic.wav",
-    "sha256": "a9e1258387c2f51c2bc8c59ce1c24c1ba00f88f9c5119eac3c12d2c021773e08",
+    "sha256": "d45005d51903a542421f2e5759f99d380a84bf471197f9948b023a1bf2502e4c",
     "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
@@ -233,7 +241,7 @@
   },
   {
     "file": "assets/v11/hit_sub.wav",
-    "sha256": "d45005d51903a542421f2e5759f99d380a84bf471197f9948b023a1bf2502e4c",
+    "sha256": "d68f2149dbdc68510f1ea2a43a4906595a79cdeeccc5ace796bb4c2ffa7fe8ce",
     "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
@@ -249,14 +257,6 @@
   },
   {
     "file": "assets/v11/kiai1.wav",
-    "sha256": "113d82f95532f3889d162aa8f7fbc20f332fbb2ae0ac95c3c0fd204ae0d28b02",
-    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
-    "source": "tools/build-v11-art.py",
-    "license": "CC0-1.0",
-    "modifications": "Original generated geometry and PCM, no third-party source"
-  },
-  {
-    "file": "assets/v11/kiai2.wav",
     "sha256": "60708924b19031aff8a2795e216c08c8121477bdeea49e80f4047fba0471712b",
     "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
@@ -264,8 +264,16 @@
     "modifications": "Original generated geometry and PCM, no third-party source"
   },
   {
-    "file": "assets/v11/kiai3.wav",
+    "file": "assets/v11/kiai2.wav",
     "sha256": "01350962f829ee551d4729f46b4dc752371ee8319dd5be2e1af99bad00541dd8",
+    "author": "Ye\u015fim Tap\u0131nak V11 contributors",
+    "source": "tools/build-v11-art.py",
+    "license": "CC0-1.0",
+    "modifications": "Original generated geometry and PCM, no third-party source"
+  },
+  {
+    "file": "assets/v11/kiai3.wav",
+    "sha256": "64dcd4d0b262b397d110e5e6f7ec0a0e3b183f99065eca7bdcb045cd9ea673ee",
     "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
@@ -297,7 +305,7 @@
   },
   {
     "file": "assets/v11/magic.wav",
-    "sha256": "4025d503f6e0289d9530313b6effd9a7bf8e24bc57be305b510bcbd0c9944222",
+    "sha256": "113d82f95532f3889d162aa8f7fbc20f332fbb2ae0ac95c3c0fd204ae0d28b02",
     "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
@@ -353,7 +361,7 @@
   },
   {
     "file": "assets/v11/metal.wav",
-    "sha256": "807f3f81511057cac5038b6f5fc00176cc1a461f3162147a6f6108077a6d9d2a",
+    "sha256": "a5f7d66ad3aea045efe09e23aa09e6d77d4b6006ae9bf073ca1aebf6d8454ec1",
     "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
@@ -449,7 +457,7 @@
   },
   {
     "file": "assets/v11/slash.wav",
-    "sha256": "6c2f01afce8f031c146298989d5e10e6f3d1e6e0258677010153f648bc2121e1",
+    "sha256": "9efa5003a4ecef64a77d7c660034a2d45fcb0ba34e0e02585794e6b9e6584ced",
     "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
@@ -465,7 +473,7 @@
   },
   {
     "file": "assets/v11/staff.wav",
-    "sha256": "9efa5003a4ecef64a77d7c660034a2d45fcb0ba34e0e02585794e6b9e6584ced",
+    "sha256": "807f3f81511057cac5038b6f5fc00176cc1a461f3162147a6f6108077a6d9d2a",
     "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
@@ -529,7 +537,7 @@
   },
   {
     "file": "assets/v11/swap.wav",
-    "sha256": "93ed23d7eabe26a46f08a19fc036160b3555e534458c693a4df7f530e2e631e4",
+    "sha256": "c14ce03fc2048be9dad5ef10a9e6430c396eee87f82000ce94c8c9d0620e9202",
     "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
@@ -537,7 +545,7 @@
   },
   {
     "file": "assets/v11/swoosh_hi.wav",
-    "sha256": "64dcd4d0b262b397d110e5e6f7ec0a0e3b183f99065eca7bdcb045cd9ea673ee",
+    "sha256": "a9e1258387c2f51c2bc8c59ce1c24c1ba00f88f9c5119eac3c12d2c021773e08",
     "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",
@@ -553,7 +561,7 @@
   },
   {
     "file": "assets/v11/thunder.wav",
-    "sha256": "18a3eaada8ec87c02b2ba7fa9b3bc9b220348642f5d693d5e1ebb84e6e565f75",
+    "sha256": "9e7a12f2678f0c241525057ef6266437af66e1ed15016ef6de78f7851f79fc59",
     "author": "Ye\u015fim Tap\u0131nak V11 contributors",
     "source": "tools/build-v11-art.py",
     "license": "CC0-1.0",

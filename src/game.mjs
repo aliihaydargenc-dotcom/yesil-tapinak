@@ -13,6 +13,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   let bgmEnabled = true, sfxEnabled = true;
   let bgmVolume = 0.34, sfxVolume = 0.75;
   const audioBuffers = {};
+  let ambienceSource = null, ambienceGain = null;
   let audioInitialized = false, audioInitPromise = null;
   const lastSfxAt = {};
   const MAX_VOICES = 24;
@@ -41,6 +42,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     if (typeof settings.bgmVolume === 'number') bgmVolume = Math.max(0, Math.min(1, settings.bgmVolume));
     if (typeof settings.sfxVolume === 'number') sfxVolume = Math.max(0, Math.min(1, settings.sfxVolume));
     if (bgmGain && audioCtx) bgmGain.gain.setTargetAtTime(bgmEnabled ? bgmVolume : 0, audioCtx.currentTime, 0.05);
+    if (ambienceGain && audioCtx) ambienceGain.gain.setTargetAtTime(sfxEnabled ? meta.settings.ambienceVolume : 0, audioCtx.currentTime, .05);
     if (sfxGain && audioCtx) sfxGain.gain.setTargetAtTime(sfxEnabled ? sfxVolume : 0, audioCtx.currentTime, 0.05);
   }
 
@@ -65,6 +67,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       sfxGain = audioCtx.createGain();
       sfxGain.gain.value = sfxEnabled ? sfxVolume : 0;
       sfxGain.connect(masterComp);
+      ambienceGain = audioCtx.createGain(); ambienceGain.gain.value = sfxEnabled ? meta.settings.ambienceVolume : 0; ambienceGain.connect(masterComp);
     }
     if (audioCtx.state === 'suspended') {
       try { await audioCtx.resume(); } catch (_) {}
@@ -80,6 +83,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         if (!response.ok) return;
         audioBuffers[k] = await audioCtx.decodeAudioData(await response.arrayBuffer());
         if (k === 'bgm') startBgm();
+        if (k === 'ambience' && !ambienceSource) { ambienceSource = audioCtx.createBufferSource(); ambienceSource.buffer = audioBuffers.ambience; ambienceSource.loop = true; ambienceSource.connect(ambienceGain); ambienceSource.start(); }
       } catch (_) {}
     }));
     return audioInitPromise;
@@ -133,7 +137,8 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       src.buffer = audioBuffers[key];
       src.playbackRate.value = Math.max(0.55, pitchShift + (Math.random() - 0.5) * 2 * jitter);
       const g = audioCtx.createGain();
-      g.gain.value = vol;
+      const bus = ['coin','chime','swap'].includes(key) ? 'uiVolume' : ['thunder','boss','hit_sub','expl_hi'].includes(key) ? 'skillVolume' : 'towerVolume';
+      g.gain.value = vol * meta.settings[bus];
       src.connect(g);
       const nodes=[g];
       if (typeof audioCtx.createStereoPanner === 'function') {
@@ -149,49 +154,25 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     } catch (_) {}
   }
 
-  // Original synthesized accents, layered over the existing samples.
-  function skillTone(type, from, to, duration, volume, delay = 0, panX = 0.5) {
-    if (!audioCtx || audioCtx.state !== 'running' || !sfxGain || !sfxEnabled || activeVoices >= MAX_VOICES) return;
-    try {
-      const t = audioCtx.currentTime + delay;
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(from, t);
-      osc.frequency.exponentialRampToValueAtTime(to, t + duration);
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(volume, t + 0.018);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-      osc.connect(gain);
-      const nodes=[gain];
-      if (typeof audioCtx.createStereoPanner === 'function') {
-        const pan = audioCtx.createStereoPanner();
-        pan.pan.value = Math.max(-0.8, Math.min(0.8, (panX - 0.5) * 1.3));
-        gain.connect(pan); pan.connect(sfxGain); nodes.push(pan);
-      } else gain.connect(sfxGain);
-      const release=trackVoice(osc,nodes);
-      try{osc.start(t);osc.stop(t+duration+0.025);}catch(error){release();throw error;}
-    } catch (_) {}
-  }
-
   function playSkillSignature(skill, panX = 0.5) {
     if (skill === 'thunder') {
       playSfx('thunder', 0.68, 0.04, 0.94, panX);
       playSfx('hit_sub', 0.38, 0.03, 0.85, panX, 0.035);
-      skillTone('sine', 130, 37, 0.48, 0.22, 0, panX);
-      skillTone('triangle', 1500, 160, 0.20, 0.08, 0.012, panX);
+
+
       playSfx('magic', 0.18, 0.03, 1.25, panX, 0.20);
     } else if (skill === 'frost') {
       playSfx('swoosh_hi', 0.42, 0.03, 0.78, panX);
       for (let i = 0; i < 4; i++) {
         const side = 0.2 + i * 0.2;
         playSfx('chime', 0.22, 0.025, 0.88 + i * 0.17, side, 0.05 + i * 0.085);
-        skillTone('sine', 1050 + i * 220, 720 + i * 110, 0.44, 0.045, 0.04 + i * 0.075, side);
+
       }
       playSfx('hit_sub', 0.28, 0.03, 1.06, panX, 0.24);
     } else if (skill === 'dragon') {
       playSfx('boss', 0.62, 0.04, 0.82, panX);
-      skillTone('triangle', 67, 128, 0.65, 0.16, 0, panX);
-      skillTone('sine', 150, 42, 0.85, 0.21, 0.13, panX);
+
+
       playSfx('swoosh_hi', 0.45, 0.03, 0.76, 0.25, 0.12);
       playSfx('hit_epic', 0.44, 0.03, 0.78, 0.75, 0.29);
       playSfx('thunder', 0.40, 0.03, 0.82, panX, 0.42);
@@ -240,7 +221,8 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       src.buffer = audioBuffers[k];
       src.playbackRate.value = pitchBase + (Math.random() - 0.5) * 0.14;
       const g = audioCtx.createGain();
-      g.gain.value = vol;
+      const bus = ['coin','chime','swap'].includes(key) ? 'uiVolume' : ['thunder','boss','hit_sub','expl_hi'].includes(key) ? 'skillVolume' : 'towerVolume';
+      g.gain.value = vol * meta.settings[bus];
       src.connect(g);
       g.connect(sfxGain);
       const release=trackVoice(src,[g]);
@@ -264,7 +246,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       relic_start: 0, refund: 0, early_dragon: 0
     },
     daily: { date: '', stats: {}, claimed: [] },
-    settings: { bgmEnabled: true, sfxEnabled: true, bgmVolume: 0.34, sfxVolume: 0.75, autoWave: false, damageText: false }
+    settings: { bgmEnabled: true, sfxEnabled: true, bgmVolume: 0.34, sfxVolume: 0.75, autoWave: false, damageText: false, towerVolume: .7, skillVolume: .8, uiVolume: .6, ambienceVolume: .2 }
   };
 
   let meta = JSON.parse(JSON.stringify(DEFAULT_META));
@@ -306,7 +288,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     if (typeof meta.settings[key] !== 'boolean') meta.settings[key] = DEFAULT_META.settings[key];
   }
   if (typeof meta.settings.damageText !== 'boolean') meta.settings.damageText = false;
-  for (const key of ['bgmVolume', 'sfxVolume']) meta.settings[key] = safeNumber(meta.settings[key], DEFAULT_META.settings[key], 1);
+  for (const key of ['bgmVolume', 'sfxVolume', 'towerVolume', 'skillVolume', 'uiVolume', 'ambienceVolume']) meta.settings[key] = safeNumber(meta.settings[key], DEFAULT_META.settings[key], 1);
 
   applyAudioSettings(meta.settings);
 
@@ -2239,12 +2221,14 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         <div class="info-card-body">
           <div class="vol-row">
             <span>Müzik (${Math.round(bgmVolume * 100)}%)</span>
-            <input type="range" min="0" max="100" value="${Math.round(bgmVolume * 100)}" data-vol="bgm">
+            <input type="range" min="0" max="100" value="${Math.round(bgmVolume * 100)}" data-vol="bgm" aria-label="Müzik ses seviyesi">
           </div>
           <div class="vol-row">
             <span>Efektler (${Math.round(sfxVolume * 100)}%)</span>
-            <input type="range" min="0" max="100" value="${Math.round(sfxVolume * 100)}" data-vol="sfx">
+            <input type="range" min="0" max="100" value="${Math.round(sfxVolume * 100)}" data-vol="sfx" aria-label="Efekt ses seviyesi">
           </div>
+          ${[['towerVolume','Kuleler'],['skillVolume','Yetenekler'],['uiVolume','Arayüz'],['ambienceVolume','Orman atmosferi']].map(([key,label]) => `<label class="vol-row"><span>${label}</span><input aria-label="${label} ses seviyesi" type="range" min="0" max="100" data-mix="${key}" value="${Math.round(meta.settings[key]*100)}"></label>`).join('')}
+          <label class="vol-row"><span>Otomatik dalga</span><input type="checkbox" data-auto-wave ${meta.settings.autoWave ? 'checked' : ''}></label>
           <label class="vol-row"><span>Hasar sayıları</span><input type="checkbox" data-damage-text ${meta.settings.damageText ? 'checked' : ''}></label>
           <div class="guide-item"><strong>Yerel ana müzik</strong> — Kullanım hakkına sahip olduğun bir ses dosyasını seç. Dosya sunucuya yüklenmez.</div>
           <input type="file" accept="audio/*" data-local-music aria-label="Yerel ana müzik seç" style="max-width:100%">
@@ -2264,6 +2248,8 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
           <div class="guide-item"><strong>Esc</strong>: Seçimi / Paneli iptal et</div>
         </div>
       </div>`;
+    container.querySelectorAll('[data-mix]').forEach(inp => inp.addEventListener('input', () => { meta.settings[inp.dataset.mix] = Number(inp.value) / 100; applyAudioSettings(meta.settings); saveMeta(); }));
+    container.querySelectorAll('[data-auto-wave]').forEach(inp => inp.addEventListener('change', () => { meta.settings.autoWave = inp.checked; state.autoWave = inp.checked; saveMeta(); markHudDirty(); }));
     container.querySelectorAll('[data-damage-text]').forEach(inp => inp.addEventListener('change', () => { meta.settings.damageText = inp.checked; saveMeta(); }));
     const musicStatus = container.querySelectorAll('[data-music-status]')[0];
     container.querySelectorAll('[data-local-music]').forEach(inp => {
@@ -2766,10 +2752,22 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   function openRelicLoot() {
     state.lootPending = true;
     state.paused = true;
-    const owned = new Set([...state.bagRelics.map(r => r.id), ...state.units.flatMap(u => u.relics.map(r => r.id))]);
-    const fresh = RELIC_POOL.filter(r => !owned.has(r.id)).sort(() => gameplayRandom() - 0.5);
-    const rest = RELIC_POOL.filter(r => owned.has(r.id)).sort(() => gameplayRandom() - 0.5);
-    const picks = state.lootChoices.length ? state.lootChoices.map(id => RELIC_POOL.find(r => r.id === id)) : [...fresh, ...rest].slice(0, 3);
+    let picks;
+    if (state.lootChoices.length) {
+      picks = state.lootChoices.map(id => RELIC_POOL.find(r => r.id === id));
+    } else {
+      const owned = new Set([...state.bagRelics.map(r => r.id), ...state.units.flatMap(u => u.relics.map(r => r.id))]);
+      const shuffle = values => {
+        for (let i = values.length - 1; i > 0; i--) {
+          const j = Math.floor(gameplayRandom() * (i + 1));
+          [values[i], values[j]] = [values[j], values[i]];
+        }
+        return values;
+      };
+      const fresh = shuffle(RELIC_POOL.filter(r => !owned.has(r.id)));
+      const rest = shuffle(RELIC_POOL.filter(r => owned.has(r.id)));
+      picks = [...fresh, ...rest].slice(0, 3);
+    }
     state.lootChoices = picks.map(r => r.id);
     saveRunCheckpoint();
     lootList.innerHTML = '';

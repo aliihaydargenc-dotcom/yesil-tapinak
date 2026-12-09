@@ -136,12 +136,15 @@ for r in regions:
     im.save(OUT/f'map-detail-{r["id"]}.webp',quality=94);Image.new('RGBA',(2,2)).save(OUT/f'surface-{r["id"]}.webp',lossless=True)
 # Original warm sampled plucks / low percussion, baked offline, no external audio.
 SR=22050
-keys=['bgm','arrow','slash','staff','metal','fire','thunder','boss','coin','chime','magic','kiai1','kiai2','kiai3','swoosh_hi','hit_epic','hit_sub','expl_hi','swap']
+keys=['ambience','bgm','arrow','slash','staff','metal','fire','thunder','boss','coin','chime','magic','kiai1','kiai2','kiai3','swoosh_hi','hit_epic','hit_sub','expl_hi','swap']
 for index,key in enumerate(keys):
-    duration=16 if key=='bgm' else .38; samples=[];rng=random.Random(index+33);low=0
+    duration=16 if key in ['bgm','ambience'] else .38; samples=[];rng=random.Random(index+33);low=0
     for i in range(int(SR*duration)):
         t=i/SR
-        if key=='bgm':
+        if key=='ambience':
+            low+=(rng.random()*2-1-low)*.004
+            value=low*.6*(.65+.25*math.sin(math.tau*t/16))*min(1,t*2,(16-t)*2)
+        elif key=='bgm':
             value=0
             for note,start in [(130.81,0),(164.81,2),(196,4),(261.63,6),(174.61,8),(196,10),(164.81,12),(146.83,14)]:
                 age=(t-start)%16

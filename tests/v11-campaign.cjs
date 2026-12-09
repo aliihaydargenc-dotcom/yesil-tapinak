@@ -32,12 +32,13 @@ const OUT=path.resolve('test-results/v11');fs.mkdirSync(OUT,{recursive:true});
    const button=page.locator(unit.level===1?'.btn-upgrade':'.btn-spec').first();
    await button.click();unit.level++;await closePanel();
   }
+  if(wave===20)fs.writeFileSync(path.join(OUT,'boss-checkpoint.json'),await page.evaluate(()=>localStorage.getItem('ytg_v7_run')));
   await page.click('#btn-wave');console.log('START wave',wave,'gold',await page.locator('#gold-val').textContent());
   if(wave===1)await page.screenshot({path:path.join(OUT,'first-wave-mobile.png')});
   let complete=false;
   for(let step=0;step<500;step++){
    await page.waitForTimeout(150);
-   if(await page.locator('#end-modal').isVisible()){assert((await page.locator('#end-title').textContent()).includes('Zafer'),'campaign survives');complete=true;break;}
+   if(await page.locator('#end-modal').isVisible()){assert((await page.locator('#end-badge').textContent()).startsWith('ZAFER'),'campaign survives');complete=true;break;}
    if(await page.locator('#loot-modal').isVisible()){complete=true;break;}
    const label=await page.locator('#wave-btn-label').textContent();if(/^\d+\. (Dalga|BOSS)/.test(label)){complete=true;break;}
    if(!bossCaptured&&await page.locator('#boss-bar-wrap').isVisible()) {await page.screenshot({path:path.join(OUT,'boss-mobile.png')});bossCaptured=true;}
@@ -47,7 +48,10 @@ const OUT=path.resolve('test-results/v11');fs.mkdirSync(OUT,{recursive:true});
   }
   assert(complete,'wave completes within 75 seconds');waveEvidence.push({wave,hp:await page.locator('#hp-val').textContent(),gold:await page.locator('#gold-val').textContent()});
  }
- await page.screenshot({path:path.join(OUT,'victory-mobile.png')});assert(bossCaptured);assert.deepEqual(errors,[]);
+ await page.locator('#end-modal').waitFor({state:'visible'});
+ assert((await page.locator('#end-badge').textContent()).startsWith('ZAFER'),'final state is a real victory');
+ await page.screenshot({path:path.join(OUT,'victory-mobile.png')});
+ await page.setViewportSize({width:1366,height:900});await page.screenshot({path:path.join(OUT,'victory-desktop.png')});assert(bossCaptured);assert.deepEqual(errors,[]);
  const audio=await page.evaluate(()=>window.finishAudio?.());if(audio)fs.writeFileSync(path.join(OUT,'gameplay-audio.webm'),Buffer.from(audio,'base64'));
  fs.writeFileSync(path.join(OUT,'campaign-browser.json'),JSON.stringify({input:'DOM and canvas clicks, earned economy only',waves:waveEvidence,errors},null,2));
  const video=page.video();await context.close();const file=await video.path();fs.renameSync(file,path.join(OUT,'campaign-full.webm'));

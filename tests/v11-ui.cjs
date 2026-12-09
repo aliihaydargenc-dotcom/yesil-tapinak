@@ -11,6 +11,7 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
  await p.keyboard.press('Escape');assert.equal(await p.locator('#settings-modal').isVisible(),false);
  await p.reload();await p.click('#home-settings');assert.equal(await damage.isChecked(),true);await p.keyboard.press('Escape');
  await p.click('#home-campaign');await p.screenshot({path:`test-results/v11/campaign-${width}.png`});await p.click('#btn-start-game');await p.waitForSelector('#game-canvas[data-region="1"]');
+ const hud=await p.locator('#top-hud').boundingBox(), field=await p.locator('#game-canvas').boundingBox();assert(field.y>=hud.y+hud.height-1,'HUD has reserved space above battlefield');
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'no page overflow');
  for(const id of ['btn-speed','btn-info','btn-pause','btn-wave']){const box=await p.locator('#'+id).boundingBox();assert(box.width>=44&&box.height>=44,id+' touch size');}
  await p.keyboard.press('2');const canvas=await p.locator('#game-canvas').boundingBox();await p.mouse.click(canvas.x+canvas.width*.578,canvas.y+canvas.height*.58);await p.click('#btn-close-panel');await p.click('#btn-wave');await p.waitForTimeout(1000);await p.screenshot({path:`test-results/v11/battle-${width}.png`});
