@@ -313,7 +313,7 @@
   },
   {
     "file": "assets/v11/map-detail-1.webp",
-    "sha256": "b3dba7630007ad1038885fe4b7c6dfcd335035a314001b24f51fe3faa13872d0",
+    "sha256": "8d9fd44f0e26fe4bef96af8c4bd141b3f15015cbaeeec4d1385a347d70326deb",
     "source": "flareteam/flare-game",
     "license": "CC-BY-SA-3.0",
     "author": "Clint Bellanger and Flare contributors",
@@ -321,7 +321,7 @@
   },
   {
     "file": "assets/v11/map-detail-2.webp",
-    "sha256": "4c2654fccf7162e8cb9f337353dc21252c0a9533c05de025efbcbee96657cd25",
+    "sha256": "5b69bf60aa330057eba4bcd2b353cc1be917d64434ecb2a62befcd1f58ce32ab",
     "source": "flareteam/flare-game",
     "license": "CC-BY-SA-3.0",
     "author": "Clint Bellanger and Flare contributors",
@@ -329,7 +329,7 @@
   },
   {
     "file": "assets/v11/map-detail-3.webp",
-    "sha256": "74604ce2c05510ccf58693f1adbbddc4d963b3931cb08f819429a8d2ed429aaa",
+    "sha256": "33b40deec3fcabfed5d0d5c9973cc236b0259a8ee3cff371bfe21fe1693233aa",
     "source": "flareteam/flare-game",
     "license": "CC-BY-SA-3.0",
     "author": "Clint Bellanger and Flare contributors",
@@ -337,7 +337,7 @@
   },
   {
     "file": "assets/v11/map-detail-4.webp",
-    "sha256": "d55f675345819a379cdb1b5408e198b97f6dfafdf5da57ae0f969c9389b89041",
+    "sha256": "2a964772e278e44398073e134bbc2e884be67b9726d28c9cfaf6c107edf5fc2b",
     "source": "flareteam/flare-game",
     "license": "CC-BY-SA-3.0",
     "author": "Clint Bellanger and Flare contributors",
@@ -345,7 +345,7 @@
   },
   {
     "file": "assets/v11/map-detail-5.webp",
-    "sha256": "b918486b858cafdfcf5c74185b52e17a3228b8576c6597633d6bee1eb355898d",
+    "sha256": "fbf5b177fdd353285e4e6629f33c90c5a8a1d4a2f14bd31a9369e7a915f8dd99",
     "source": "flareteam/flare-game",
     "license": "CC-BY-SA-3.0",
     "author": "Clint Bellanger and Flare contributors",
@@ -353,7 +353,7 @@
   },
   {
     "file": "assets/v11/map-detail-6.webp",
-    "sha256": "79d356425dc3e8fdbfcac8afbd6512c3461957a1c98723c881729e47bba79e49",
+    "sha256": "b865223bb7b777a75d3ca5a3d20e1debc4ce47d6b057cec31885b42db214be7c",
     "source": "flareteam/flare-game",
     "license": "CC-BY-SA-3.0",
     "author": "Clint Bellanger and Flare contributors",

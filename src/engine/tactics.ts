@@ -70,7 +70,7 @@ export class Tactics {
       }
       const actor = `${moving?.type ?? state.draggingCard}_${moving?.level === 3 ? 3 : 1}`
       this.ghost.setTexture(actorTexture(actor), actor)
-        .setPosition(x, y - w * .023).setDisplaySize(w * .19, w * .19).setAlpha(.8).setVisible(true)
+        .setPosition(x, y - w * .076).setDisplaySize(w * .19, w * .19).setAlpha(.8).setVisible(true)
     }
   }
 

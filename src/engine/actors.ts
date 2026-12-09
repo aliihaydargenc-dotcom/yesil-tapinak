@@ -70,15 +70,15 @@ export class Actors {
         walking ? movement : cycle(state.time * 1.6 + unit.id * .31)
       const facing = walking ? move.to.x - move.from.x < 0 : unit.facing < 0
       const frame = frameName(`${unit.type}_${unit.level}`, clip, phase)
-      this.shadows.get('shadow', x, y + size * .16, size * .8, size * .42).setTint(0x000000).setAlpha(.72)
+      this.shadows.get('shadow', x, y + size * .02, size * .8, size * .42).setTint(0x000000).setAlpha(.72)
       const actor = `${unit.type}_${unit.level}`
-        this.bodies.get(frame, x, y - size * .10, size, size, actorTexture(actor))
+        this.bodies.get(frame, x, y - size * .40, size, size, actorTexture(actor))
           .setAlpha(defeated ? .35 : 1).setFlipX(facing).setDepth(100 + y)
       const tint = unit.level === 3 ? 0xf5c969 : 0x8bf5cb
       for (let level = 0; level < unit.level; level++) {
         const offset = (level - (unit.level - 1) * .5) * 7
-        this.status.fillStyle(0x111e19).fillCircle(x + offset, y + size * .31, 3.2)
-        this.status.fillStyle(tint).fillCircle(x + offset, y + size * .31, 1.8)
+        this.status.fillStyle(0x111e19).fillCircle(x + offset, y + size * .08, 3.2)
+        this.status.fillStyle(tint).fillCircle(x + offset, y + size * .08, 1.8)
       }
       for (const [index, relic] of unit.relics.entries()) {
         this.status.fillStyle(color(relic.color)).fillCircle(x + size * .33, y - size * .2 + index * 8, 2.6)
@@ -112,27 +112,27 @@ export class Actors {
     const phase = defeat ?? (skill && foe.bossTelegraph > 0 ? 1 - foe.bossTelegraph / 1.1 :
       skill ? (time - (foe.skillAt ?? time)) / .38 : attack ? (time - (foe.attackAt ?? time)) / .31 :
         cycle(time * (foe.isBoss ? 1.55 : 2.3) + foe.id * .37))
-      const body = this.bodies.get(frameName(foe.img, clip, phase), x, y - size * .10 - lift, size, size, actorTexture(foe.img))
+      const body = this.bodies.get(frameName(foe.img, clip, phase), x, y - size * .40 - lift, size, size, actorTexture(foe.img))
         .setFlipX(foe.facing < 0).setDepth((foe.isFlying ? 2000 : 100) + y)
         .setRotation(hurt ? (foe.facing < 0 ? -1 : 1) * defeat * .65 : 0)
         .setAlpha(hurt ? 1 - defeat * .94 : 1)
       if (!hurt && foe.hitFlash > 0) body.setTint(0xffedba)
     if (hurt) return
-    this.shadows.get('shadow', x, y + size * .19, size * .76, size * .39).setTint(0x000000).setAlpha(.74)
+    this.shadows.get('shadow', x, y + size * .02, size * .76, size * .39).setTint(0x000000).setAlpha(.74)
     if (foe.bossTelegraph > 0) {
       this.marks.fillStyle(0xff4b35, .13).fillCircle(x, y, width * .22)
       this.marks.lineStyle(2, 0xff5e41, .85).strokeCircle(x, y, width * .22)
     }
     if (foe.stunTimer > 0 || foe.slowTimer > 0 || foe.magicResist > 0 || foe.wardCharges > 0 || foe.mutated) {
       const tint = foe.stunTimer > 0 ? 0xe0fcff : foe.slowTimer > 0 ? 0x5ce1e6 : foe.wardCharges > 0 ? 0xf5c969 : 0xb388ff
-      this.marks.lineStyle(1.6, tint, .88).strokeEllipse(x, y + size * .16, size * .72, size * .25)
+      this.marks.lineStyle(1.6, tint, .88).strokeEllipse(x, y + size * .02, size * .72, size * .25)
     }
     const tint = foe.burnTimer > 0 ? 0xffa05c : foe.isFlying ? 0x72e6ea : 0xff665e
     const barWidth = Math.max(foe.isBoss ? 38 : 19, size * .67)
-    if (!foe.isBoss) this.health(x, y - size * .53 - lift, barWidth, foe.isBoss ? 6 : 4, foe.hp / foe.maxHp, tint, width, height)
+    if (!foe.isBoss) this.health(x, y - size * .87 - lift, barWidth, foe.isBoss ? 6 : 4, foe.hp / foe.maxHp, tint, width, height)
     if (foe.antiHealTimer > 0) {
       this.status.fillStyle(0xca9cff).fillCircle(Math.min(width - 4, x + barWidth * .5 + 4),
-        Math.max(3, y - size * .53 - lift + 2), 2.3)
+        Math.max(3, y - size * .87 - lift + 2), 2.3)
     }
   }
 

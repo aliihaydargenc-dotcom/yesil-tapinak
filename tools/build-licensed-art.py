@@ -81,7 +81,9 @@ def tile_set(name):
 REGIONS=json.loads(__import__('subprocess').check_output(['node','--input-type=module','-e',"import{REGIONS}from'./src/game-data.mjs';console.log(JSON.stringify(REGIONS))"],cwd=ROOT))
 def stamp(dest,tiles,idx,x,y,scale=1):
  if idx not in tiles:return
- art,ox,oy=tiles[idx];art=art.resize((round(art.width*scale),round(art.height*scale)),Image.Resampling.LANCZOS);dest.alpha_composite(art,(round(x-ox*scale),round(y-oy*scale)))
+ art,ox,oy=tiles[idx]
+ if idx in [264,265]:ox=art.width/2;oy=art.height/2
+ art=art.resize((round(art.width*scale),round(art.height*scale)),Image.Resampling.LANCZOS);dest.alpha_composite(art,(round(x-ox*scale),round(y-oy*scale)))
 def distseg(p,a,b):
  vx=b[0]-a[0];vy=b[1]-a[1];t=max(0,min(1,((p[0]-a[0])*vx+(p[1]-a[1])*vy)/(vx*vx+vy*vy or 1)));return math.dist(p,(a[0]+t*vx,a[1]+t*vy))
 grass=tile_set('grassland');snow=tile_set('snowplains');dungeon=tile_set('dungeon')
@@ -96,7 +98,7 @@ for r in REGIONS:
  for x,y in path:d.ellipse((x-29,y-29,x+29,y+29),fill=255)
  out.alpha_composite(Image.composite(paving,Image.new('RGBA',(W,H)),mask.filter(ImageFilter.GaussianBlur(2))))
  # Pads are actual circular carved-stone tiles. All art uses the same projection.
- for pad in r['ranged']:stamp(out,grass,264,pad['x']*W,pad['y']*H,.42)
+ for pad in r['ranged']:stamp(out,grass,264,pad['x']*W,pad['y']*H,.3)
  decorations=[]
  for i in range(160):
   x=rng.uniform(-20,W+20);y=rng.uniform(40,H-20);edge=x<W*.18 or x>W*.82
@@ -121,6 +123,6 @@ for r in REGIONS:
  out.convert('RGB').save(OUT/f'map-detail-{r["id"]}.webp',quality=94,method=4);print('MAP',r['id'],flush=True)
 # Provenance is source-file precise. Adapted visual art remains CC-BY-SA-3.0.
 manifest=[]
-for p in sorted(USED):manifest.append({'file':str(p.relative_to(SRC)),'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'source':'https://github.com/flareteam/flare-game','license':'CC-BY-SA-3.0','author':'Clint Bellanger and Flare contributors; retained CREDITS.txt'})
+for p in sorted(p for p in CORE.rglob('*') if p.is_file()):manifest.append({'file':str(p.relative_to(SRC)),'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'source':'https://github.com/flareteam/flare-game','license':'CC-BY-SA-3.0','author':'Clint Bellanger and Flare contributors; retained CREDITS.txt'})
 (ROOT/'artifacts/asset-sources.json').write_text(json.dumps(manifest,indent=2)+'\n')
 print('DONE',len(USED),'licensed source files',flush=True)

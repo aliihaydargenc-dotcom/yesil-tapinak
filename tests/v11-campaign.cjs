@@ -43,7 +43,7 @@ const OUT=path.resolve('test-results/v11');fs.mkdirSync(OUT,{recursive:true});
    const label=await page.locator('#wave-btn-label').textContent();if(/^\d+\. (Dalga|BOSS)/.test(label)){complete=true;break;}
    if(!bossCaptured&&await page.locator('#boss-bar-wrap').isVisible()) {await page.screenshot({path:path.join(OUT,'boss-mobile.png')});bossCaptured=true;}
    if(step%12===0&&!await page.locator('#btn-thunder').isDisabled()){await page.click('#btn-thunder');await clickAt(.57,.3);}
-   if(step%12===0&&!await page.locator('#btn-dragon-ult').isDisabled())await page.click('#btn-dragon-ult');
+   if(step%12===0)await page.keyboard.press('e');
    if(wave===14&&step===10)await page.screenshot({path:path.join(OUT,'dense-battle-mobile.png')});
   }
   assert(complete,'wave completes within 75 seconds');waveEvidence.push({wave,hp:await page.locator('#hp-val').textContent(),gold:await page.locator('#gold-val').textContent()});
