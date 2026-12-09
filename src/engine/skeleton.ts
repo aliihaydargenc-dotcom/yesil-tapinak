@@ -1,6 +1,8 @@
 import Phaser from 'phaser'
 
 export function actorTexture(key: string) {
+  if (['sky_crane','stone_golem','mini_golem','spirit_warden'].includes(key)) return 'actors-3'
+  key = key.replace('_2', '_1')
   const names = ['monk_1', 'archer_1', 'mage_1', 'shaman_1', 'sage_1',
     'dragon_1', 'monk_3', 'archer_3', 'mage_3', 'shaman_3',
     'sage_3', 'dragon_3', 'wolf', 'terracotta', 'imp',
