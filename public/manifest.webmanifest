@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Yeşim Tapınak Geçidi",
+  "short_name": "Yeşim Tapınak",
+  "description": "Altı bölgeli Türkçe kule savunma oyunu.",
+  "lang": "tr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080e0e",
+  "theme_color": "#080e0e",
+  "icons": [
+    {"src":"./icons/tapinak-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./icons/tapinak-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./icons/tapinak-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

@@ -7,6 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Yeşim Tapınak Geçidi V19</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/tapinak-apple.png">
+<script defer src="./pwa.js"></script>
+<style>#btn-install-app[hidden],#pwa-install-hint[hidden]{display:none!important}#btn-install-app{margin-top:6px}#pwa-install-hint{margin-top:4px}</style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 58,24 48,60 16,60 6,24' fill='%233de0a8' stroke='%23f5c969' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./src/game.css">
 </head>
@@ -210,6 +214,8 @@
             <button id="btn-return-battle" class="primary-btn" style="display:none;margin-bottom:6px">Mevcut Savaşa Dön</button>
             <button id="btn-start-game" class="primary-btn">Seçili Bölgeyi Başlat</button>
             <p class="modal-desc">Oyun dalga başında otomatik kaydedilir.</p>
+            <button type="button" id="btn-install-app" class="tab-btn" aria-describedby="pwa-install-hint" hidden>Uygulamayı yükle</button>
+            <p id="pwa-install-hint" class="modal-desc" role="status" hidden></p>
           </div>
         </div>
 

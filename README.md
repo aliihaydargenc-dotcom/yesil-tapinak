@@ -62,3 +62,10 @@ SOFTWARE_GPU=1 RECORD=1 npm run test:browser
 Playwright Chromium kurulumu için `npx playwright install chromium` kullanın. Mevcut Chromium için `CHROMIUM_PATH` verilebilir. Video kaydı FFmpeg gerektirir. Ekran görüntüleri, video ve ham performans örnekleri `test-results/` dizinine yazılır. Görsel karşılaştırma kontrollü Chromium ekran görüntülerini kullanır. `UPDATE_VISUALS=1` yalnızca incelenmiş yeni referans görüntüleri kaydetmek için kullanılır.
 
 Performans örneklemesi savaş sırasında yapılır ve video kaydından ayrı çalışır. Bellek metriği Chromium'un JavaScript heap ve backing storage ölçümüdür. SwiftShader ölçümleri fiziksel cihaz performansını temsil etmez.
+
+
+## Tarayıcıdan kurulum (PWA)
+
+Android Chrome menüsünden **Uygulamayı yükle** veya **Ana ekrana ekle**; iPhone’da Safari üzerinden **Paylaş → Ana Ekrana Ekle**. Chrome/Edge masaüstünde adres çubuğundaki yükleme simgesi kullanılabilir. APK gerekmez. İlk çevrimiçi ziyaretin ardından çevrimdışı paketlemenin tamamlanmasını bekleyin. Güncellemelerde yeni önbellek hazır olunca oyunun açık sekmelerini ve uygulama pencerelerini kapatıp yeniden açın. Kayıt anahtarları değişmedi; kayıtlar aynı tarayıcıya ve siteye bağlıdır.
+
+PWA kurulum uygunluğunu ve çevrimdışı kayıt devamını derlenmiş sitede sınamak için `node tests/pwa.cjs` çalıştırın.
