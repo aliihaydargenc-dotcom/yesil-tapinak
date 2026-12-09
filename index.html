@@ -10,6 +10,68 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 58,24 48,60 16,60 6,24' fill='%233de0a8' stroke='%23f5c969' stroke-width='4'/%3E%3C/svg%3E">
 
 <link rel="stylesheet" href="./src/game.css">
+<style>
+
+/* V11.1: fixed tactical lanes; no boss or guidance text over spawn/route. */
+#battle-status {
+  position:relative; flex:0 0 36px; min-height:36px; display:flex;
+  align-items:center; gap:6px; padding:2px 8px;
+  background:#14241f; border-bottom:1px solid #60795a; z-index:24;
+}
+#battle-status #battle-info { position:relative;top:auto;left:auto;max-width:none;flex:0 0 auto;order:0; }
+#battle-status #battle-info summary { min-height:30px; padding:4px 9px; border-radius:7px; background:#263b31; color:#f1e9d2; }
+#battle-status #battle-info .info-hide { font-size:0; }
+#battle-status #battle-info[open] .info-hide::after { content:'Kapat';font-size:10px; }
+#battle-status #battle-info #top-left-badges { position:absolute;top:100%;left:0;min-width:160px;margin-top:5px;box-shadow:0 6px 22px #0009; }
+#battle-status #boss-bar-wrap { position:static;order:1;flex:1;min-width:0;width:auto;transform:none; padding:2px 5px; border-radius:5px;background:#301e21;border:1px solid #b76c56; }
+#battle-status #boss-bar-title { font-size:10px; margin-bottom:2px;gap:5px;line-height:12px; }
+#boss-name-label { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+#boss-hp-label { white-space:nowrap;font-variant-numeric:tabular-nums; }
+#battle-status #boss-bar-track { height:5px; }
+#battle-status #relic-bar { position:relative;top:auto;right:auto;margin-left:auto;flex:0 0 auto;order:2;gap:0; }
+#battle-status .bag-toggle-btn { min-height:30px;padding:3px 8px;border-radius:7px;box-shadow:none; }
+#battle-status .bag-drawer { position:absolute;right:0;top:calc(100% + 5px); }
+#battle-guidance { flex:0 0 24px;height:24px;min-height:24px; display:flex;align-items:center;justify-content:center;background:#17251f;border-top:1px solid #425744; }
+#battle-guidance #hint-banner { position:static;transform:none;max-width:100%;width:100%;text-align:center;border:0;box-shadow:none;border-radius:0;background:transparent;color:#f1deb0;font-size:11px;padding:3px 8px; }
+#top-hud { background:#11211e; border-bottom:1px solid #314d42; }
+.pill { border-radius:8px;border-color:#526453;box-shadow:none; }
+.icon-btn { border-radius:8px;border-color:#657764;background:#21362e; }
+#btn-pause { font-family:Arial,sans-serif;font-size:19px;line-height:1; }
+#bottom-deck { background:#12231f;border-top:1px solid #65785b;gap:5px;padding:5px 6px max(7px,env(safe-area-inset-bottom)); }
+#unit-cards { gap:4px;grid-template-columns:repeat(6,minmax(0,1fr)); }
+.u-card { min-width:0;min-height:68px;border-radius:7px;border:1px solid #596c57;background:linear-gradient(160deg,#30483b,#172820);padding:3px 1px; }
+.u-card img { width:34px;height:34px;filter:brightness(1.25) contrast(1.08) drop-shadow(0 1px 2px #000); }
+.u-card .u-name { font-size:10px;line-height:13px;white-space:nowrap; }
+.u-card .u-role { font-size:8px;line-height:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d1ddce; }
+.u-card .u-cost { font-size:10px;line-height:13px;margin-top:1px;background:#122019; }
+.u-card .u-cost .svg-ico-sm { width:12px;height:12px; }
+.u-card.cant-afford { opacity:1;border-color:#3d5146;background:#1b2a25; }
+.u-card.cant-afford img { opacity:.55; }
+.u-card.cant-afford .u-cost { color:#e4ba82; }
+.u-card.locked-unit { filter:none;opacity:.72; }
+.u-card.selected { border-color:#f5d38b;box-shadow:inset 0 0 0 1px #f5d38b;background:#43523a;transform:none; }
+#action-row { grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.25fr);gap:4px; }
+.act-btn { min-width:0;min-height:44px;padding:6px 3px;border-radius:7px;font-size:11px;gap:3px; }
+.act-btn .svg-ico { width:13px;height:13px; }
+#btn-dragon-ult { font-size:10px; }
+#btn-wave:not(:disabled):not(.early-call) { background:linear-gradient(180deg,#b7dfab,#76b78f);border-color:#d6ebbe;color:#11291f; }
+#btn-wave:disabled { color:#aebfb2; }
+#unit-panel { border-radius:10px;background:#14251ff7;border-color:#9aa778; }
+.up-name { font-size:14px; }.up-sub { font-size:11px; }.up-actions button { min-height:40px; }
+@media (max-width:374px) {
+ #battle-status { padding-inline:5px;gap:4px; }
+ .act-btn { font-size:10px;gap:2px; }
+ .u-card .u-name { font-size:9px; }
+ .u-card img { width:30px;height:30px; }
+}
+@media (orientation:landscape) and (max-height:500px) {
+ #battle-status { flex-basis:32px;min-height:32px; }
+ #battle-guidance { flex-basis:21px;height:21px;min-height:21px; }
+ .u-card { min-height:48px; }.u-card img { width:22px;height:22px; }
+ #bottom-deck { padding:3px 5px;gap:3px; }
+}
+
+</style>
 </head>
 <body>
 <div id="workspace-layout">
@@ -40,13 +102,14 @@
         <button class="icon-btn active" id="btn-sfx" title="Efektler">
           <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><path d="M4 9H8L13 5V19L8 15H4V9Z" fill="currentColor"/><path d="M16.5 8.5C17.8 9.8 17.8 14.2 16.5 15.5M19.2 6C21.6 8.5 21.6 15.5 19.2 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </button>
-        <button class="icon-btn" id="btn-pause" title="Duraklat (Space)">
+        <button class="icon-btn" id="btn-pause" aria-label="Duraklat" title="Duraklat (Space)">
           <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
         </button>
       </div>
     </div>
 
-    <!-- Region & Hazard Badges -->
+    <!-- Reserved tactical strip: overlays open only on demand. -->
+    <div id="battle-status">
     <details id="battle-info">
       <summary><span class="info-show">Bilgi</span><span class="info-hide">Bilgiyi Kapat</span></summary>
       <div id="top-left-badges">
@@ -59,10 +122,6 @@
     <!-- Compact Relic Bag -->
     <div id="relic-bar"></div>
 
-    <!-- Achievement Toast -->
-    <div id="ach-toast"></div>
-
-
     <!-- Boss HP Bar -->
     <div id="boss-bar-wrap">
       <div id="boss-bar-title">
@@ -72,9 +131,11 @@
       <div id="boss-bar-track"><div id="boss-bar-fill"></div></div>
     </div>
 
+    </div>
+    <div id="ach-toast"></div>
+
     <!-- Canvas -->
     <div id="canvas-wrap">
-      <div id="hint-banner" role="status"></div>
       <button id="pause-overlay" hidden>Oyun duraklatıldı · Devam et</button>
 
       <!-- Unit Inspector Drawer -->
@@ -96,6 +157,8 @@
       </div>
     </div>
 
+    <!-- Fixed guidance lane: keeps canvas geometry stable when guidance changes. -->
+    <div id="battle-guidance"><div id="hint-banner" role="status"></div></div>
     <!-- Bottom Control Deck -->
     <div id="bottom-deck">
       <div id="unit-cards">
