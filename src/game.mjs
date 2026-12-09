@@ -2033,7 +2033,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     const rect = canvas.getBoundingClientRect();
     viewW = Math.max(1, rect.width);
     viewH = Math.max(1, rect.height);
-    landscape = window.innerWidth > window.innerHeight;
+    landscape = window.matchMedia('(orientation: landscape)').matches;
     cw = landscape ? viewH : viewW;
     ch = landscape ? viewW : viewH;
   }
@@ -3054,10 +3054,6 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   mTabAudio.addEventListener('click', () => switchMobileTab('audio'));
 
   btnInfo.addEventListener('click', () => {
-    if (window.innerWidth >= 1100 && window.innerHeight >= 600) {
-      switchDesktopTab(desktopTab === 'live' ? 'ency' : 'live');
-      return;
-    }
     infoWasPaused = state.paused;
     state.paused = true;
     switchMobileTab(mobileTab);
@@ -3192,7 +3188,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
 
   // === KEYBOARD SHORTCUTS ===
   window.addEventListener('keydown', (ev) => {
-    if (!state || !state.started || state.ended || startModal.style.display === 'flex' || lootModal.style.display === 'flex') return;
+    if (!landscape || !state || !state.started || state.ended || startModal.style.display === 'flex' || lootModal.style.display === 'flex') return;
     if (ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
     const k = ev.key.toLowerCase();
@@ -3267,30 +3263,24 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   });
   window.addEventListener('pagehide', () => { saveRunCheckpoint(); saveMeta(); });
 
-  function closeMobileInfoIfDesktop() {
-    if (window.innerWidth >= 1100 && window.innerHeight >= 600) {
-      if (infoModal.style.display === 'flex') {
-        infoModal.style.display = 'none';
-        if (state && state.started && !state.ended && !state.lootPending && startModal.style.display === 'none') {
-          state.paused = infoWasPaused;
-        }
-      }
-      renderPanelTab(sidePanelBody, desktopTab);
-    }
-  }
-
-  window.addEventListener('resize', () => {
+  function syncOrientation() {
     resizeCanvas();
-    closeMobileInfoIfDesktop();
-  });
-  if (window.matchMedia) {
-    window.matchMedia('(min-width: 1100px) and (min-height: 600px)').addEventListener('change', closeMobileInfoIfDesktop);
+    const workspace = document.getElementById('workspace-layout');
+    workspace.inert = !landscape;
+    if (!landscape && state?.started && !state.ended) {
+      infoWasPaused = true;
+      if (!state.paused) pauseForBackground();
+      else cancelDrag();
+    }
+    frameClock.reset(performance.now());
   }
+  window.addEventListener('resize', syncOrientation);
+  if (window.ResizeObserver) new ResizeObserver(() => resizeCanvas()).observe(canvas);
 
   window.addEventListener('load', () => {
     ensureDailyState();
     state = createFreshState();
-    resizeCanvas();
+    syncOrientation();
     setStartTab('maps');
     syncHud(true);
     renderPanelTab(sidePanelBody, desktopTab);
@@ -3299,7 +3289,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
 
     frameClock.reset(performance.now());
     startBattle(canvas, {
-      advance: time => frameClock.advance(time, update),
+      advance: time => { if (landscape) frameClock.advance(time, update); },
       getFrame: () => ({ cw: viewW, ch: viewH, landscape, state, activeRegion, activePads }),
       unitDefinitions: UNIT_DEFS, computeUnitStats, findNearestValidPad
     });

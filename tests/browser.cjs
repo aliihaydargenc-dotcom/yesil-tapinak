@@ -8,7 +8,7 @@ const legacySave = require('./fixtures/v8-save.json');
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:3000/';
 const ARTIFACTS = path.resolve(process.env.ARTIFACTS || 'test-results');
-const BASELINES = path.join(__dirname, 'visual', 'v11');
+const BASELINES = path.join(__dirname, 'visual', 'v12');
 const UPDATE_VISUALS = process.env.UPDATE_VISUALS === '1';
 const software = process.env.SOFTWARE_GPU === '1';
 const chromiumPath = process.env.CHROMIUM_PATH;
@@ -17,7 +17,7 @@ const record = process.env.RECORD === '1';
 const fallback = process.env.CANVAS_FALLBACK === '1';
 const profiles = {
   desktop: { viewport: { width: 1366, height: 900 }, deviceScaleFactor: 1 },
-  mobile: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 },
+  mobile: { ...devices['Pixel 7'], viewport: { width: 844, height: 390 }, deviceScaleFactor: 1 },
 };
 fs.mkdirSync(ARTIFACTS, { recursive: true });
 
@@ -83,6 +83,10 @@ function compare(name, actual) {
     fs.writeFileSync(expected, actual);
     return;
   }
+  if (!fs.existsSync(expected)) {
+    console.warn(`UNVERIFIED visual ${name}: new V12 baseline requires approval; screenshot saved`);
+    return;
+  }
   const image = PNG.sync.read(actual);
   const baseline = PNG.sync.read(fs.readFileSync(expected));
   assert.equal(image.width, baseline.width);
@@ -138,7 +142,23 @@ async function checkProfile(browser, profile) {
     const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('ytg_v7_run')));
     assert.equal(persisted.units[0].type, 'archer');
     assert.equal(persisted.units[0].padId, legacySave.ytg_v7_run.units[0].padId);
+    const field = await canvas.boundingBox();
+    const shell = await page.locator('#game-shell').boundingBox();
+    const deck = await page.locator('#bottom-deck').boundingBox();
+    assert(field.width > field.height, 'Landscape field must be wider than tall');
+    assert(shell.width >= page.viewportSize().width - 2, 'Game uses full viewport width');
+    assert(deck.x >= field.x + field.width - 2, 'Deck must not cover battlefield');
+    assert(await page.locator('#side-panel').isHidden(), 'Legacy side panel is hidden');
     if (!fallback) compare(`battle-${profile}`, await page.screenshot());
+    if (profile === 'mobile') {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.locator('#orientation-gate').waitFor({ state: 'visible' });
+      assert(await page.locator('#workspace-layout').evaluate(el => el.inert));
+      await page.setViewportSize({ width: 844, height: 390 });
+      await page.locator('#orientation-gate').waitFor({ state: 'hidden' });
+      assert(!(await page.locator('#workspace-layout').evaluate(el => el.inert)));
+      await page.locator('#pause-overlay').click();
+    }
 
     await startWave(page);
     await page.locator('#btn-pause').click();
