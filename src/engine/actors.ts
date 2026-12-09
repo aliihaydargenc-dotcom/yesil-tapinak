@@ -2,6 +2,7 @@ import Phaser from 'phaser'
 import type { BattleFrame, EnemyView, Point } from './frame'
 import { ImagePool } from './pool'
 import { actorTexture } from './skeleton'
+import { toScreen, unitBasis } from './projection'
 
 export { actorTexture } from './skeleton'
 
@@ -40,7 +41,7 @@ export class Actors {
     hudLayer.add(this.status)
   }
 
-  draw({ cw: w, ch: h, state }: BattleFrame) {
+  draw({ cw: w, ch: h, state, landscape = false }: BattleFrame) {
     if (this.state !== state) {
       this.positions.clear()
       this.state = state
@@ -58,17 +59,17 @@ export class Actors {
         this.positions.set(unit.id, move)
       }
       const movement = Math.min(1, Math.max(0, (state.time - move.start) / .24))
-      const x = Phaser.Math.Linear(move.from.x, move.to.x, movement) * w
-      const y = Phaser.Math.Linear(move.from.y, move.to.y, movement) * h
+      const p = toScreen({ x: Phaser.Math.Linear(move.from.x, move.to.x, movement), y: Phaser.Math.Linear(move.from.y, move.to.y, movement) }, landscape)
+      const x = p.x * w, y = p.y * h
       const walking = movement < 1 && move.from !== unit
-      const size = w * (unit.level === 3 ? .225 : .20)
+      const size = unitBasis(w,h,landscape) * (landscape ? (unit.level === 3 ? .19 : .165) : (unit.level === 3 ? .225 : .20))
       const caster = unit.type === 'mage' || unit.type === 'shaman' || unit.type === 'sage'
       const defeated = unit.respawnTimer > 0
       const attacking = unit.animT > 0
       const clip = defeated ? 'defeat' : attacking ? (caster ? 'skill' : 'attack') : walking ? 'walk' : 'idle'
       const phase = defeated ? 1 : attacking ? 1 - unit.animT / Math.max(.01, unit.animDur) :
         walking ? movement : cycle(state.time * 1.6 + unit.id * .31)
-      const facing = walking ? move.to.x - move.from.x < 0 : unit.facing < 0
+      const facing = walking ? (landscape ? move.to.y - move.from.y : move.to.x - move.from.x) < 0 : unit.facing < 0
       const frame = frameName(`${unit.type}_${unit.level}`, clip, phase)
       this.shadows.get('shadow', x, y + size * .02, size * .8, size * .42).setTint(0x000000).setAlpha(.82)
       const actor = `${unit.type}_${unit.level}`
@@ -96,21 +97,22 @@ export class Actors {
 
     for (const foe of state.defeated) {
       const elapsed = (state.time - foe.defeatedAt) / .33
-      if (elapsed < 1) this.enemy(foe, w, h, state.time, Math.max(0, elapsed))
+      if (elapsed < 1) this.enemy(foe, w, h, state.time, landscape, Math.max(0, elapsed))
     }
     for (const foe of state.enemies) {
-      if (foe.hp > 0) this.enemy(foe, w, h, state.time)
+      if (foe.hp > 0) this.enemy(foe, w, h, state.time, landscape)
     }
     this.bodies.end()
     this.shadows.end()
   }
 
-  private enemy(foe: EnemyView, width: number, height: number, time: number, defeat?: number) {
-    const x = foe.x * width
-    const y = foe.y * height
+  private enemy(foe: EnemyView, width: number, height: number, time: number, landscape: boolean, defeat?: number) {
+    const p = toScreen(foe, landscape)
+    const x = p.x * width, y = p.y * height
     const lift = foe.isFlying ? 13 + Math.sin(time * 6 + foe.id) * 4 : 0
     // A small visual-only size floor improves readability on narrow phones.
-    const size = width * Math.max(foe.isBoss ? foe.size * 1.38 : foe.size * 1.32, .083)
+    const basis = unitBasis(width,height,landscape)
+    const size = basis * Math.max(foe.isBoss ? foe.size * 1.38 : foe.size * 1.20, .083)
     const hurt = defeat !== undefined
     const skill = foe.bossTelegraph > 0 || time - (foe.skillAt ?? -10) < .38
     const attack = time - (foe.attackAt ?? -10) < .31
@@ -131,8 +133,8 @@ export class Actors {
       this.marks.lineStyle(2, 0xff9a66, .9).strokeEllipse(x, y, size * .8, size * .31)
     }
     if (foe.bossTelegraph > 0) {
-      this.marks.fillStyle(0xff4b35, .13).fillCircle(x, y, width * .22)
-      this.marks.lineStyle(2, 0xff5e41, .85).strokeCircle(x, y, width * .22)
+      this.marks.fillStyle(0xff4b35, .13).fillCircle(x, y, basis * .22)
+      this.marks.lineStyle(2, 0xff5e41, .85).strokeCircle(x, y, basis * .22)
     }
     if (foe.stunTimer > 0 || foe.slowTimer > 0 || foe.magicResist > 0 || foe.wardCharges > 0 || foe.mutated) {
       const tint = foe.stunTimer > 0 ? 0xe0fcff : foe.slowTimer > 0 ? 0x5ce1e6 : foe.wardCharges > 0 ? 0xf5c969 : 0xb388ff

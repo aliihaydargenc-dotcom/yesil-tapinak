@@ -6,6 +6,7 @@ import type { BattleSource } from './frame'
 import { ATLAS } from './pool'
 import { GraphicsQuality } from './quality'
 import { Tactics } from './tactics'
+import { LANDSCAPE_ATLAS } from './landscape-tiles'
 
 class BattleScene extends Phaser.Scene {
   private environment!: Environment
@@ -24,6 +25,7 @@ class BattleScene extends Phaser.Scene {
       this.load.image(key, `assets/v11/map-detail-${i}.webp`)
       this.load.image(`surface-${i}`, `assets/v11/surface-${i}.webp`)
     }
+    this.load.image('landscape-atlas', LANDSCAPE_ATLAS)
     this.load.atlas(ATLAS, 'assets/v11/battle.webp', 'assets/v11/battle.json')
     for (let group = 0; group < 4; group++) {
       this.load.atlas(`actors-${group}`, `assets/v11/actors-${group}.webp`, `assets/v11/actors-${group}.json`)

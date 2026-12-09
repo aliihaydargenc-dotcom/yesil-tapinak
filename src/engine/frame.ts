@@ -100,6 +100,7 @@ export interface BattleState {
 export interface BattleFrame {
   cw: number
   ch: number
+  landscape?: boolean
   state: BattleState
   activeRegion: {
     id: number

@@ -327,6 +327,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   let activePads = [];
   let state = null;
   let cw = 360, ch = 640;
+  let viewW = 360, viewH = 640, landscape = false;
   let hudDirty = true;
 
   function markHudDirty() { hudDirty = true; }
@@ -2030,8 +2031,11 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
 
   function resizeCanvas() {
     const rect = canvas.getBoundingClientRect();
-    cw = Math.max(1, rect.width);
-    ch = Math.max(1, rect.height);
+    viewW = Math.max(1, rect.width);
+    viewH = Math.max(1, rect.height);
+    landscape = window.innerWidth > window.innerHeight;
+    cw = landscape ? viewH : viewW;
+    ch = landscape ? viewW : viewH;
   }
 
   function showToast(msg) {
@@ -2520,7 +2524,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     const now = performance.now();
     if (force || hudDirty || (now - lastSideSyncAt > 250)) {
       lastSideSyncAt = now;
-      if (desktopTab === 'live' && window.innerWidth >= 960) renderLiveTab(sidePanelBody);
+      if (desktopTab === 'live' && window.innerWidth >= 1100 && window.innerHeight >= 600) renderLiveTab(sidePanelBody);
       if (infoModal.style.display === 'flex' && mobileTab === 'live') renderLiveTab(mobileInfoBody);
     }
     hudDirty = false;
@@ -2847,7 +2851,8 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   // === INPUT: TAP + DRAG & DROP ===
   function clientToNorm(cx, cy) {
     const rect = canvas.getBoundingClientRect();
-    return { x: (cx - rect.left) / rect.width, y: (cy - rect.top) / rect.height };
+    const x = (cx - rect.left) / rect.width, y = (cy - rect.top) / rect.height;
+    return landscape ? { x: 1 - y, y: x } : { x, y };
   }
 
   function findNearestValidPad(nx, ny, kind) {
@@ -3049,7 +3054,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   mTabAudio.addEventListener('click', () => switchMobileTab('audio'));
 
   btnInfo.addEventListener('click', () => {
-    if (window.innerWidth >= 960) {
+    if (window.innerWidth >= 1100 && window.innerHeight >= 600) {
       switchDesktopTab(desktopTab === 'live' ? 'ency' : 'live');
       return;
     }
@@ -3263,7 +3268,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   window.addEventListener('pagehide', () => { saveRunCheckpoint(); saveMeta(); });
 
   function closeMobileInfoIfDesktop() {
-    if (window.innerWidth >= 960) {
+    if (window.innerWidth >= 1100 && window.innerHeight >= 600) {
       if (infoModal.style.display === 'flex') {
         infoModal.style.display = 'none';
         if (state && state.started && !state.ended && !state.lootPending && startModal.style.display === 'none') {
@@ -3279,7 +3284,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     closeMobileInfoIfDesktop();
   });
   if (window.matchMedia) {
-    window.matchMedia('(min-width: 960px)').addEventListener('change', closeMobileInfoIfDesktop);
+    window.matchMedia('(min-width: 1100px) and (min-height: 600px)').addEventListener('change', closeMobileInfoIfDesktop);
   }
 
   window.addEventListener('load', () => {
@@ -3295,7 +3300,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     frameClock.reset(performance.now());
     startBattle(canvas, {
       advance: time => frameClock.advance(time, update),
-      getFrame: () => ({ cw, ch, state, activeRegion, activePads }),
+      getFrame: () => ({ cw: viewW, ch: viewH, landscape, state, activeRegion, activePads }),
       unitDefinitions: UNIT_DEFS, computeUnitStats, findNearestValidPad
     });
   });

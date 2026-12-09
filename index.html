@@ -71,6 +71,52 @@
  #bottom-deck { padding:3px 5px;gap:3px; }
 }
 
+
+/* V11.2 horizontal battle: map is the main surface, controls live on the right. */
+@media (orientation:landscape) {
+ #workspace-layout { gap:10px;padding:0; }
+ #game-shell { --deck-w:clamp(154px,22vw,260px);display:grid;
+   grid-template-columns:minmax(0,1fr) var(--deck-w);
+   grid-template-rows:50px 34px minmax(0,1fr) 24px;
+   grid-template-areas:"hud hud" "status status" "field deck" "guide deck";
+   width:100%;max-width:1440px;height:100dvh;border-radius:0; }
+ #top-hud { grid-area:hud;min-height:0;position:relative;padding:3px 10px; }
+ #battle-status { grid-area:status;min-height:0;padding:2px 10px; }
+ #canvas-wrap { grid-area:field;min-height:0;min-width:0; }
+ #battle-guidance { grid-area:guide;min-height:0;height:auto; }
+ #bottom-deck { grid-area:deck;min-width:0;min-height:0;align-self:stretch;
+   padding:6px;gap:8px;border-top:0;border-left:1px solid #65785b;
+   overflow-y:auto;overscroll-behavior:contain; }
+ #unit-cards { grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;flex:1;min-height:0; }
+ .u-card { min-height:48px;justify-content:center;padding:2px; }
+ .u-card img { width:clamp(25px,5vh,44px);height:clamp(25px,5vh,44px); }
+ .u-card .u-role { display:none; }
+ .u-card .u-name { font-size:11px; }
+ #action-row { grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;flex:0 0 auto; }
+ .act-btn { min-height:44px;font-size:10px; }
+ #ach-toast { top:auto;bottom:2px;left:calc((100% - var(--deck-w))/2);max-width:calc(100% - var(--deck-w) - 16px);overflow:hidden;text-overflow:ellipsis;margin:0;box-shadow:none; }
+ #unit-panel { width:min(310px,55%);max-height:85%;right:6px;left:auto; }
+ .modal-card { max-width:min(720px,90vw); }
+ .map-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ #side-panel { display:none; }
+ #info-modal[style*="flex"] { display:flex!important; }
+}
+@media (orientation:landscape) and (min-width:1100px) and (min-height:600px) {
+ #workspace-layout { padding:10px; }
+ #game-shell { flex:1;height:calc(100dvh - 20px);max-height:900px;border-radius:12px; }
+ #side-panel { display:flex;width:min(260px,22vw);height:calc(100dvh - 20px);max-height:900px;flex-shrink:0; }
+ #unit-cards { flex:0 1 auto;grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .u-card { min-height:85px; }.u-card img { width:48px;height:48px; }.u-card .u-role { display:block; }
+ .act-btn { font-size:12px; }
+}
+@media (orientation:landscape) and (max-height:420px) {
+  #game-shell { grid-template-rows:50px 32px minmax(0,1fr) 21px;--deck-w:clamp(154px,20vw,190px); }
+ #bottom-deck { padding:4px;gap:4px; }
+ #unit-cards { gap:3px; }
+ .u-card { min-height:42px; }.u-card img { width:24px;height:24px; }
+ #action-row { gap:3px; }.act-btn { font-size:9px; }
+}
+
 </style>
 </head>
 <body>
