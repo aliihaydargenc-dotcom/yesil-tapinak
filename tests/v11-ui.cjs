@@ -14,7 +14,7 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
  const hud=await p.locator('#top-hud').boundingBox(), field=await p.locator('#game-canvas').boundingBox();assert(field.y>=hud.y+hud.height-1,'HUD has reserved space above battlefield');
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'no page overflow');
  for(const id of ['btn-speed','btn-info','btn-pause','btn-wave']){const box=await p.locator('#'+id).boundingBox();assert(box.width>=44&&box.height>=44,id+' touch size');}
- await p.keyboard.press('2');const canvas=await p.locator('#game-canvas').boundingBox();await p.mouse.click(canvas.x+canvas.width*.578,canvas.y+canvas.height*.58);await p.click('#btn-close-panel');await p.click('#btn-wave');await p.waitForTimeout(1000);await p.screenshot({path:`test-results/v11/battle-${width}.png`});
+ await p.keyboard.press('2');const canvas=await p.locator('#game-canvas').boundingBox();const horizontal=width>height; if(horizontal){assert(canvas.width>canvas.height,'landscape field must be wider than tall');const deck=await p.locator('#bottom-deck').boundingBox();assert(deck.x>=canvas.x+canvas.width-1,'control deck stays beside battlefield');} await p.mouse.click(canvas.x+canvas.width*(horizontal?.58:.578),canvas.y+canvas.height*(horizontal?1-.578:.58));await p.click('#btn-close-panel');await p.click('#btn-wave');await p.waitForTimeout(1000);await p.screenshot({path:`test-results/v11/battle-${width}.png`});
  assert.deepEqual(errors,[]);await context.close();console.log(`PASS V11 UI ${width}x${height}: menu, persisted settings, Escape, touch, placement, wave, network`);
  }}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
