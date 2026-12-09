@@ -62,7 +62,8 @@ async function placeArcher(page, canvas, profile, x = .578, y = .58) {
   if (profile === 'mobile') await page.locator('.u-card[data-unit="archer"]').tap();
   else await page.keyboard.press('2');
   const box = await canvas.boundingBox();
-  const args = [box.x + box.width * x, box.y + box.height * y];
+  const size=page.viewportSize(); const horizontal=!!size&&size.width>size.height;
+   const args = [box.x + box.width * (horizontal?y:x), box.y + box.height * (horizontal?1-x:y)];
   if (profile === 'mobile') await page.touchscreen.tap(...args);
   else await page.mouse.click(...args);
   await page.waitForFunction(value => Number(document.querySelector('#gold-val').textContent) === value - 75, gold);
