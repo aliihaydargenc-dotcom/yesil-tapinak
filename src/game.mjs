@@ -197,33 +197,45 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     }
   }
 
+  function playCritHit(panX = 0.5) {
+    playSfx('hit_epic', 0.36, 0.06, 1.18, panX);
+    skillTone('triangle', 680, 1120, 0.11, 0.06, 0, panX);
+  }
+
+  function playBossTelegraphSfx(bossKind, panX = 0.5) {
+    playSfx('boss', 0.44, 0.03, bossKind === 'frost' ? 1.15 : 0.78, panX);
+    skillTone('sawtooth', bossKind === 'frost' ? 240 : 140, 75, 0.55, 0.08, 0.02, panX);
+  }
+
   function playLayeredAttack(type, level, ascend, panX, armoredTarget = false) {
-    playSfx(`foley_${type}`, 0.17, 0.12, 1.0, panX);
-    const pitchDrop = level === 1 ? 1.06 : (level === 2 ? 0.96 : Math.max(0.80, 0.88 - ascend * 0.015));
+    const varPitch = 0.94 + Math.random() * 0.12;
+    playSfx(`foley_${type}`, 0.22, 0.14, varPitch, panX);
+    const pitchDrop = (level === 1 ? 1.05 : (level === 2 ? 0.95 : Math.max(0.78, 0.86 - ascend * 0.015))) * varPitch;
     if (type === 'monk') {
-      playSfx(armoredTarget ? 'metal' : 'staff', 0.44 + level * 0.05, 0.07, pitchDrop, panX);
-      if (level >= 2) playSfx('swoosh_hi', 0.24, 0.06, 0.95, panX);
-      if (level === 3) playSfx('hit_epic', 0.34, 0.05, 1.05 - ascend * 0.02, panX, 0.015);
+      playSfx(armoredTarget ? 'metal' : 'staff', 0.46 + level * 0.04, 0.09, pitchDrop * 0.92, panX);
+      playSfx('hit_sub', 0.16, 0.06, 0.86, panX, 0.01);
+      if (level >= 2) playSfx('swoosh_hi', 0.20, 0.08, 0.88, panX);
+      if (level === 3) playSfx('hit_epic', 0.32, 0.06, 0.98 - ascend * 0.02, panX, 0.02);
     } else if (type === 'archer') {
-      playSfx('arrow', 0.38 + level * 0.04, 0.08, pitchDrop + 0.04, panX);
-      if (level >= 2) playSfx('swoosh_hi', 0.22, 0.08, 1.25, panX);
-      if (level === 3) playSfx('arrow', 0.28, 0.06, 1.18, panX, 0.06);
+      playSfx('arrow', 0.38 + level * 0.04, 0.10, pitchDrop + 0.08, panX);
+      if (level >= 2) playSfx('swoosh_hi', 0.20, 0.09, 1.32, panX);
+      if (level === 3) playSfx('arrow', 0.26, 0.08, 1.24, panX, 0.055);
     } else if (type === 'mage') {
-      playSfx('slash', 0.30, 0.07, pitchDrop, panX);
-      if (level >= 2) playSfx('swoosh_hi', 0.28, 0.06, 0.82, panX);
-      if (level === 3) playSfx('hit_sub', 0.26, 0.05, 0.92, panX);
+      playSfx('swoosh_hi', 0.28, 0.08, 0.76 * varPitch, panX);
+      if (level >= 2) playSfx('slash', 0.22, 0.08, pitchDrop * 0.86, panX, 0.02);
+      if (level === 3) playSfx('hit_sub', 0.24, 0.06, 0.90, panX);
     } else if (type === 'shaman') {
-      playSfx('magic', 0.26 + level * 0.04, 0.07, pitchDrop, panX);
-      if (level === 3) playSfx('chime', 0.22, 0.06, 1.15, panX);
+      playSfx('chime', 0.24 + level * 0.03, 0.08, 1.02 * varPitch, panX);
+      if (level >= 2) playSfx('magic', 0.22, 0.08, pitchDrop * 1.08, panX, 0.02);
     } else if (type === 'sage') {
-      playSfx('magic', 0.36, 0.06, pitchDrop, panX);
-      if (level >= 2) playSfx('swoosh_hi', 0.30, 0.06, 1.1, panX);
-      if (level === 3) playSfx('hit_sub', 0.34, 0.05, 0.86, panX, 0.03);
+      playSfx('magic', 0.32, 0.08, pitchDrop * 1.12, panX);
+      if (level >= 2) playSfx('chime', 0.20, 0.07, 1.28 * varPitch, panX, 0.015);
+      if (level === 3) playSfx('hit_sub', 0.28, 0.05, 0.88, panX, 0.03);
     } else if (type === 'dragon') {
-      playSfx('swoosh_hi', 0.42, 0.06, pitchDrop, panX);
-      playSfx('metal', 0.34, 0.07, 1.05, panX);
-      if (level >= 2) playSfx('hit_epic', 0.38, 0.05, 0.96, panX, 0.02);
-      if (level === 3) playSfx('hit_sub', 0.40, 0.04, 0.84, panX, 0.03);
+      playSfx('swoosh_hi', 0.40, 0.08, pitchDrop * 0.94, panX);
+      playSfx('metal', 0.32, 0.08, 1.08 * varPitch, panX);
+      if (level >= 2) playSfx('hit_epic', 0.36, 0.06, 0.94, panX, 0.02);
+      if (level === 3) playSfx('hit_sub', 0.38, 0.05, 0.82, panX, 0.03);
     }
   }
 
@@ -263,7 +275,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       relic_start: 0, refund: 0, early_dragon: 0
     },
     daily: { date: '', stats: {}, claimed: [] },
-    settings: { bgmEnabled: true, sfxEnabled: true, bgmVolume: 0.34, sfxVolume: 0.75, autoWave: false }
+    settings: { bgmEnabled: true, sfxEnabled: true, bgmVolume: 0.34, sfxVolume: 0.75, autoWave: false, showDamageNumbers: true, gfxQuality: 'auto' }
   };
 
   let meta = JSON.parse(JSON.stringify(DEFAULT_META));
@@ -474,11 +486,12 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       units: [], enemies: [], defeated: [], projectiles: [], skyStrikes: [], piercingWaves: [],
       dragonSweep: null, dragonFury: 0, effects: [], lavaZones: [], particles: [], floatTexts: [],
       bagRelics: startRelics, bagOpen: false, fuseMode: false, fusePicks: [], equippingRelicIdx: null,
+      clearedObstacles: [], bridgeOpen: false,
       selectedCard: null, draggingCard: null, dragPos: null,
       unitDrag: null, activeMutation: null,
       thunderAim: false, thunderCd: 0, thunderMaxCd: 18,
       inspectedUnitId: null,
-      shakeTime: 0, shakeMag: 0,
+      shakeTime: 0, shakeMag: 0, hitStop: 0,
       nextId: 1, kills: 0, lootPending: false, lootChoices: [], time: 0, leaks: 0, rewardedJade: 0,
       ambient: Array.from({ length: 18 }, () => ({
         x: Math.random(), y: Math.random(),
@@ -683,6 +696,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         runTotalDmg: state.runTotalDmg,
         simElapsed: state.simElapsed,
         nextId: state.nextId,
+        clearedObstacles: state.clearedObstacles || [],
         bagRelics: state.bagRelics,
         units: state.units.map(u => ({
           id: u.id, type: u.type, padId: u.padId, x: u.x, y: u.y,
@@ -757,6 +771,8 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     state.runTotalDmg = safeNumber(saved.runTotalDmg);
     state.simElapsed = safeNumber(saved.simElapsed);
     state.nextId = Math.max(1, Math.floor(safeNumber(saved.nextId, 1)));
+    state.clearedObstacles = Array.isArray(saved.clearedObstacles) ? saved.clearedObstacles.filter(id => (activeRegion.obstacles || []).some(o => o.id === id)) : [];
+    state.bridgeOpen = !!(activeRegion.bridge && state.wave >= 2 && state.wave % 2 === 0);
     state.bagRelics = Array.isArray(saved.bagRelics) ? saved.bagRelics : [];
     state.units = (saved.units || []).map(su => {
       const u = {
@@ -797,6 +813,16 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         Math.abs(f.x-x)<0.035 && Math.abs(f.y-y)<0.035);
       if (prev) { prev.count=(prev.count||1)+1; return; }
     }
+    // Stagger nearby non-matching float texts so damage numbers don't overlap
+    let bumps = 0;
+    for (const f of state.floatTexts) {
+      if (f.life > 0.35 && Math.abs(f.x - x) < 0.042 && Math.abs(f.y - y) < 0.028) {
+        bumps++;
+        y -= 0.022;
+        x += (bumps % 2 === 0 ? 0.014 : -0.014);
+        if (bumps >= 3) break;
+      }
+    }
     if (state.floatTexts.length >= 24) {
       const idx=state.floatTexts.findIndex(f=>f.numeric);
       state.floatTexts.splice(idx<0?0:idx,1);
@@ -823,8 +849,32 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     }
   }
 
-  function getEnemyProgress(e) { return enemyProgress(e, activeRegion.path); }
-  function pickTarget(u, st, def) { return selectTarget(u, st, def, state.enemies, activeRegion.path, ch / cw); }
+  function getEnemyPath(e) {
+    if (e && e.isFlying && activeRegion.airPath) return activeRegion.airPath;
+    if (e && e.lane === 2 && activeRegion.path2) return activeRegion.path2;
+    return activeRegion.path;
+  }
+  function getEnemyProgress(e) { return enemyProgress(e, getEnemyPath(e)); }
+  function pickTarget(u, st, def) { return selectTarget(u, st, def, state.enemies, getEnemyPath, ch / cw); }
+  function isPadBlocked(padId) {
+    return (activeRegion.obstacles || []).some(o => o.padId === padId && !(state.clearedObstacles || []).includes(o.id));
+  }
+  function clearObstacle(obs) {
+    if (!obs || (state.clearedObstacles || []).includes(obs.id)) return false;
+    if (state.gold < obs.cost) {
+      addFloatText(obs.x, obs.y - 0.04, `${obs.cost} Altın Gerekli`, '#ef5350', 12);
+      return false;
+    }
+    state.gold -= obs.cost;
+    state.clearedObstacles.push(obs.id);
+    spawnParticles(obs.x, obs.y, 16, '#f5c969', 0.22, 3.0, 0.45);
+    addEffect('burst', obs.x, obs.y, 0.11, '#f5c969', 0.35);
+    addFloatText(obs.x, obs.y - 0.05, `${obs.label} Temizlendi!`, '#3de0a8', 13);
+    playSfx('hit_epic', 0.5, 0.06);
+    if (!state.waveActive) saveRunCheckpoint();
+    markHudDirty(); syncHud(true);
+    return true;
+  }
   function computeWaveScale() { return waveScale(state, activeRegion, activeDifficulty); }
 
   function spawnEnemy(type, overrides = null) {
@@ -838,9 +888,12 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     const spdMult = (1 + Math.min(0.32, (state.wave - 1) * 0.015)) * (mut && mut.speedMult ? mut.speedMult : 1) * activeDifficulty.spdMult * hazardSpd;
     const dmgMult = (1 + (state.wave - 1) * 0.10) * (mut && mut.dmgMult ? mut.dmgMult : 1) * activeRegion.diffMult * activeDifficulty.dmgMult;
     const endlessSpeed = state.endless ? 1 + Math.min(0.35, Math.max(0, state.wave - activeRegion.waveCount) * 0.012) : 1;
-    const p0 = activeRegion.path[0];
+    const useLane2 = !!(activeRegion.path2 && !def.isFlying && !def.isBoss && state.wave >= 2 && (!activeRegion.bridge || state.bridgeOpen) && ((overrides && overrides.lane === 2) || (state.nextId % 5 < 2)));
+    const lane = (overrides && overrides.lane) ? overrides.lane : (useLane2 ? 2 : 1);
+    const spawnPath = (def.isFlying && activeRegion.airPath) ? activeRegion.airPath : (lane === 2 && activeRegion.path2 ? activeRegion.path2 : activeRegion.path);
+    const p0 = spawnPath[0];
     const enemy = {
-      id: state.nextId++, type, name: def.name, img: def.img,
+      id: state.nextId++, type, name: def.name, img: def.img, lane,
       x: (overrides && typeof overrides.x === 'number') ? overrides.x : p0.x + (Math.random() - 0.5) * 0.02,
       y: (overrides && typeof overrides.y === 'number') ? overrides.y : p0.y,
       wp: (overrides && typeof overrides.wp === 'number') ? overrides.wp : 1,
@@ -934,6 +987,12 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     }
     state.runTotalDmg += dealt;
 
+    if (isCrit && dmg >= 80) {
+      state.hitStop = Math.max(state.hitStop || 0, 0.028);
+      state.shakeTime = Math.max(state.shakeTime, 0.12);
+      state.shakeMag = Math.max(state.shakeMag, 2.6);
+      playCritHit(e.x);
+    }
     spawnParticles(e.x, e.y, isCrit ? 9 : 4, isCrit ? '#ffd54f' : color, 0.16, isCrit ? 3.2 : 2.2, 0.32);
     addFloatText(
       e.x + (Math.random() - 0.5) * 0.03,
@@ -976,7 +1035,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     }
     if (fx.knockbackChance && e.hp > 0 && !e.isBoss && Math.random() < fx.knockbackChance) {
       const prevWp = Math.max(0, e.wp - 1);
-      const pt = activeRegion.path[prevWp];
+      const pt = getEnemyPath(e)[prevWp];
       if (pt) {
         const dx = pt.x - e.x, dy = pt.y - e.y, d = Math.hypot(dx, dy);
         const push = Math.min(d, 0.045);
@@ -1019,6 +1078,8 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     }
     state.wave++;
     state.waveActive = true;
+    state.bridgeOpen = !!(activeRegion.bridge && state.wave >= 2 && state.wave % 2 === 0);
+    if (state.bridgeOpen) addFloatText(activeRegion.bridge.x, activeRegion.bridge.y - 0.06, `${activeRegion.bridge.label} Açıldı!`, '#ffb74d', 14);
     state.autoWaveTimer = 0;
     state.activeMutation = state.endless ? getEndlessMutation(state.wave) : null;
     const campaignPace = Math.max(0.83, 1 - Math.max(0, state.wave - 2) * 0.018);
@@ -1349,9 +1410,13 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     }
     if (!state.started || state.paused || state.ended) return;
 
+    if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
+    if (state.hitStop > 0) {
+      state.hitStop = Math.max(0, state.hitStop - dt);
+      return;
+    }
     const simDt = dt * state.speed;
     state.simElapsed += simDt;
-    if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
     if (state.frostSlowTimer > 0) state.frostSlowTimer = Math.max(0, state.frostSlowTimer - simDt);
     if (state.thunderCd > 0) state.thunderCd = Math.max(0, state.thunderCd - simDt);
 
@@ -1762,8 +1827,9 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         e.blockedBy = null;
         addEffect('burst', e.x, e.y, 0.08, '#b388ff', 0.3);
         let rem = 0.11;
-        while (rem > 0 && e.wp < activeRegion.path.length - 1) {
-          const pt = activeRegion.path[e.wp];
+        const blinkPath = getEnemyPath(e);
+        while (rem > 0 && e.wp < blinkPath.length - 1) {
+          const pt = blinkPath[e.wp];
           const dx = pt.x - e.x, dy = pt.y - e.y, d = Math.hypot(dx, dy);
           if (d <= rem) { e.x = pt.x; e.y = pt.y; e.wp++; rem -= d; }
           else { e.x += (dx / d) * rem; e.y += (dy / d) * rem; rem = 0; }
@@ -1818,6 +1884,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         e.bossSkillCd -= simDt;
         if (e.bossSkillCd <= 0) {
           e.bossSkillCd = 6.5; e.bossTelegraph = 1.1;
+          playBossTelegraphSfx(e.bossKind, e.x);
           const warn = e.bossKind === 'frost' ? 'BUZUL DALGASI!' : (e.bossKind === 'emperor' ? 'GÖLGE ÇAĞRISI!' : 'ALEV DALGASI!');
           addFloatText(e.x, e.y - 0.08, warn, '#ff5252', 14);
           continue;
@@ -1862,7 +1929,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
           }
         }
       } else {
-        const pt = activeRegion.path[e.wp];
+        const pt = getEnemyPath(e)[e.wp];
         if (!pt) {
           state.leaks++;
           state.hp = Math.max(0, state.hp - e.leak);
@@ -1931,9 +1998,18 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
 
   // === UI, INPUT, TACTICAL SIDEBAR, FUSION & BOOTSTRAP ===
   // Populate unit card portraits from ASSET_SRCS (avoids duplicate base64 in HTML)
+  function getHeroPortraitSrc(unitType, level = 1) {
+    const base = String(unitType || 'monk').replace(/_\d$/, '');
+    return `assets/v18/portraits/${base}.webp`;
+  }
   document.querySelectorAll('img[data-asset]').forEach(img => {
     const key = img.getAttribute('data-asset');
-    if (ASSET_SRCS[key]) img.src = ASSET_SRCS[key];
+    const base = key ? key.replace(/_\d$/, '') : '';
+    if (['monk','archer','mage','shaman','sage','dragon'].includes(base)) {
+      img.src = getHeroPortraitSrc(base);
+    } else if (ASSET_SRCS[key]) {
+      img.src = ASSET_SRCS[key];
+    }
   });
 
   // === DOM REFERENCES ===
@@ -1954,6 +2030,8 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   const upAvatar = document.getElementById('up-avatar');
   const upName = document.getElementById('up-name');
   const upSub = document.getElementById('up-sub');
+  const upStatsGrid = document.getElementById('up-stats-grid');
+  const btnTogglePanel = document.getElementById('btn-toggle-panel');
   const upTargetRow = document.getElementById('up-target-row');
   const upTags = document.getElementById('up-tags');
   const upEquipRow = document.getElementById('up-equip-row');
@@ -2240,6 +2318,17 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         </div>
       </div>
       <div class="info-card">
+        <div class="info-card-title">Grafik Kalitesi</div>
+        <div class="info-card-body">
+          <div class="gfx-row">
+            ${[['auto','Oto'],['low','Düşük'],['medium','Orta'],['high','Yüksek']].map(([k, lbl]) =>
+              `<button type="button" class="gfx-btn ${(meta.settings.gfxQuality || 'auto') === k ? 'active' : ''}" data-gfx="${k}">${lbl}</button>`
+            ).join('')}
+          </div>
+          <div style="font-size:9.5px;color:#9eb0a9;">Düşük ve Orta ayarlar mobil cihazlarda pil ve FPS kararlılığını artırır.</div>
+        </div>
+      </div>
+      <div class="info-card">
         <div class="info-card-title">Klavye Kısayolları &amp; İpuçları</div>
         <div class="info-card-body">
           <div class="guide-item"><strong>1 - 6</strong>: Birim kartı seç</div>
@@ -2260,6 +2349,14 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         musicRevision++; customBgm = null; restartBgm(); initAudio();
         if (musicStatus) musicStatus.textContent = 'Varsayılan müzik etkin.';
         container.querySelectorAll('[data-local-music]').forEach(inp => { inp.value = ''; });
+      });
+    });
+    container.querySelectorAll('button[data-gfx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        meta.settings.gfxQuality = btn.dataset.gfx;
+        saveMeta();
+        container.querySelectorAll('button[data-gfx]').forEach(b => b.classList.toggle('active', b.dataset.gfx === meta.settings.gfxQuality));
+        showToast(`Grafik Kalitesi: ${btn.textContent}`);
       });
     });
     container.querySelectorAll('input[data-vol]').forEach(inp => {
@@ -2380,6 +2477,9 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         ? `AKTİF: ${activeRegion.hazard.name}!`
         : `Özellik: ${activeRegion.hazard.name}`;
       hazardBadge.style.borderColor = activeRegion.hazard.color;
+      if (dragCancelZone) {
+        dragCancelZone.style.display = (state.draggingCard || (state.unitDrag && state.unitDrag.dragging)) ? 'flex' : 'none';
+      }
 
       dragonRoleLbl.textContent = dragonOpen ? 'Efsanevi' : `D.${unlockW} Açılır`;
       for (const btn of cardBtns) {
@@ -2392,18 +2492,23 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
 
       btnDragonUlt.disabled = !state.started || state.paused || state.ended || furyPct < 100 || !!state.dragonSweep;
       btnDragonUlt.classList.toggle('ready', furyPct >= 100 && !state.dragonSweep);
+      btnDragonUlt.style.setProperty?.('--cd-pct', `${furyPct}%`);
       dragonUltLabel.textContent = furyPct >= 100 ? 'EJDER ÇAĞIR!' : `Ejder %${furyPct}`;
 
       if (state.thunderCd > 0) {
         btnThunder.disabled = true; btnThunder.classList.remove('selected');
+        const tPct = Math.max(0, Math.min(100, Math.round((1 - state.thunderCd / 18) * 100)));
+        btnThunder.style.setProperty?.('--cd-pct', `${tPct}%`);
         thunderLabel.textContent = `${Math.ceil(state.thunderCd)}s`;
       } else {
         btnThunder.disabled = !state.started || state.paused || state.ended;
         btnThunder.classList.toggle('selected', state.thunderAim);
+        btnThunder.style.setProperty?.('--cd-pct', '100%');
         thunderLabel.textContent = state.thunderAim ? 'Hedef Seç' : 'Yıldırım';
       }
 
       btnRepair.disabled = !state.started || state.paused || state.ended || state.gold < 120;
+      btnRepair.style.setProperty?.('--cd-pct', `${Math.min(100, Math.round((state.gold / 120) * 100))}%`);
       repairLabel.textContent = 'Buzul 120';
 
       btnAuto.classList.toggle('auto-on', state.autoWave);
@@ -2623,10 +2728,32 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   }
 
   function renderInspectorDrawer(u, def, st) {
-    upAvatar.src = ASSET_SRCS[`${u.type}_${u.level === 3 ? 3 : 1}`];
+    upAvatar.src = getHeroPortraitSrc(u.type, u.level);
     const ascTxt = u.ascend > 0 ? ` +${u.ascend}` : '';
     const spTxt = u.spec ? ` · ${def.specs[u.spec].name}` : '';
     upName.textContent = `${def.name} Sv.${u.level}${ascTxt}${spTxt}`;
+
+    if (upStatsGrid) {
+      let nextSt = null;
+      if (u.level < 3) {
+        const clone = { ...u, level: u.level + 1, spec: u.level === 2 ? 'a' : u.spec };
+        nextSt = computeUnitStats(clone);
+      } else if (u.ascend < (state.endless ? 25 : 5)) {
+        const clone = { ...u, ascend: u.ascend + 1 };
+        nextSt = computeUnitStats(clone);
+      }
+      const rngTxt = def.globalRange ? 'Tüm Harita' : `${Math.round(st.range * 100)}`;
+      const nextRngTxt = nextSt && !def.globalRange && Math.round(nextSt.range * 100) !== Math.round(st.range * 100)
+        ? `<span class="up-diff">→${Math.round(nextSt.range * 100)}</span>` : '';
+      const dmgDiff = nextSt && nextSt.dmg > st.dmg ? `<span class="up-diff">→${nextSt.dmg}</span>` : '';
+      const rateDiff = nextSt && nextSt.rate > st.rate + 0.01 ? `<span class="up-diff">→${nextSt.rate.toFixed(2)}</span>` : '';
+      const roleShort = u.type === 'monk' ? 'Blok/Şok' : u.type === 'archer' ? 'Kritik/Hızlı' : u.type === 'mage' ? 'Alan/Yakma' : u.type === 'shaman' ? 'Sinerji/Hız' : u.type === 'sage' ? 'Gök Kılıcı' : 'Ejder Kesimi';
+      upStatsGrid.innerHTML = `
+        <div class="up-stat-chip"><span>⚔️ Hasar</span><span><strong>${st.dmg}</strong>${dmgDiff}</span></div>
+        <div class="up-stat-chip"><span>⚡ Hız</span><span><strong>${st.rate.toFixed(2)}/s</strong>${rateDiff}</span></div>
+        <div class="up-stat-chip"><span>🎯 Menzil</span><span><strong>${rngTxt}</strong>${nextRngTxt}</span></div>
+        <div class="up-stat-chip"><span>✨ Özel</span><span><strong>${roleShort}</strong></span></div>`;
+    }
 
     // Target Mode buttons
     upTargetRow.innerHTML = '<span class="up-target-lbl">Hedef:</span>';
@@ -2832,16 +2959,89 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     syncHud(true);
   }
 
-  // === INPUT: TAP + DRAG & DROP ===
+  // === CAMERA & INPUT: TAP + DRAG & DROP + ZOOM/PAN ===
+  const WORLD_W = 1600, WORLD_H = 900;
+  let camZoom = 1, camPanX = 0, camPanY = 0;
+  const camZoomLbl = document.getElementById('cam-zoom-lbl');
+  const btnCamIn = document.getElementById('btn-cam-in');
+  const btnCamOut = document.getElementById('btn-cam-out');
+  const btnCamReset = document.getElementById('btn-cam-reset');
+  const btnDmgNums = document.getElementById('btn-dmg-nums');
+
+  function syncDmgBtn() {
+    if (!btnDmgNums) return;
+    const on = meta.settings.showDamageNumbers !== false;
+    btnDmgNums.classList.toggle('active', on);
+    btnDmgNums.classList.toggle('muted', !on);
+  }
+  syncDmgBtn();
+  if (btnDmgNums) {
+    btnDmgNums.addEventListener('click', () => {
+      meta.settings.showDamageNumbers = meta.settings.showDamageNumbers === false;
+      saveMeta();
+      syncDmgBtn();
+      showToast(meta.settings.showDamageNumbers ? 'Hasar Sayıları: Açık' : 'Hasar Sayıları: Kapalı');
+    });
+  }
+
+  function clampCamera() {
+    camZoom = Math.max(1, Math.min(2.2, camZoom));
+    if (camZoom <= 1.01) {
+      camZoom = 1;
+      camPanX = 0;
+      camPanY = 0;
+    } else {
+      const maxX = (WORLD_W * 0.5) * (1 - 1 / camZoom);
+      const maxY = (WORLD_H * 0.5) * (1 - 1 / camZoom);
+      camPanX = Math.max(-maxX, Math.min(maxX, camPanX));
+      camPanY = Math.max(-maxY, Math.min(maxY, camPanY));
+    }
+    if (camZoomLbl) camZoomLbl.textContent = `${camZoom.toFixed(1)}×`;
+  }
+
+  function setCameraZoom(nextZoom, anchorX, anchorY) {
+    const prevZoom = camZoom;
+    const rect = canvas.getBoundingClientRect();
+    const baseZoom = Math.max(0.01, Math.min(rect.width / WORLD_W, rect.height / WORLD_H));
+    camZoom = Math.max(1, Math.min(2.2, nextZoom));
+    if (anchorX !== undefined && anchorY !== undefined && rect.width > 0 && rect.height > 0 && camZoom !== prevZoom) {
+      const dx = anchorX - rect.left - rect.width * 0.5;
+      const dy = anchorY - rect.top - rect.height * 0.5;
+      camPanX += dx * (1 / (baseZoom * prevZoom) - 1 / (baseZoom * camZoom));
+      camPanY += dy * (1 / (baseZoom * prevZoom) - 1 / (baseZoom * camZoom));
+    }
+    clampCamera();
+  }
+
+  if (btnCamIn) btnCamIn.addEventListener('click', () => setCameraZoom(camZoom + 0.3));
+  if (btnCamOut) btnCamOut.addEventListener('click', () => setCameraZoom(camZoom - 0.3));
+  if (btnCamReset) btnCamReset.addEventListener('click', () => { camZoom = 1; camPanX = 0; camPanY = 0; clampCamera(); });
+
   function clientToNorm(cx, cy) {
     const rect = canvas.getBoundingClientRect();
-    return { x: (cx - rect.left) / rect.width, y: (cy - rect.top) / rect.height };
+    if (!rect.width || !rect.height) return { x: 0.5, y: 0.5 };
+    const baseZoom = Math.max(0.01, Math.min(rect.width / WORLD_W, rect.height / WORLD_H));
+    const effZoom = baseZoom * camZoom;
+    const wx = WORLD_W * 0.5 + camPanX + (cx - rect.left - rect.width * 0.5) / effZoom;
+    const wy = WORLD_H * 0.5 + camPanY + (cy - rect.top - rect.height * 0.5) / effZoom;
+    return { x: wx / WORLD_W, y: wy / WORLD_H };
   }
+
+  let camPanDrag = null;
+  const activeTouches = new Map();
+  let pinchStartDist = 0, pinchStartZoom = 1;
+
+  canvas.addEventListener('wheel', (ev) => {
+    if (!state?.started || state.ended || startModal.style.display === 'flex') return;
+    ev.preventDefault();
+    const delta = ev.deltaY < 0 ? 0.2 : -0.2;
+    setCameraZoom(camZoom + delta, ev.clientX, ev.clientY);
+  }, { passive: false });
 
   function findNearestValidPad(nx, ny, kind) {
     let best = null, bestD = 0.095;
     for (const pad of activePads) {
-      if (pad.kind !== kind || state.units.some(u => u.padId === pad.id)) continue;
+      if (pad.kind !== kind || isPadBlocked(pad.id) || state.units.some(u => u.padId === pad.id)) continue;
       const d = distNorm({ x: nx, y: ny }, pad);
       if (d < bestD) { bestD = d; best = pad; }
     }
@@ -2871,12 +3071,34 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       state.unitDrag = { unitId: hitUnit.id, startX: ev.clientX, startY: ev.clientY, dragging: false };
       state.dragPos = { x: nx, y: ny };
     } else {
+      const hitObs = (activeRegion.obstacles || []).find(o => !(state.clearedObstacles || []).includes(o.id) && distNorm({ x: nx, y: ny }, o) <= 0.065);
+      if (hitObs) { clearObstacle(hitObs); return; }
+      activeTouches.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (activeTouches.size === 2) {
+        const pts = [...activeTouches.values()];
+        pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        pinchStartZoom = camZoom;
+        camPanDrag = null;
+      } else if (camZoom > 1.02) {
+        camPanDrag = { id: ev.pointerId, lastX: ev.clientX, lastY: ev.clientY, moved: false };
+      }
       state.inspectedUnitId = null;
       markHudDirty();
       syncHud(true);
     }
   });
 
+  const dragCancelZone = document.getElementById('drag-cancel-zone');
+  function dragClientPos(ev) {
+    return ev.pointerType === 'touch'
+      ? { x: ev.clientX, y: ev.clientY - 46 }
+      : { x: ev.clientX, y: ev.clientY };
+  }
+  function isOverCancelZone(ev) {
+    if (!dragCancelZone || dragCancelZone.style.display !== 'flex') return false;
+    const r = dragCancelZone.getBoundingClientRect();
+    return ev.clientX >= r.left - 8 && ev.clientX <= r.right + 8 && ev.clientY >= r.top - 8 && ev.clientY <= r.bottom + 8;
+  }
   let dragStartPt = null;
   for (const btn of cardBtns) {
     btn.addEventListener('pointerdown', (ev) => {
@@ -2893,6 +3115,31 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   }
 
   window.addEventListener('pointermove', (ev) => {
+    if (activeTouches.has(ev.pointerId)) {
+      activeTouches.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (activeTouches.size === 2 && pinchStartDist > 0) {
+        const pts = [...activeTouches.values()];
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const midX = (pts[0].x + pts[1].x) * 0.5;
+        const midY = (pts[0].y + pts[1].y) * 0.5;
+        setCameraZoom(pinchStartZoom * (dist / pinchStartDist), midX, midY);
+        return;
+      }
+    }
+    if (camPanDrag && camPanDrag.id === ev.pointerId) {
+      const rect = canvas.getBoundingClientRect();
+      const baseZoom = Math.max(0.01, Math.min(rect.width / WORLD_W, rect.height / WORLD_H));
+      const effZoom = baseZoom * camZoom;
+      const dx = ev.clientX - camPanDrag.lastX;
+      const dy = ev.clientY - camPanDrag.lastY;
+      camPanDrag.lastX = ev.clientX;
+      camPanDrag.lastY = ev.clientY;
+      if (Math.hypot(dx, dy) > 1) camPanDrag.moved = true;
+      camPanX -= dx / effZoom;
+      camPanY -= dy / effZoom;
+      clampCamera();
+      return;
+    }
     if (state && state.unitDrag) {
       if (!state.unitDrag.dragging && Math.hypot(ev.clientX - state.unitDrag.startX, ev.clientY - state.unitDrag.startY) > 14) {
         state.unitDrag.dragging = true;
@@ -2900,7 +3147,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         markHudDirty();
         syncHud(true);
       }
-      if (state.unitDrag.dragging) state.dragPos = clientToNorm(ev.clientX, ev.clientY);
+      if (state.unitDrag.dragging) { const pt = dragClientPos(ev); state.dragPos = clientToNorm(pt.x, pt.y); }
       return;
     }
     if (!dragStartPt) return;
@@ -2911,14 +3158,18 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       markHudDirty();
       syncHud(true);
     }
-    if (dragStartPt.moved) state.dragPos = clientToNorm(ev.clientX, ev.clientY);
+    if (dragStartPt.moved) { const pt = dragClientPos(ev); state.dragPos = clientToNorm(pt.x, pt.y); }
   });
 
   window.addEventListener('pointerup', (ev) => {
+    activeTouches.delete(ev.pointerId);
+    if (activeTouches.size < 2) pinchStartDist = 0;
+    if (camPanDrag && camPanDrag.id === ev.pointerId) { camPanDrag = null; }
     if (state && state.unitDrag) {
       const ud = state.unitDrag; state.unitDrag = null;
-      if (ud.dragging) {
-        const pos = clientToNorm(ev.clientX, ev.clientY);
+      if (ud.dragging && !isOverCancelZone(ev)) {
+        const pt = dragClientPos(ev);
+        const pos = clientToNorm(pt.x, pt.y);
         moveOrSwapUnit(ud.unitId, pos.x, pos.y);
       } else {
         state.inspectedUnitId = state.inspectedUnitId === ud.unitId ? null : ud.unitId;
@@ -2931,9 +3182,12 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     if (!dragStartPt) return;
     const info = dragStartPt; dragStartPt = null;
     if (info.moved && state.draggingCard) {
-      const pos = clientToNorm(ev.clientX, ev.clientY);
-      const pad = findNearestValidPad(pos.x, pos.y, UNIT_DEFS[state.draggingCard].kind);
-      if (pad && pos.y >= 0 && pos.y <= 1) placeUnitOnPad(pad, state.draggingCard);
+      if (!isOverCancelZone(ev)) {
+        const pt = dragClientPos(ev);
+        const pos = clientToNorm(pt.x, pt.y);
+        const pad = findNearestValidPad(pos.x, pos.y, UNIT_DEFS[state.draggingCard].kind);
+        if (pad && pos.y >= 0 && pos.y <= 1) placeUnitOnPad(pad, state.draggingCard);
+      }
       state.draggingCard = null; state.dragPos = null;
       markHudDirty();
       syncHud(true);
@@ -2956,12 +3210,18 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   btnDragonUlt.addEventListener('click', castDragonSweep);
   btnWave.addEventListener('click', startNextWave);
   btnClosePanel.addEventListener('click', () => { state.inspectedUnitId = null; markHudDirty(); syncHud(true); });
+  if (btnTogglePanel) {
+    btnTogglePanel.addEventListener('click', () => {
+      const collapsed = unitPanel.classList.toggle('collapsed');
+      btnTogglePanel.textContent = collapsed ? '▴' : '▾';
+    });
+  }
 
   hazardBadge.addEventListener('click', () => {
     showToast(`${activeRegion.hazard.name}: ${activeRegion.hazard.desc}`);
   });
 
-  regionBadge.addEventListener('click', () => {
+  regionBadge.addEventListener('click', () => { document.getElementById('battle-info')?.removeAttribute?.('open');
     state.paused = true;
     cancelDrag();
     document.getElementById('btn-return-battle').style.display = state.started && !state.ended ? 'block' : 'none';
@@ -3037,10 +3297,6 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   mTabAudio.addEventListener('click', () => switchMobileTab('audio'));
 
   btnInfo.addEventListener('click', () => {
-    if (window.innerWidth >= 960) {
-      switchDesktopTab(desktopTab === 'live' ? 'ency' : 'live');
-      return;
-    }
     infoWasPaused = state.paused;
     state.paused = true;
     switchMobileTab(mobileTab);
@@ -3230,14 +3486,8 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   window.addEventListener('pagehide', () => { saveRunCheckpoint(); saveMeta(); });
 
   function closeMobileInfoIfDesktop() {
-    if (window.innerWidth >= 960) {
-      if (infoModal.style.display === 'flex') {
-        infoModal.style.display = 'none';
-        if (state && state.started && !state.ended && !state.lootPending && startModal.style.display === 'none') {
-          state.paused = infoWasPaused;
-        }
-      }
-      renderPanelTab(sidePanelBody, desktopTab);
+    if (infoModal.style.display === 'flex') {
+      renderPanelTab(mobileInfoBody, mobileTab);
     }
   }
 
@@ -3262,7 +3512,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     frameClock.reset(performance.now());
     startBattle(canvas, {
       advance: time => frameClock.advance(time, update),
-      getFrame: () => ({ cw, ch, state, activeRegion, activePads }),
+      getFrame: () => ({ cw, ch, state, camera: { zoom: camZoom, panX: camPanX, panY: camPanY }, showDamageNumbers: meta.settings.showDamageNumbers !== false, gfxQuality: meta.settings.gfxQuality || 'auto', activeRegion, activePads }),
       unitDefinitions: UNIT_DEFS, computeUnitStats, findNearestValidPad
     });
   });

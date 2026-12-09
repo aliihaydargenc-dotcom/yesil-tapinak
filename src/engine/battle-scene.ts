@@ -7,6 +7,9 @@ import { ATLAS } from './pool'
 import { GraphicsQuality } from './quality'
 import { Tactics } from './tactics'
 
+export const WORLD_W = 1600
+export const WORLD_H = 900
+
 class BattleScene extends Phaser.Scene {
   private environment!: Environment
   private tactics!: Tactics
@@ -25,9 +28,8 @@ class BattleScene extends Phaser.Scene {
       this.load.image(`surface-${i}`, `assets/v10/surface-${i}.webp`)
     }
     this.load.atlas(ATLAS, 'assets/v10/battle.webp', 'assets/v10/battle.json')
-    for (let group = 0; group < 4; group++) {
-      this.load.atlas(`actors-${group}`, `assets/v10/actors-${group}.webp`, `assets/v10/actors-${group}.json`)
-    }
+    this.load.atlas('dl5-rig', 'assets/v18/dl5-rig.webp', 'assets/v18/dl5-rig.json')
+    // V19: Unused V10 actors-0..3 atlases omitted to reduce VRAM and startup decode.
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => {
       this.game.canvas.dataset.loadError = String(file.key)
     })
@@ -49,7 +51,7 @@ class BattleScene extends Phaser.Scene {
     this.effects = new Effects(this, effects, labels)
     this.actors = new Actors(this, actors, shadows, status)
     canvas.dataset.renderer = this.game.renderer.type === Phaser.WEBGL ? 'webgl' : 'canvas'
-    canvas.dataset.animation = this.game.renderer.type === Phaser.WEBGL ? 'skeletal-mesh' : 'sprite-frames'
+    canvas.dataset.animation = 'dl5-isometric-rig-v19'
     canvas.dataset.phaser = Phaser.VERSION
   }
 
@@ -62,6 +64,7 @@ class BattleScene extends Phaser.Scene {
     const frame = this.source.getFrame()
     const delta = time - (this.lastWallTime ?? time)
     this.lastWallTime = time
+    this.quality.setPreference(frame.gfxQuality ?? 'auto')
     if (frame.state.waveActive && !frame.state.paused) this.quality.observe(delta)
     const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
     const width = Math.max(1, Math.round(frame.cw * pixelRatio))
@@ -70,12 +73,28 @@ class BattleScene extends Phaser.Scene {
       this.scale.resize(width, height)
       this.game.canvas.style.width = `${frame.cw}px`
       this.game.canvas.style.height = `${frame.ch}px`
-      this.cameras.main.setOrigin(0, 0).setZoom(width / frame.cw, height / frame.ch)
     }
-    this.environment.draw(frame, this.quality)
-    this.tactics.draw(frame)
-    this.effects.draw(frame, this.quality)
-    this.actors.draw(frame)
+
+    const baseZoom = Math.min(width / WORLD_W, height / WORLD_H)
+    const userZoom = frame.camera?.zoom ?? 1
+    const panX = frame.camera?.panX ?? 0
+    const panY = frame.camera?.panY ?? 0
+    const cam = this.cameras.main
+    cam.setZoom(baseZoom * userZoom)
+    let shakeX = 0, shakeY = 0
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (!reduceMotion && (frame.state.shakeTime ?? 0) > 0 && (frame.state.shakeMag ?? 0) > 0) {
+      const mag = Math.min(10, frame.state.shakeMag ?? 0) * Math.min(1, (frame.state.shakeTime ?? 0) * 4)
+      shakeX = Math.sin(time * 0.085) * mag
+      shakeY = Math.cos(time * 0.115) * mag * 0.75
+    }
+    cam.centerOn(WORLD_W * 0.5 + panX + shakeX, WORLD_H * 0.5 + panY + shakeY)
+
+    const worldFrame = { ...frame, cw: WORLD_W, ch: WORLD_H }
+    this.environment.draw(worldFrame, this.quality)
+    this.tactics.draw(worldFrame)
+    this.effects.draw(worldFrame, this.quality)
+    this.actors.draw(worldFrame)
     const canvas = this.game.canvas
     if (this.lastRegion !== frame.activeRegion.id) {
       this.lastRegion = frame.activeRegion.id
@@ -90,9 +109,9 @@ export function startBattle(parent: HTMLElement, source: BattleSource) {
   return new Phaser.Game({
     type: Phaser.AUTO,
     parent,
-    width: parent.clientWidth,
-    height: parent.clientHeight,
-    backgroundColor: '#101d1a',
+    width: Math.max(1, parent.clientWidth),
+    height: Math.max(1, parent.clientHeight),
+    backgroundColor: '#091311',
     scale: { mode: Phaser.Scale.NONE },
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
     audio: { noAudio: true },

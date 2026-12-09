@@ -16,14 +16,14 @@ export class Effects {
     this.sprites = new ImagePool(scene, layer)
   }
 
-  draw({ cw: w, ch: h, state }: BattleFrame, quality: GraphicsQuality) {
+  draw({ cw: w, ch: h, state, showDamageNumbers = true }: BattleFrame, quality: GraphicsQuality) {
     const shapes = this.shapes.clear()
     const sprites = this.sprites
     sprites.begin()
     for (const lava of state.lavaZones) {
-      const diameter = lava.r * w * 2.4
-      sprites.get('glow', lava.x * w, lava.y * h, diameter, diameter * .75)
-        .setTint(0xff6225).setAlpha(.63)
+      const diameter = lava.r * h * 1.9
+      sprites.get('glow', lava.x * w, lava.y * h, diameter, diameter * .72)
+        .setTint(0xff6225).setAlpha(.34)
     }
     for (const projectile of state.projectiles) {
       const tint = color(projectile.color)
@@ -33,31 +33,31 @@ export class Effects {
       const fire = projectile.kind === 'fireball'
       const spirit = projectile.kind === 'spirit'
       if (!fire && !spirit) {
-        sprites.get('pixel', x, y, 14, projectile.isCrit ? 3 : 2).setTint(tint).setRotation(angle)
+        sprites.get('pixel', x, y, 13, projectile.isCrit ? 3 : 2).setTint(tint).setRotation(angle)
       } else {
-        const size = fire ? 26 : 17
-        sprites.get('glow', x, y, size, size).setTint(tint)
-        sprites.get('spark', x, y, size * .67, size * .67).setTint(0xfff4ce)
+        const size = fire ? 20 : 14
+        sprites.get('glow', x, y, size, size).setTint(tint).setAlpha(.78)
+        sprites.get('spark', x, y, size * .62, size * .62).setTint(0xfff4ce)
       }
       if (quality.level > 0 && projectile.trail.length > 1) {
         const start = projectile.trail[Math.max(0, projectile.trail.length - 4)]
-        shapes.lineStyle(fire ? 3 : 1, tint, .32).lineBetween(start.x * w, start.y * h, x, y)
+        shapes.lineStyle(fire ? 2.2 : 1, tint, .28).lineBetween(start.x * w, start.y * h, x, y)
       }
     }
     for (const wave of state.piercingWaves) {
-      this.arc(wave.x * w, wave.y * h, 19, wave.ang - .92, wave.ang + .92,
-        color(wave.color), Math.min(.82, wave.life / wave.maxLife), 3.8)
+      this.arc(wave.x * w, wave.y * h, 18, wave.ang - .85, wave.ang + .85,
+        color(wave.color), Math.min(.72, wave.life / wave.maxLife), 3.0)
     }
     const sweep = state.dragonSweep
     if (sweep) {
       const stride = quality.level === 0 ? 3 : 2
       for (let i = 0; i < sweep.trail.length; i += stride) {
         const position = sweep.trail[i]
-        const size = 14 + i / sweep.trail.length * 31
+        const size = 14 + i / sweep.trail.length * 26
         sprites.get('glow', position.x * w, position.y * h, size, size)
-          .setTint(i % 4 === 0 ? 0x3de0a8 : 0xf5c969).setAlpha(.62)
+          .setTint(i % 4 === 0 ? 0x3de0a8 : 0xf5c969).setAlpha(.36)
       }
-      sprites.get('spark', sweep.x * w, sweep.y * h, 38, 38).setTint(0xeaffee)
+      sprites.get('spark', sweep.x * w, sweep.y * h, 34, 34).setTint(0xeaffee)
     }
     for (const strike of state.skyStrikes) {
       if (strike.delay > 0) continue
@@ -65,15 +65,15 @@ export class Effects {
       const x = strike.tx * w
       const y = strike.ty * h
       const tint = color(strike.color)
-      shapes.lineStyle(1.6, tint, Math.max(0, 1 - progress))
-        .strokeEllipse(x, y, w * strike.splash * 1.8, w * strike.splash * .8)
+      shapes.lineStyle(1.4, tint, Math.max(0, .85 - progress))
+        .strokeEllipse(x, y, h * strike.splash * 1.45, h * strike.splash * .68)
       for (const offset of strike.offsets.slice(0, quality.level === 0 ? 2 : 5)) {
         const phase = (progress - offset.lag) / .62
         if (phase <= 0 || phase > 1.15) continue
         const tipX = x + offset.ox * w
-        const tipY = y + offset.oy * h - h * .25 * Math.max(0, 1 - phase)
-        shapes.lineStyle(2.2, 0xfff4cd, .9).lineBetween(tipX, tipY - 22, tipX, tipY)
-        shapes.lineStyle(2, tint, .8).lineBetween(tipX - 5, tipY - 17, tipX + 5, tipY - 17)
+        const tipY = y + offset.oy * h - h * .18 * Math.max(0, 1 - phase)
+        shapes.lineStyle(2, 0xfff4cd, .65).lineBetween(tipX, tipY - 20, tipX, tipY)
+        shapes.lineStyle(1.8, tint, .58).lineBetween(tipX - 4, tipY - 15, tipX + 4, tipY - 15)
       }
     }
     for (const fx of state.effects) {
@@ -81,50 +81,51 @@ export class Effects {
       const y = fx.y * h
       const fade = Phaser.Math.Clamp(fx.life / fx.maxLife, 0, 1)
       const progress = 1 - fade
-      const radius = fx.r * w * (.38 + progress * .62)
+      const radius = fx.r * h * (.36 + progress * .58)
       const tint = color(fx.color)
       if (fx.kind === 'thunder' || fx.kind === 'bolt') {
         const endX = (fx.extra?.tx ?? fx.x) * w
         const endY = (fx.extra?.ty ?? fx.y) * h
-        const startY = fx.kind === 'thunder' ? Math.max(0, y - h * .32) : y
+        const startY = fx.kind === 'thunder' ? Math.max(0, y - h * .28) : y
         const startX = fx.kind === 'thunder' ? x + 10 : x
-        shapes.lineStyle(1 + fade * 2.6, 0xd8fbff, fade).beginPath()
+        shapes.lineStyle(1 + fade * 2.2, 0xd8fbff, fade * .9).beginPath()
           .moveTo(startX, startY)
           .lineTo((startX + endX) * .5 + Math.sin(fade * 25) * 10, (startY + endY) * .5)
           .lineTo(endX, endY).strokePath()
       }
       if (fx.kind === 'slash_arc') {
         const angle = fx.extra?.dir === -1 ? Math.PI : 0
-        this.arc(x, y - 6, radius * 1.35, angle - 1 + progress * .5,
-          angle + .62 + progress * .5, tint, fade, 3.8)
+        this.arc(x, y - 5, radius * 1.15, angle - .9,
+          angle + .55, tint, fade * .85, 3.0)
       } else if (fx.kind === 'cast_sigil') {
-        shapes.lineStyle(2, tint, fade * .83).strokeEllipse(x, y + 5, radius * 2.2, radius * .92)
-        shapes.lineStyle(1, tint, fade * .64).strokeTriangle(
-          x, y - radius * .25, x - radius * .62, y + radius * .26, x + radius * .62, y + radius * .26)
+        shapes.lineStyle(1.6, tint, fade * .72).strokeEllipse(x, y + 4, radius * 1.8, radius * .78)
+        shapes.lineStyle(1, tint, fade * .55).strokeTriangle(
+          x, y - radius * .2, x - radius * .52, y + radius * .22, x + radius * .52, y + radius * .22)
       } else if (fx.kind !== 'bolt') {
         if (fx.kind === 'burst' && quality.level > 0) {
-          sprites.get('glow', x, y, radius * 3, radius * 2).setTint(tint).setAlpha(fade * .54)
+          sprites.get('glow', x, y, radius * 2.2, radius * 1.6).setTint(tint).setAlpha(fade * .30)
         }
-        shapes.lineStyle(1.8, tint, fade * .75).strokeCircle(x, y, radius)
+        shapes.lineStyle(1.5, tint, fade * .62).strokeCircle(x, y, radius)
       }
     }
     const stride = Math.max(1, Math.ceil(state.particles.length / quality.particleLimit))
     for (let i = 0; i < state.particles.length; i += stride) {
       const particle = state.particles[i]
-      const size = particle.r * 3.2
+      const size = particle.r * 2.6
       sprites.get('spark', particle.x * w, particle.y * h, size, size)
-        .setTint(color(particle.color)).setAlpha(Math.min(.78, particle.life / particle.maxLife))
+        .setTint(color(particle.color)).setAlpha(Math.min(.58, particle.life / particle.maxLife))
     }
     sprites.end()
 
     let used = 0
     for (const label of state.floatTexts) {
+      if (label.numeric && !showDamageNumbers) continue
       if (label.numeric && used >= (quality.level === 0 ? 5 : 9)) continue
       let text = this.labels[used]
       if (!text) {
         text = this.scene.add.text(0, 0, '', {
-          fontFamily: 'Inter, sans-serif', fontSize: '11px', fontStyle: 'bold',
-          stroke: '#120e15', strokeThickness: 3,
+          fontFamily: 'Inter, sans-serif', fontSize: '12px', fontStyle: 'bold',
+          stroke: '#100c14', strokeThickness: 3,
         }).setOrigin(.5)
         this.labelLayer.add(text)
         this.labels.push(text)
@@ -132,7 +133,7 @@ export class Effects {
       used++
       const content = label.count && label.count > 1 ? `${label.text} ×${label.count}` : label.text
       text.setText(content).setColor(label.color)
-        .setPosition(Phaser.Math.Clamp(label.x * w, 20, w - 20), Math.max(13, label.y * h))
+        .setPosition(Phaser.Math.Clamp(label.x * w, 24, w - 24), Math.max(16, label.y * h))
         .setAlpha(Math.min(1, label.life / (label.maxLife * .5))).setVisible(true)
     }
     for (let i = used; i < this.labels.length; i++) this.labels[i].setVisible(false)

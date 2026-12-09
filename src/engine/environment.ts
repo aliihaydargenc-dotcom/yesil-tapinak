@@ -29,29 +29,29 @@ export class Environment {
     }
 
     this.ground.setDisplaySize(width, height)
-    this.surface.setPosition(Math.sin(time * 2.2) * 1.4, Math.cos(time * 1.5) * 1.6)
-      .setDisplaySize(width, height).setAlpha(.25 + Math.sin(time * 2.9) * .07)
+    this.surface.setPosition(Math.sin(time * 2.1) * 1.8, Math.cos(time * 1.6) * 1.4)
+      .setDisplaySize(width, height).setAlpha(.26 + Math.sin(time * 2.8) * .06)
     const pool = this.atmosphere
     pool.begin()
     const fog = FOGS[region.id - 1]
     const light = LIGHTS[region.id - 1]
-    const mistAlpha = state.blizzardTimer > 0 ? .34 : region.id === 5 ? .17 : .08
+    const mistAlpha = state.blizzardTimer > 0 ? .28 : region.id === 5 ? .13 : .06
     for (let i = 0; i < quality.mistCount; i++) {
-      const x = width * (.5 + Math.sin(time * .21 + i * 2) * .37)
-      const y = height * (.23 + i * .20 + Math.sin(time * .43 + i) * .025)
-      pool.get('fog', x, y, width * 1.2, height * .36).setTint(fog).setAlpha(mistAlpha)
+      const x = width * (.5 + Math.sin(time * .18 + i * 2) * .35)
+      const y = height * (.24 + i * .22 + Math.sin(time * .38 + i) * .03)
+      pool.get('fog', x, y, width * .65, height * .32).setTint(fog).setAlpha(mistAlpha)
     }
-    pool.get('glow', width * .5, height * .9, width * .52, height * .28)
-      .setTint(light).setAlpha(.23 + .04 * Math.sin(time * 2))
+    pool.get('glow', width * .91, height * .43, width * .24, height * .36)
+      .setTint(light).setAlpha(.20 + .04 * Math.sin(time * 2))
     const count = quality.level === 0 ? 6 : state.ambient.length
     for (let i = 0; i < count; i++) {
       const particle = state.ambient[i]
-      const edge = particle.x < .23 || particle.x > .77
+      const edge = particle.y < .18 || particle.y > .82
       const isLeaf = edge && particle.isLeaf && (region.id === 1 || region.id === 2 || region.id === 5)
-      const size = particle.r * (isLeaf ? 4 : 3)
+      const size = particle.r * (isLeaf ? 4.2 : 3.2)
       pool.get(isLeaf ? 'leaf' : 'spark', particle.x * width, particle.y * height, size, size)
         .setTint(Phaser.Display.Color.HexStringToColor(isLeaf ? region.leafCol : region.ambientCol).color)
-        .setAlpha(edge ? .49 : .24).setRotation(time * .7 + i)
+        .setAlpha(edge ? .48 : .22).setRotation(time * .7 + i)
     }
     pool.end()
   }

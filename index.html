@@ -2,21 +2,20 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#080e0e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Yeşim Tapınak Geçidi V10</title>
+<title>Yeşim Tapınak Geçidi V19</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 58,24 48,60 16,60 6,24' fill='%233de0a8' stroke='%23f5c969' stroke-width='4'/%3E%3C/svg%3E">
-
 <link rel="stylesheet" href="./src/game.css">
 </head>
 <body>
 <div id="workspace-layout">
   <div id="game-shell">
-    <!-- Top HUD -->
+    <!-- Top Floating Game HUD -->
     <div id="top-hud">
-      <div class="hud-group">
+      <div class="hud-group hud-left">
         <div class="pill" title="Tapınak Canı">
           <svg class="svg-ico" viewBox="0 0 24 24" fill="none"><path d="M12 21.2C12 21.2 3.5 15.6 3.5 9.2C3.5 6.2 5.8 4 8.6 4C10.3 4 11.4 4.9 12 6C12.6 4.9 13.7 4 15.4 4C18.2 4 20.5 6.2 20.5 9.2C20.5 15.6 12 21.2 12 21.2Z" fill="#ef5350" stroke="#f5c969" stroke-width="1.6"/></svg>
           <span id="hp-val">20</span>
@@ -29,11 +28,21 @@
           <svg class="svg-ico" viewBox="0 0 24 24" fill="none"><path d="M5 19L18 6M14 5L19 5L19 10" stroke="#3de0a8" stroke-width="2" stroke-linecap="round"/><path d="M19 19L6 6M10 5L5 5L5 10" stroke="#f5c969" stroke-width="1.8" stroke-linecap="round"/></svg>
           <span id="wave-val">0/10</span>
         </div>
+        <details id="battle-info">
+          <summary><span class="info-show">Bölge</span><span class="info-hide">Kapat</span></summary>
+          <div id="top-left-badges">
+            <button id="region-badge" title="Bölge & Menü">Bölge 1 · Normal</button>
+            <button id="hazard-badge" title="Aktif Bölge Özelliği">Bölge Özelliği</button>
+            <div id="mut-banner"></div>
+          </div>
+        </details>
       </div>
-      <div class="hud-group">
+
+      <div class="hud-group hud-right">
         <button class="icon-btn" id="btn-speed" title="Oyun Hızı (F)">1x</button>
         <button class="icon-btn" id="btn-auto" title="Otomatik Dalga">Oto</button>
-        <button class="icon-btn" id="btn-info" title="Canlı İstatistik & Rehber">?</button>
+        <button class="icon-btn active" id="btn-dmg-nums" title="Hasar Sayıları (Açık/Kapalı)">#</button>
+        <button class="icon-btn" id="btn-info" title="Taktik & Rehber">?</button>
         <button class="icon-btn active" id="btn-bgm" title="Müzik">
           <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><path d="M9 18V6L20 4V16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></svg>
         </button>
@@ -46,22 +55,11 @@
       </div>
     </div>
 
-    <!-- Region & Hazard Badges -->
-    <details id="battle-info">
-      <summary><span class="info-show">Bilgi</span><span class="info-hide">Bilgiyi Kapat</span></summary>
-      <div id="top-left-badges">
-        <button id="region-badge" title="Bölge & Menü">Bölge 1 · Normal</button>
-        <button id="hazard-badge" title="Aktif Bölge Özelliği">Bölge Özelliği</button>
-        <div id="mut-banner"></div>
-      </div>
-    </details>
-
     <!-- Compact Relic Bag -->
     <div id="relic-bar"></div>
 
     <!-- Achievement Toast -->
     <div id="ach-toast"></div>
-
 
     <!-- Boss HP Bar -->
     <div id="boss-bar-wrap">
@@ -72,10 +70,17 @@
       <div id="boss-bar-track"><div id="boss-bar-fill"></div></div>
     </div>
 
-    <!-- Canvas -->
+    <!-- Full-Viewport Canvas -->
     <div id="canvas-wrap">
       <div id="hint-banner" role="status"></div>
       <button id="pause-overlay" hidden>Oyun duraklatıldı · Devam et</button>
+
+      <!-- Compact Camera Zoom Controls -->
+      <div id="cam-controls" aria-label="Kamera Yakınlaştırma">
+        <button class="cam-btn" id="btn-cam-out" title="Uzaklaştır">−</button>
+        <button class="cam-btn cam-reset" id="btn-cam-reset" title="Kamerayı Sıfırla"><span id="cam-zoom-lbl">1.0×</span></button>
+        <button class="cam-btn" id="btn-cam-in" title="Yakınlaştır">+</button>
+      </div>
 
       <!-- Unit Inspector Drawer -->
       <div id="unit-panel">
@@ -87,8 +92,12 @@
               <div id="up-sub" class="up-sub">Hasar: 0</div>
             </div>
           </div>
-          <button class="btn-close-sm" id="btn-close-panel" aria-label="Kapat">×</button>
+          <div class="up-head-btns">
+            <button class="btn-close-sm" id="btn-toggle-panel" aria-label="Daralt" title="Paneli Daralt/Genişlet">▾</button>
+            <button class="btn-close-sm" id="btn-close-panel" aria-label="Kapat">×</button>
+          </div>
         </div>
+        <div id="up-stats-grid" class="up-stats-grid"></div>
         <div id="up-target-row" class="up-target-row"></div>
         <div id="up-tags" class="up-tags"></div>
         <div id="up-equip-row" class="up-equip-row"></div>
@@ -96,50 +105,62 @@
       </div>
     </div>
 
-    <!-- Bottom Control Deck -->
+    <!-- Bottom Landscape Command Bar -->
     <div id="bottom-deck">
       <div id="unit-cards">
         <button class="u-card" data-unit="monk">
           <span class="u-hotkey">1</span>
           <img data-asset="monk_1" src="" alt="Asalı Keşiş">
-          <span class="u-name">Keşiş</span>
-          <span class="u-role">Yol Tankı</span>
-          <span class="u-cost"><svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#e6ad3a" stroke="#fff0b8" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="#182220"/></svg>65</span>
+          <div class="u-meta">
+            <span class="u-name">Keşiş</span>
+            <span class="u-role">Yol Tankı</span>
+            <span class="u-cost"><svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#e6ad3a" stroke="#fff0b8" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="#182220"/></svg>65</span>
+          </div>
         </button>
         <button class="u-card" data-unit="archer">
           <span class="u-hotkey">2</span>
           <img data-asset="archer_1" src="" alt="Rüzgar Okçusu">
-          <span class="u-name">Okçu</span>
-          <span class="u-role">Hızlı Ok</span>
-          <span class="u-cost"><svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#e6ad3a" stroke="#fff0b8" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="#182220"/></svg>75</span>
+          <div class="u-meta">
+            <span class="u-name">Okçu</span>
+            <span class="u-role">Hızlı Ok</span>
+            <span class="u-cost"><svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#e6ad3a" stroke="#fff0b8" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="#182220"/></svg>75</span>
+          </div>
         </button>
         <button class="u-card" data-unit="mage">
           <span class="u-hotkey">3</span>
           <img data-asset="mage_1" src="" alt="Alev Büyücüsü">
-          <span class="u-name">Büyücü</span>
-          <span class="u-role">Alan Alev</span>
-          <span class="u-cost"><svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#e6ad3a" stroke="#fff0b8" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="#182220"/></svg>95</span>
+          <div class="u-meta">
+            <span class="u-name">Büyücü</span>
+            <span class="u-role">Alan Alev</span>
+            <span class="u-cost"><svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#e6ad3a" stroke="#fff0b8" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="#182220"/></svg>95</span>
+          </div>
         </button>
         <button class="u-card" data-unit="shaman">
           <span class="u-hotkey">4</span>
           <img data-asset="shaman_1" src="" alt="Ruh Şamanı">
-          <span class="u-name">Şaman</span>
-          <span class="u-role">Sinerji</span>
-          <span class="u-cost"><svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#e6ad3a" stroke="#fff0b8" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="#182220"/></svg>85</span>
+          <div class="u-meta">
+            <span class="u-name">Şaman</span>
+            <span class="u-role">Sinerji</span>
+            <span class="u-cost"><svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#e6ad3a" stroke="#fff0b8" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="#182220"/></svg>85</span>
+          </div>
         </button>
         <button class="u-card" data-unit="sage">
           <span class="u-hotkey">5</span>
           <img data-asset="sage_1" src="" alt="Gök Kahini">
-          <span class="u-name">Kahin</span>
-          <span class="u-role">Tüm Harita</span>
-          <span class="u-cost"><svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#e6ad3a" stroke="#fff0b8" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="#182220"/></svg>130</span>
+          <div class="u-meta">
+            <span class="u-name">Kahin</span>
+            <span class="u-role">Tüm Harita</span>
+            <span class="u-cost"><svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#e6ad3a" stroke="#fff0b8" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="#182220"/></svg>130</span>
+          </div>
         </button>
         <button class="u-card" data-unit="dragon">
           <span class="u-hotkey">6</span>
           <img data-asset="dragon_1" src="" alt="Ejderha Kılıç Ustası">
-          <span class="u-name">Ejder</span>
-          <span class="u-role" id="dragon-role-lbl">D.6 Açılır</span>
-          <span class="u-cost"><svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#e6ad3a" stroke="#fff0b8" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="#182220"/></svg>210</span>
+          <div class="u-meta">
+            <span class="u-name">Ejder</span>
+            <span class="u-role" id="dragon-role-lbl">D.6 Açılır</span>
+            <span class="u-cost"><svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#e6ad3a" stroke="#fff0b8" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="#182220"/></svg>210</span>
+          </div>
         </button>
       </div>
       <div id="action-row">
@@ -162,50 +183,53 @@
       </div>
     </div>
 
-    <!-- Region Select, Difficulty, Forge, Daily/Achievements & Guide Modal -->
+    <!-- Landscape Start / Region Select Modal -->
     <div id="start-modal" class="modal-backdrop">
-      <div class="modal-card">
-        <div class="modal-badge">V10 · ZORLUKLAR · BÖLGE MEKANİKLERİ · TAKTİK PANEL</div>
-        <h1 class="modal-title">Yeşim Tapınak Geçidi</h1>
-        <div class="jade-wallet">
-          <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><polygon points="12,2 21,9 17,22 7,22 3,9" fill="#3de0a8" stroke="#d4fff0" stroke-width="1.6"/></svg>
-          <span id="jade-wallet-val">0 Yeşim Taşı</span>
-        </div>
-
-        <div id="resume-run-box" class="resume-box">
-          <div id="resume-run-info" class="resume-info"></div>
-          <div class="resume-actions">
-            <button id="btn-resume-run" class="btn-resume">Devam Et</button>
-            <button id="btn-discard-run" class="btn-discard-run">Sil</button>
+      <div class="modal-card start-landscape-card">
+        <div class="start-col-left">
+          <div class="modal-badge">V19 FİNAL SÜRÜM · 6 BÖLGE · TAKTİK KULE SAVUNMASI</div>
+          <h1 class="modal-title">Yeşim Tapınak Geçidi</h1>
+          <div class="jade-wallet">
+            <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><polygon points="12,2 21,9 17,22 7,22 3,9" fill="#3de0a8" stroke="#d4fff0" stroke-width="1.6"/></svg>
+            <span id="jade-wallet-val">0 Yeşim Taşı</span>
+          </div>
+          <div id="resume-run-box" class="resume-box">
+            <div id="resume-run-info" class="resume-info"></div>
+            <div class="resume-actions">
+              <button id="btn-resume-run" class="btn-resume">Devam Et</button>
+              <button id="btn-discard-run" class="btn-discard-run">Sil</button>
+            </div>
+          </div>
+          <div class="modal-tabs">
+            <button id="tab-maps" class="tab-btn active">6 Bölge</button>
+            <button id="tab-talents" class="tab-btn">Ocak (9)</button>
+            <button id="tab-achs" class="tab-btn">Görevler</button>
+            <button id="tab-guide" class="tab-btn">Rehber</button>
+          </div>
+          <div class="start-actions-foot">
+            <button id="btn-return-battle" class="primary-btn" style="display:none;margin-bottom:6px">Mevcut Savaşa Dön</button>
+            <button id="btn-start-game" class="primary-btn">Seçili Bölgeyi Başlat</button>
+            <p class="modal-desc">Oyun dalga başında otomatik kaydedilir.</p>
           </div>
         </div>
 
-        <div class="modal-tabs">
-          <button id="tab-maps" class="tab-btn active">6 Bölge</button>
-          <button id="tab-talents" class="tab-btn">Ocak (9)</button>
-          <button id="tab-achs" class="tab-btn">Görevler</button>
-          <button id="tab-guide" class="tab-btn">Rehber</button>
+        <div class="start-col-right">
+          <div id="view-maps">
+            <div id="diff-row" class="diff-row"></div>
+            <div id="map-grid" class="map-grid"></div>
+          </div>
+          <div id="view-talents" style="display:none;">
+            <div id="talent-grid" class="talent-grid"></div>
+          </div>
+          <div id="view-achs" style="display:none;">
+            <div id="daily-list" class="ach-list"></div>
+            <div class="section-subhead">Başarımlar</div>
+            <div id="ach-list" class="ach-list"></div>
+          </div>
+          <div id="view-guide" style="display:none; text-align:left; overflow-y:auto;">
+            <div id="modal-guide-content"></div>
+          </div>
         </div>
-
-        <div id="view-maps">
-          <div id="diff-row" class="diff-row"></div>
-          <div id="map-grid" class="map-grid"></div>
-        </div>
-        <div id="view-talents" style="display:none;">
-          <div id="talent-grid" class="talent-grid"></div>
-        </div>
-        <div id="view-achs" style="display:none;">
-          <div id="daily-list" class="ach-list" style="max-height:135px;"></div>
-          <div class="section-subhead">Başarımlar</div>
-          <div id="ach-list" class="ach-list" style="max-height:165px;"></div>
-        </div>
-        <div id="view-guide" style="display:none; text-align:left; max-height:310px; overflow-y:auto;">
-          <div id="modal-guide-content"></div>
-        </div>
-
-        <button id="btn-return-battle" class="primary-btn" style="display:none;margin-bottom:8px">Mevcut Savaşa Dön</button>
-      <p class="modal-desc">Oyun dalga başında kaydedilir. Devam eden dalga yeniden başlar.</p>
-      <button id="btn-start-game" class="primary-btn">Seçili Bölgeyi Başlat</button>
       </div>
     </div>
 
@@ -237,9 +261,9 @@
       </div>
     </div>
 
-    <!-- Mobile Info / Tactical Modal -->
+    <!-- Tactical & Encyclopedia Drawer Modal -->
     <div id="info-modal" class="modal-backdrop" style="display:none;">
-      <div class="modal-card" style="text-align:left;">
+      <div class="modal-card info-landscape-card" style="text-align:left;">
         <div class="up-head">
           <div class="sp-title">Taktik &amp; Savaş Paneli</div>
           <button class="btn-close-sm" id="btn-close-info" aria-label="Kapat">×</button>
@@ -247,15 +271,15 @@
         <div class="modal-tabs" style="grid-template-columns:repeat(3,1fr);margin-top:6px;">
           <button id="m-tab-live" class="tab-btn active">Canlı Savaş</button>
           <button id="m-tab-ency" class="tab-btn">Ansiklopedi</button>
-          <button id="m-tab-audio" class="tab-btn">Ses &amp; Tuşlar</button>
+          <button id="m-tab-audio" class="tab-btn">Ayarlar &amp; Tuşlar</button>
         </div>
-        <div id="mobile-info-body" style="max-height:62dvh;overflow-y:auto;"></div>
+        <div id="mobile-info-body" style="max-height:58dvh;overflow-y:auto;"></div>
       </div>
     </div>
   </div>
 
-  <!-- Desktop Tactical Side Panel -->
-  <aside id="side-panel">
+  <!-- Hidden compatibility container -->
+  <aside id="side-panel" aria-hidden="true">
     <div class="sp-head">
       <div class="sp-title">Tapınak Taktik Merkezi</div>
       <span id="sp-region-tag" class="modal-badge" style="margin:0;">Bölge 1</span>
@@ -263,7 +287,7 @@
     <div class="sp-tabs">
       <button id="d-tab-live" class="tab-btn active">Canlı Savaş</button>
       <button id="d-tab-ency" class="tab-btn">Ansiklopedi</button>
-      <button id="d-tab-audio" class="tab-btn">Ses &amp; Tuşlar</button>
+      <button id="d-tab-audio" class="tab-btn">Ayarlar &amp; Tuşlar</button>
     </div>
     <div id="side-panel-body" class="sp-body"></div>
   </aside>

@@ -1,17 +1,9 @@
 import Phaser from 'phaser'
 import type { BattleFrame, EnemyView, Point } from './frame'
 import { ImagePool } from './pool'
-import { actorTexture, SkeletonPool } from './skeleton'
+import { RigPool } from './rig'
 
 export { actorTexture } from './skeleton'
-
-const CLIPS = { idle: 6, walk: 8, attack: 6, skill: 6, defeat: 6 }
-type Clip = keyof typeof CLIPS
-
-function frameName(key: string, clip: Clip, phase: number) {
-  const frame = Math.min(CLIPS[clip] - 1, Math.floor(Math.max(0, phase) * CLIPS[clip]))
-  return `${key}/${clip}/${frame}`
-}
 
 function cycle(time: number) { return time - Math.floor(time) }
 export function color(hex: string) { return Phaser.Display.Color.HexStringToColor(hex).color }
@@ -23,8 +15,7 @@ interface Move {
 }
 
 export class Actors {
-  private bodies: ImagePool
-  private skeleton?: SkeletonPool
+  private rig: RigPool
   private shadows: ImagePool
   private status: Phaser.GameObjects.Graphics
   private marks: Phaser.GameObjects.Graphics
@@ -33,8 +24,7 @@ export class Actors {
 
   constructor(scene: Phaser.Scene, actorLayer: Phaser.GameObjects.Layer,
     groundLayer: Phaser.GameObjects.Layer, hudLayer: Phaser.GameObjects.Layer) {
-    this.bodies = new ImagePool(scene, actorLayer)
-    if (scene.game.renderer.type === Phaser.WEBGL) this.skeleton = new SkeletonPool(scene, actorLayer)
+    this.rig = new RigPool(scene, actorLayer)
     this.shadows = new ImagePool(scene, groundLayer)
     this.marks = scene.add.graphics()
     this.status = scene.add.graphics()
@@ -47,8 +37,7 @@ export class Actors {
       this.positions.clear()
       this.state = state
     }
-    this.bodies.begin()
-    this.skeleton?.begin()
+    this.rig.begin()
     this.shadows.begin()
     this.marks.clear()
     this.status.clear()
@@ -62,7 +51,8 @@ export class Actors {
       const x = Phaser.Math.Linear(move.from.x, move.to.x, movement) * w
       const y = Phaser.Math.Linear(move.from.y, move.to.y, movement) * h
       const walking = movement < 1 && move.from !== unit
-      const size = w * (unit.level === 3 ? .202 : .174)
+      // Proportional scale in 1600x900 world: ~64px standard, ~74px master Lv.3
+      const size = unit.level === 3 ? 74 : 64
       const caster = unit.type === 'mage' || unit.type === 'shaman' || unit.type === 'sage'
       const defeated = unit.respawnTimer > 0
       const attacking = unit.animT > 0
@@ -70,27 +60,26 @@ export class Actors {
       const phase = defeated ? 1 : attacking ? 1 - unit.animT / Math.max(.01, unit.animDur) :
         walking ? movement : cycle(state.time * 1.6 + unit.id * .31)
       const facing = walking ? move.to.x - move.from.x < 0 : unit.facing < 0
-      const frame = frameName(`${unit.type}_${unit.level === 3 ? 3 : 1}`, clip, phase)
-      this.shadows.get('shadow', x, y + size * .16, size * .8, size * .42).setTint(0x000000).setAlpha(.72)
-      const actor = `${unit.type}_${unit.level === 3 ? 3 : 1}`
-      if (this.skeleton) {
-        this.skeleton.draw(actor, clip, phase, x, y - size * .10, size, facing ? -1 : 1,
-          100 + y, defeated ? .35 : 1)
-      } else {
-        this.bodies.get(frame, x, y - size * .10, size, size, actorTexture(actor))
-          .setAlpha(defeated ? .35 : 1).setFlipX(facing).setDepth(100 + y)
+      this.shadows.get('shadow', x, y + size * .24, size * .72, size * .34).setTint(0x000000).setAlpha(.62)
+      if (!defeated) {
+        const allyColor = unit.level === 3 ? 0xf5c969 : 0x3de0a8
+        this.marks.lineStyle(1.4, allyColor, unit.level === 3 ? .52 : .38).strokeEllipse(x, y + size * .24, size * .66, size * .24)
       }
+      const actor = `${unit.type}_${unit.level === 3 ? 3 : 1}`
+      this.rig.draw(actor, clip, phase, x, y - size * .14, size, facing ? -1 : 1,
+        100 + y, defeated ? .35 : 1)
+
       const tint = unit.level === 3 ? 0xf5c969 : 0x8bf5cb
       for (let level = 0; level < unit.level; level++) {
         const offset = (level - (unit.level - 1) * .5) * 7
-        this.status.fillStyle(0x111e19).fillCircle(x + offset, y + size * .31, 3.2)
-        this.status.fillStyle(tint).fillCircle(x + offset, y + size * .31, 1.8)
+        this.status.fillStyle(0x111e19, .9).fillCircle(x + offset, y + size * .34, 2.8)
+        this.status.fillStyle(tint).fillCircle(x + offset, y + size * .34, 1.6)
       }
       for (const [index, relic] of unit.relics.entries()) {
-        this.status.fillStyle(color(relic.color)).fillCircle(x + size * .33, y - size * .2 + index * 8, 2.6)
+        this.status.fillStyle(color(relic.color)).fillCircle(x + size * .36, y - size * .22 + index * 7, 2.4)
       }
       if (unit.type === 'monk' && !defeated && unit.hp < unit.maxHp) {
-        this.health(x, y - size * .51, size * .58, 3, unit.hp / unit.maxHp, 0x3de0a8, w, h)
+        this.health(x, y - size * .58, 30, 3, unit.hp / unit.maxHp, 0x3de0a8, w, h)
       }
     }
 
@@ -101,16 +90,16 @@ export class Actors {
     for (const foe of state.enemies) {
       if (foe.hp > 0) this.enemy(foe, w, h, state.time)
     }
-    this.bodies.end()
-    this.skeleton?.end()
+    this.rig.end()
     this.shadows.end()
   }
 
   private enemy(foe: EnemyView, width: number, height: number, time: number, defeat?: number) {
     const x = foe.x * width
     const y = foe.y * height
-    const lift = foe.isFlying ? 13 + Math.sin(time * 6 + foe.id) * 4 : 0
-    const size = width * foe.size * 1.20
+    const lift = foe.isFlying ? 18 + Math.sin(time * 6 + foe.id) * 4 : 0
+    // Proportional enemy scale based on world height (900): ~44-72px regular, ~94-115px bosses
+    const size = height * foe.size * 0.72
     const hurt = defeat !== undefined
     const skill = foe.bossTelegraph > 0 || time - (foe.skillAt ?? -10) < .38
     const attack = time - (foe.attackAt ?? -10) < .31
@@ -119,33 +108,43 @@ export class Actors {
     const phase = defeat ?? (skill && foe.bossTelegraph > 0 ? 1 - foe.bossTelegraph / 1.1 :
       skill ? (time - (foe.skillAt ?? time)) / .38 : attack ? (time - (foe.attackAt ?? time)) / .31 :
         cycle(time * (foe.isBoss ? 1.55 : 2.3) + foe.id * .37))
-    if (this.skeleton) {
-      this.skeleton.draw(foe.img, clip, phase, x, y - size * .10 - lift, size,
-        foe.facing < 0 ? -1 : 1, (foe.isFlying ? 2000 : 100) + y,
-        hurt ? 1 - defeat * .94 : 1, !hurt && foe.hitFlash > 0)
-    } else {
-      const body = this.bodies.get(frameName(foe.img, clip, phase), x, y - size * .10 - lift, size, size, actorTexture(foe.img))
-        .setFlipX(foe.facing < 0).setDepth((foe.isFlying ? 2000 : 100) + y)
-        .setRotation(hurt ? (foe.facing < 0 ? -1 : 1) * defeat * .65 : 0)
-        .setAlpha(hurt ? 1 - defeat * .94 : 1)
-      if (!hurt && foe.hitFlash > 0) body.setTint(0xffedba)
-    }
+    const rigKey = (foe.type === 'sky_crane' || foe.type === 'stone_golem' || foe.type === 'mini_golem' || foe.type === 'spirit_warden')
+      ? foe.type : foe.img
+    this.rig.draw(rigKey, clip, phase, x, y - size * .14 - lift, size,
+      foe.facing < 0 ? -1 : 1, (foe.isFlying ? 2000 : 100) + y,
+      hurt ? 1 - defeat * .94 : 1, !hurt && foe.hitFlash > 0)
+
     if (hurt) return
-    this.shadows.get('shadow', x, y + size * .19, size * .76, size * .39).setTint(0x000000).setAlpha(.74)
+    this.shadows.get('shadow', x, y + size * .22, size * .68, size * .32).setTint(0x000000).setAlpha(foe.isFlying ? .45 : .65)
+    this.marks.lineStyle(foe.isBoss ? 1.8 : 1.15, foe.isFlying ? 0x5ce1e6 : 0xff5252, foe.isBoss ? .52 : .32)
+      .strokeEllipse(x, y + size * .22, size * .60, size * .22)
     if (foe.bossTelegraph > 0) {
-      this.marks.fillStyle(0xff4b35, .13).fillCircle(x, y, width * .22)
-      this.marks.lineStyle(2, 0xff5e41, .85).strokeCircle(x, y, width * .22)
+      const pulse = 0.75 + Math.sin(time * 18) * 0.25
+      this.marks.fillStyle(0xff4b35, .14 * pulse).fillCircle(x, y, height * .16)
+      this.marks.lineStyle(2.5, 0xff5e41, .92 * pulse).strokeCircle(x, y, height * .16)
+      this.marks.lineStyle(1.5, 0xffd54f, .75).strokeCircle(x, y, height * .16 * (1 - foe.bossTelegraph / 1.1))
+    }
+    if (foe.isHealer) {
+      const hPulse = 0.45 + Math.sin(time * 4 + foe.id) * 0.25
+      this.marks.lineStyle(1.4, 0x3de0a8, hPulse).strokeCircle(x, y + size * .06, size * .48)
+    }
+    if (foe.magicResist > 0) {
+      this.marks.lineStyle(1.8, 0x80deea, .72).strokeCircle(x, y - size * .08, size * .46)
+    }
+    if (foe.skillAt !== undefined && time - foe.skillAt < 0.45 && foe.type === 'assassin') {
+      this.marks.fillStyle(0xb388ff, .22).fillCircle(x, y - size * .06, size * .42)
     }
     if (foe.stunTimer > 0 || foe.slowTimer > 0 || foe.magicResist > 0 || foe.wardCharges > 0 || foe.mutated) {
       const tint = foe.stunTimer > 0 ? 0xe0fcff : foe.slowTimer > 0 ? 0x5ce1e6 : foe.wardCharges > 0 ? 0xf5c969 : 0xb388ff
-      this.marks.lineStyle(1.6, tint, .88).strokeEllipse(x, y + size * .16, size * .72, size * .25)
+      this.marks.lineStyle(1.4, tint, .85).strokeEllipse(x, y + size * .14, size * .64, size * .22)
     }
     const tint = foe.burnTimer > 0 ? 0xffa05c : foe.isFlying ? 0x72e6ea : 0xff665e
-    const barWidth = Math.max(foe.isBoss ? 38 : 19, size * .67)
-    this.health(x, y - size * .53 - lift, barWidth, foe.isBoss ? 6 : 4, foe.hp / foe.maxHp, tint, width, height)
+    const barWidth = foe.isBoss ? 56 : Math.max(24, Math.round(size * .52))
+    const barHeight = foe.isBoss ? 5 : 3
+    this.health(x, y - size * .56 - lift, barWidth, barHeight, foe.hp / foe.maxHp, tint, width, height)
     if (foe.antiHealTimer > 0) {
       this.status.fillStyle(0xca9cff).fillCircle(Math.min(width - 4, x + barWidth * .5 + 4),
-        Math.max(3, y - size * .53 - lift + 2), 2.3)
+        Math.max(3, y - size * .56 - lift + 1.5), 2.2)
     }
   }
 
@@ -153,8 +152,8 @@ export class Actors {
     tint: number, canvasWidth: number, canvasHeight: number) {
     x = Phaser.Math.Clamp(x - width * .5, 2, canvasWidth - width - 2)
     y = Phaser.Math.Clamp(y, 2, canvasHeight - height - 2)
-    this.status.fillStyle(0x111318, .96).fillRect(x - 1, y - 1, width + 2, height + 2)
-    this.status.fillStyle(0x493339).fillRect(x, y, width, height)
+    this.status.fillStyle(0x0c1014, .88).fillRect(x - 1, y - 1, width + 2, height + 2)
+    this.status.fillStyle(0x3a262c).fillRect(x, y, width, height)
     this.status.fillStyle(tint).fillRect(x, y, width * Phaser.Math.Clamp(fraction, 0, 1), height)
   }
 }

@@ -1,6 +1,7 @@
 export function getEnemyProgress(e, path) {
-    const prev = path[Math.max(0, e.wp - 1)];
-    const next = path[e.wp];
+    const p = typeof path === 'function' ? path(e) : path;
+    const prev = p[Math.max(0, e.wp - 1)];
+    const next = p[e.wp];
     if (!next || !prev) return e.wp;
     const segLen = Math.hypot(next.x - prev.x, next.y - prev.y);
     if (segLen <= 0.0001) return e.wp;
@@ -19,9 +20,10 @@ export function selectTarget(u, st, def, enemies, path, aspect) {
       if (u.type === 'monk' && e.blockedBy === u.id) return e;
       if (!def.globalRange && Math.hypot(u.x - e.x, (u.y - e.y) * aspect) > st.range) continue;
 
+      const ePath = typeof path === 'function' ? path(e) : path;
       let score;
-      if (mode === 'boss') score = (e.isBoss ? path.length + 1 : 0) + getEnemyProgress(e, path);
-      else if (mode === 'first' || mode === 'last') score = getEnemyProgress(e, path);
+      if (mode === 'boss') score = (e.isBoss ? ePath.length + 1 : 0) + getEnemyProgress(e, ePath);
+      else if (mode === 'first' || mode === 'last') score = getEnemyProgress(e, ePath);
       else score = e.hp;
 
       if (mode === 'last' || mode === 'weak') {
@@ -39,4 +41,3 @@ export function waveScale(state, activeRegion, activeDifficulty) {
     const endlessExp = state.endless ? Math.pow(1.135, Math.max(0, state.wave - activeRegion.waveCount)) : 1;
     return baseScale * endlessExp * activeRegion.diffMult * activeDifficulty.hpMult;
   }
-

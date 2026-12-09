@@ -1,11 +1,23 @@
+export type GfxQualityPref = 'auto' | 'low' | 'medium' | 'high'
+
 export class GraphicsQuality {
   private samples = new Float32Array(45)
   private count = 0
   private slowWindows = 0
   private fastWindows = 0
+  private pref: GfxQualityPref = 'auto'
   level = 2
 
+  setPreference(pref: GfxQualityPref) {
+    if (this.pref === pref) return
+    this.pref = pref
+    if (pref === 'low') this.level = 0
+    else if (pref === 'medium') this.level = 1
+    else if (pref === 'high') this.level = 2
+  }
+
   observe(delta: number) {
+    if (this.pref !== 'auto') return
     if (delta <= 0 || delta > 250) return
     this.samples[this.count++] = delta
     if (this.count < this.samples.length) return

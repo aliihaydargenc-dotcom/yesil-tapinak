@@ -11,6 +11,18 @@ export interface Pad extends Point {
   kind: PadKind
 }
 
+export interface ObstacleDef extends Point {
+  id: string
+  padId: string
+  cost: number
+  kind: string
+  label: string
+}
+
+export interface BridgeDef extends Point {
+  label: string
+}
+
 export interface UnitDefinition {
   kind: PadKind
   color: string
@@ -60,6 +72,7 @@ export interface EnemyView extends Point {
   burnTimer: number
   antiHealTimer: number
   hitFlash: number
+  lane?: number
   skillAt?: number
   attackAt?: number
   blockedBy: unknown
@@ -81,6 +94,10 @@ export interface BattleState {
   equippingRelicIdx: number | null
   thunderAim: boolean
   blizzardTimer: number
+  bridgeOpen?: boolean
+  clearedObstacles?: string[]
+  shakeTime?: number
+  shakeMag?: number
   units: UnitView[]
   enemies: EnemyView[]
   defeated: (EnemyView & { defeatedAt: number })[]
@@ -97,14 +114,27 @@ export interface BattleState {
   floatTexts: (Point & { text: string; count?: number; color: string; life: number; maxLife: number; numeric: boolean })[]
 }
 
+export interface CameraView {
+  zoom: number
+  panX: number
+  panY: number
+}
+
 export interface BattleFrame {
   cw: number
   ch: number
   state: BattleState
+  camera?: CameraView
+  showDamageNumbers?: boolean
+  gfxQuality?: 'auto' | 'low' | 'medium' | 'high'
   activeRegion: {
     id: number
     imgKey: string
     path: Point[]
+    path2?: Point[]
+    airPath?: Point[]
+    bridge?: BridgeDef
+    obstacles?: ObstacleDef[]
     hazard: { id: string }
     ambientCol: string
     leafCol: string
