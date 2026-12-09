@@ -1,0 +1,8 @@
+page.waitForSelector: Timeout 5000ms exceeded.
+Call log:
+[2m  - waiting for locator('#home-campaign') to be visible[22m
+
+    at /workspace/yesil-tapinak-v11/tests/v11-ui.cjs:7:70 {
+  log: [ "  - waiting for locator('#home-campaign') to be visible" ],
+  name: 'TimeoutError'
+}

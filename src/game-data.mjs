@@ -23,8 +23,8 @@ export const ENDLESS_MUTATIONS = [
 
 export const REGIONS = [
     {
-      id: 1, name: 'Yeşim Tapınak Geçidi', sub: 'Klasik Köprü · 10 Dalga', imgKey: 'map_1',
-      waveCount: 10, diffMult: 1.0, startGold: 165, ambientCol: '#ffe082', leafCol: '#e65100',
+      id: 1, name: 'Yeşim Tapınak Geçidi', sub: 'Yeşim Muhafızı · 20 Dalga', imgKey: 'map_1',
+      waveCount: 20, diffMult: 1.0, startGold: 165, ambientCol: '#ffe082', leafCol: '#e65100',
       hazard: { id: 'blessing', name: 'Tapınak Bereketi', desc: 'Her dalga temizliğinde +12 altın ve +%10 Ejder Öfkesi kazandırır.', color: '#3de0a8' },
       path: [
         {x:0.495,y:0.135},{x:0.500,y:0.195},{x:0.578,y:0.228},{x:0.610,y:0.268},{x:0.575,y:0.305},
@@ -204,10 +204,10 @@ export const ENEMY_DEFS = {
     imp: { name: 'Lanet Ruhu', img: 'imp', hp: 130, speed: 0.075, armor: 4, gold: 16, dmg: 15, size: 0.082, leak: 1, curseAura: true, desc: 'Yakındaki birimlerin saldırı hızını -%22 düşüren lanet aurası taşır.' },
     healer: { name: 'Lanet Şifacısı', img: 'healer', hp: 185, speed: 0.056, armor: 4, gold: 24, dmg: 14, size: 0.092, leak: 2, isHealer: true, desc: 'Yakındaki düşmanları iyileştirir. Yerçekimi Taşı (Anti-Şifa) ile engellenir.' },
     assassin: { name: 'Gölge Suikastçısı', img: 'assassin', hp: 140, speed: 0.112, armor: 2, gold: 22, dmg: 26, size: 0.088, leak: 1, canBlink: true, desc: 'Canı %55’in altına inince yolda ileri sıçrar.' },
-    sky_crane: { name: 'Gölge Turnası', img: 'imp', hp: 118, speed: 0.088, armor: 2, gold: 18, dmg: 12, size: 0.084, leak: 2, isFlying: true, desc: 'UÇAN DÜŞMAN: Keşişleri atlayarak uçar! Yalnızca menzilli birimler vurabilir.' },
-    stone_golem: { name: 'Taş Golem', img: 'terracotta', hp: 350, speed: 0.038, armor: 18, gold: 24, dmg: 30, size: 0.112, leak: 3, splitOnDeath: 2, desc: 'Ağır zırhlı dev. Öldüğünde 2 hızlı Kaya Parçası’na bölünür.' },
-    mini_golem: { name: 'Kaya Parçası', img: 'terracotta', hp: 92, speed: 0.086, armor: 5, gold: 8, dmg: 12, size: 0.068, leak: 1, isMini: true, desc: 'Taş Golem’in bölünmesiyle ortaya çıkan hızlı kaya parçası.' },
-    spirit_warden: { name: 'Rün Muhafızı', img: 'terracotta', hp: 255, speed: 0.052, armor: 6, gold: 23, dmg: 22, size: 0.098, leak: 2, magicResist: 0.48, desc: 'BÜYÜ KALKANLI: Büyü/alev hasarını %48 azaltır; fiziksel Okçu ve Ejderha tam vurur.' },
+    sky_crane: { name: 'Gölge Turnası', img: 'sky_crane', hp: 118, speed: 0.088, armor: 2, gold: 18, dmg: 12, size: 0.084, leak: 2, isFlying: true, desc: 'UÇAN DÜŞMAN: Keşişleri atlayarak uçar! Yalnızca menzilli birimler vurabilir.' },
+    stone_golem: { name: 'Taş Golem', img: 'stone_golem', hp: 350, speed: 0.038, armor: 18, gold: 24, dmg: 30, size: 0.112, leak: 3, splitOnDeath: 2, desc: 'Ağır zırhlı dev. Öldüğünde 2 hızlı Kaya Parçası’na bölünür.' },
+    mini_golem: { name: 'Kaya Parçası', img: 'mini_golem', hp: 92, speed: 0.086, armor: 5, gold: 8, dmg: 12, size: 0.068, leak: 1, isMini: true, desc: 'Taş Golem’in bölünmesiyle ortaya çıkan hızlı kaya parçası.' },
+    spirit_warden: { name: 'Rün Muhafızı', img: 'spirit_warden', hp: 255, speed: 0.052, armor: 6, gold: 23, dmg: 22, size: 0.098, leak: 2, magicResist: 0.48, desc: 'BÜYÜ KALKANLI: Büyü/alev hasarını %48 azaltır; fiziksel Okçu ve Ejderha tam vurur.' },
     boss_mini: { name: 'Kızıl Öncü Oni', img: 'boss', hp: 1700, speed: 0.036, armor: 14, gold: 140, dmg: 44, size: 0.145, leak: 5, isBoss: true, bossKind: 'flame', desc: 'Ara Boss. Periyodik alev dalgasıyla yakındaki Keşişlere ağır hasar verir.' },
     boss_final: { name: 'Kızıl İblis General', img: 'boss', hp: 4800, speed: 0.032, armor: 18, gold: 320, dmg: 64, size: 0.165, leak: 10, isBoss: true, bossKind: 'flame', desc: 'Alev Ordusu Lideri. Yüksek can ve yıkıcı alev patlamaları kullanır.' },
     boss_frost: { name: 'Buzul Ejderha Lordu', img: 'boss_frost', hp: 5400, speed: 0.030, armor: 22, gold: 360, dmg: 60, size: 0.172, leak: 10, isBoss: true, bossKind: 'frost', desc: 'Buzul dalgasıyla tüm birimlerin saldırı hızını geçici olarak %25 yavaşlatır.' },

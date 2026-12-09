@@ -625,3 +625,58 @@ button:focus-visible, summary:focus-visible { outline:2px solid var(--jade); out
 #boss-bar-title { font-size:10px;margin-bottom:2px;gap:5px; }
 #boss-bar-track { height:5px; }
 @media (prefers-reduced-motion:reduce){#boss-bar-fill{transition:none;}}
+
+/* V11: jade stone, parchment gold and generous touch controls. */
+[hidden] { display:none !important; }
+:root { --text-dim:#bdccc3; }
+button, input, summary { touch-action:manipulation; }
+button:focus-visible,input:focus-visible { outline:3px solid #bff6df;outline-offset:3px; }
+.icon-btn,.btn-close-sm,.tab-btn,.primary-btn,.act-btn,.target-btn,.sp-tab { min-width:44px;min-height:44px; }
+.icon-btn { border-radius:12px;font-size:12px; }
+.svg-ico-sm { width:16px;height:16px; }
+#top-hud { padding: max(7px,env(safe-area-inset-top)) 8px 7px; }
+#btn-auto,#btn-bgm,#btn-sfx { display:none; }
+.pill { min-height:32px;font-size:12px;padding:4px 7px; }
+#battle-info { top:62px; }
+#battle-info summary { min-height:32px;display:flex;align-items:center; }
+#boss-bar-wrap { top:64px;left:auto;right:8px;transform:none;width:65%; }
+#bottom-deck { padding-bottom:max(7px,env(safe-area-inset-bottom));background:#0b201e; }
+#btn-wave,#btn-thunder,#btn-gold-skill,#btn-ult { min-height:44px; }
+#unit-panel { max-height:45%;overflow-y:auto;bottom:8px;top:auto; }
+.u-card .u-name { font-size:10px; }.u-card .u-role { font-size:8px; }
+.modal-backdrop { padding:12px;background:rgba(5,17,17,.96);backdrop-filter:blur(6px); }
+.modal-card { border:1px solid #668472;border-radius:20px;padding:20px 16px;max-height:calc(100dvh - 30px);box-shadow:0 30px 80px #0008; }
+.modal-title { font-family:Georgia,serif;font-size:27px;color:#e9dfbc;letter-spacing:-.7px; }
+.modal-badge { background:none;border:0;font-size:10px;letter-spacing:.2em;padding:8px 0; }
+.home-art { position:relative;height:170px;margin:12px -8px;background:radial-gradient(ellipse,#3d7c694d,transparent 70%);display:grid;place-items:center; }
+.home-art img { width:200px;height:200px;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 12px 16px #0006); }
+.home-art span { position:absolute;bottom:0;font-size:9px;letter-spacing:.25em;color:#c9d9be; }
+.home-copy { font-size:14px;line-height:1.7;color:#c2d1c6;margin:20px 0; }
+.primary-btn { border-radius:10px;min-height:48px;background:#d5bc7e;box-shadow:none;font-size:14px; }
+#home-campaign { display:flex;justify-content:space-between;align-items:center;text-align:left;padding:0 18px; }
+.home-actions { display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px; }
+.tab-btn { background:#162f2b;border:1px solid #486359;border-radius:9px;color:#e0e8d7;font-size:11px; }
+.commitment { color:var(--jade); }
+.commander-card { display:flex;gap:8px;align-items:center;text-align:left;border-top:1px solid #40574d;margin-top:24px;padding-top:16px; }
+.commander-card img { width:60px;height:66px;object-fit:contain; }
+.commander-card strong,.commander-card span,.commander-card small { display:block; }
+.commander-card strong { font-size:14px;color:#ead8a8;margin-bottom:4px; }
+.commander-card span { font-size:11px;color:#9bddc6; }.commander-card small { font-size:10px;color:#bdccc3;margin-top:5px; }
+#back-home { margin:12px 0;width:100%;text-align:left;padding-left:12px; }
+.map-thumb { height:76px; }.map-meta { padding:8px; }.map-meta-name { font-size:11px; }.map-meta-sub,.map-meta-haz { font-size:10px; }
+.map-card.selected { box-shadow:0 0 0 2px #97d3b8; border-color:#97d3b8; }
+.info-card-body,.vol-row,.guide-item { font-size:12px;line-height:1.6; }.vol-row { min-height:44px; }
+input[type=checkbox] { width:24px;height:24px;accent-color:var(--jade); }
+#settings-modal { z-index:55; }.modal-tabs { gap:5px; }.modal-tabs .tab-btn { font-size:10px; }
+@media (max-width:374px) { .pill { gap:3px;font-size:11px;padding:3px 5px; }.hud-group { gap:2px; }.modal-card { padding:16px 12px; }.modal-title { font-size:24px; } }
+@media (orientation:landscape) and (max-height:500px) {
+ #game-shell { width:min(100vw,680px);max-width:none; }
+ #canvas-wrap { min-height:0; }
+ .modal-card { max-width:620px; }
+ #home-menu { display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;align-items:center; }
+ #home-menu[hidden] { display:none; }.home-art { grid-row:span 3;height:140px;margin:0; }.home-copy { margin:4px;font-size:12px; }.commander-card { display:none; }.home-actions { margin:0; }
+ .map-grid { grid-template-columns:repeat(3,1fr); }.map-thumb { height:55px; }
+ #unit-panel { width:44%;right:8px;left:auto;max-height:70%; }
+ #bottom-deck { padding:4px; }.u-card { min-height:44px; }.u-card img { width:22px;height:22px; }.u-card .u-role { display:none; }
+}
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important;transition:none !important; } }

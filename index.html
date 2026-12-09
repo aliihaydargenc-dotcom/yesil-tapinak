@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080e0e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Yeşim Tapınak Geçidi V10</title>
+<title>Yeşim Tapınak Geçidi V11</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 58,24 48,60 16,60 6,24' fill='%233de0a8' stroke='%23f5c969' stroke-width='4'/%3E%3C/svg%3E">
 
 <link rel="stylesheet" href="./src/game.css">
@@ -165,7 +165,7 @@
     <!-- Region Select, Difficulty, Forge, Daily/Achievements & Guide Modal -->
     <div id="start-modal" class="modal-backdrop">
       <div class="modal-card">
-        <div class="modal-badge">V10 · ZORLUKLAR · BÖLGE MEKANİKLERİ · TAKTİK PANEL</div>
+        <div class="modal-badge">V11 · YEŞİM MUHAFIZLARI</div>
         <h1 class="modal-title">Yeşim Tapınak Geçidi</h1>
         <div class="jade-wallet">
           <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none"><polygon points="12,2 21,9 17,22 7,22 3,9" fill="#3de0a8" stroke="#d4fff0" stroke-width="1.6"/></svg>
@@ -180,9 +180,18 @@
           </div>
         </div>
 
+        <div id="home-menu">
+          <div class="home-art"><img src="assets/v11/dragon_3.webp" alt="Yeşim ejderha muhafızı"><span>ORMANIN KALBİ UYANIYOR</span></div>
+          <p class="home-copy">Altı kadim diyar. Tek bir tapınak.<br>Hattını kur, muhafızlarını güçlendir.</p>
+          <button id="home-campaign" class="primary-btn">Sefere Çık <span>→</span></button>
+          <div class="home-actions"><button id="home-upgrades" class="tab-btn">Geliştirmeler</button><button id="home-settings" class="tab-btn">Ayarlar</button></div>
+          <div class="commander-card"><img src="assets/v11/shaman_3.webp" alt=""><div><strong>Komutan Lale</strong><span>Gök Mührü · Hedefli yıldırım</span><small>Savaşta Yıldırım'a dokun, sonra hedef seç.</small></div></div>
+        </div>
+        <button id="back-home" class="tab-btn" style="display:none">← Ana Menü</button>
+        <div id="campaign-content" hidden>
         <div class="modal-tabs">
-          <button id="tab-maps" class="tab-btn active">6 Bölge</button>
-          <button id="tab-talents" class="tab-btn">Ocak (9)</button>
+          <button id="tab-maps" class="tab-btn active">Sefer</button>
+          <button id="tab-talents" class="tab-btn">Geliştirmeler</button>
           <button id="tab-achs" class="tab-btn">Görevler</button>
           <button id="tab-guide" class="tab-btn">Rehber</button>
         </div>
@@ -206,9 +215,13 @@
         <button id="btn-return-battle" class="primary-btn" style="display:none;margin-bottom:8px">Mevcut Savaşa Dön</button>
       <p class="modal-desc">Oyun dalga başında kaydedilir. Devam eden dalga yeniden başlar.</p>
       <button id="btn-start-game" class="primary-btn">Seçili Bölgeyi Başlat</button>
+        </div>
       </div>
     </div>
 
+    <div id="settings-modal" class="modal-backdrop" style="display:none">
+      <div class="modal-card"><div class="up-head"><h2 class="modal-title">Ayarlar</h2><button id="close-settings" class="btn-close-sm" aria-label="Ayarları kapat">×</button></div><div id="settings-body"></div></div>
+    </div>
     <!-- Relic Loot Modal -->
     <div id="loot-modal" class="modal-backdrop" style="display:none;">
       <div class="modal-card">
@@ -270,5 +283,6 @@
 </div>
 
 <script type="module" src="./src/game.mjs"></script>
+<script type="module" src="./src/modal-accessibility.mjs"></script>
 </body>
 </html>

@@ -1,3 +1,4 @@
+import { SLICE_WAVES, createSeededRandom } from './campaign.mjs';
 import { ASSET_SRCS, AUDIO_SRCS } from './assets.mjs';
 import { DIFFICULTIES, TARGET_MODES, ENDLESS_MUTATIONS, REGIONS, UNIT_DEFS, EXTRA_SKILLS, RELIC_POOL, ENEMY_DEFS, SYNERGY_DEFS, TALENT_DEFS, ACH_DEFS, DAILY_QUEST_POOL, getTodayKey, getDailyQuestsForDate } from './game-data.mjs';
 import { startBattle } from './engine/battle-scene.ts';
@@ -263,7 +264,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       relic_start: 0, refund: 0, early_dragon: 0
     },
     daily: { date: '', stats: {}, claimed: [] },
-    settings: { bgmEnabled: true, sfxEnabled: true, bgmVolume: 0.34, sfxVolume: 0.75, autoWave: false }
+    settings: { bgmEnabled: true, sfxEnabled: true, bgmVolume: 0.34, sfxVolume: 0.75, autoWave: false, damageText: false }
   };
 
   let meta = JSON.parse(JSON.stringify(DEFAULT_META));
@@ -304,6 +305,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   for (const key of ['bgmEnabled', 'sfxEnabled', 'autoWave']) {
     if (typeof meta.settings[key] !== 'boolean') meta.settings[key] = DEFAULT_META.settings[key];
   }
+  if (typeof meta.settings.damageText !== 'boolean') meta.settings.damageText = false;
   for (const key of ['bgmVolume', 'sfxVolume']) meta.settings[key] = safeNumber(meta.settings[key], DEFAULT_META.settings[key], 1);
 
   applyAudioSettings(meta.settings);
@@ -348,6 +350,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   function markHudDirty() { hudDirty = true; }
   function distNorm(a, b) { return Math.hypot(a.x - b.x, (a.y - b.y) * (ch / cw)); }
 
+  let gameplayRandom = createSeededRandom();
   function getRegionBossType(rid) {
     if (rid === 3 || rid === 5) return 'boss_frost';
     if (rid === 6) return 'boss_emperor';
@@ -355,6 +358,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   }
 
   function buildWavesForRegion(count, diffMult, rid) {
+    if (rid === 1 && count === 20) return { waves: SLICE_WAVES.map(w => w.groups), diffMult };
     const out = [];
     const finalBoss = getRegionBossType(rid);
     for (let w = 1; w <= count; w++) {
@@ -456,10 +460,11 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
 
   function createFreshState() {
     loadRegionData(selectedRegionId, selectedDifficultyId);
+    gameplayRandom = createSeededRandom(61723);
     const startRelics = [];
     const startCount = meta.talents.relic_start || 0;
     for (let i = 0; i < startCount; i++) {
-      const pick = RELIC_POOL[Math.floor(Math.random() * RELIC_POOL.length)];
+      const pick = RELIC_POOL[Math.floor(gameplayRandom() * RELIC_POOL.length)];
       startRelics.push({ ...pick });
     }
     return {
@@ -665,6 +670,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     if (!state || !state.started || state.ended || state.waveActive) return;
     try {
       const payload = {
+        rngState: gameplayRandom.state(),
         v: 7,
         savedAt: Date.now(),
         regionId: activeRegion.id,
@@ -692,6 +698,8 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
           hp: u.hp, respawnTimer: u.respawnTimer, moveCd: u.moveCd
         }))
       };
+      const prior = localStorage.getItem(RUN_KEY);
+      if (prior) localStorage.setItem(RUN_KEY + '_backup', prior);
       localStorage.setItem(RUN_KEY, JSON.stringify(payload));
     } catch (_) {}
   }
@@ -724,17 +732,19 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   }
 
   function loadSavedRun() {
-    try {
-      const raw = localStorage.getItem(RUN_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (!isValidSavedRun(parsed)) return null;
-      return parsed;
-    } catch (_) { return null; }
+    for (const key of [RUN_KEY, RUN_KEY + '_backup']) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (isValidSavedRun(parsed)) return parsed;
+      } catch (_) { /* Keep damaged primary for recovery; try the backup. */ }
+    }
+    return null;
   }
 
   function clearSavedRun() {
-    try { localStorage.removeItem(RUN_KEY); } catch (_) {}
+    try { localStorage.removeItem(RUN_KEY); localStorage.removeItem(RUN_KEY + '_backup'); } catch (_) {}
   }
 
   function restoreSavedRun(saved) {
@@ -742,6 +752,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     loadRegionData(saved.regionId, saved.difficultyId || 'normal');
     state = createFreshState();
     state.started = true;
+    gameplayRandom = createSeededRandom(Number.isInteger(saved.rngState) ? saved.rngState : 61723);
     state.wave = saved.wave;
     state.leaks = Math.floor(safeNumber(saved.leaks, saved.wave > 0 ? 1 : 0));
     state.rewardedJade = safeNumber(saved.rewardedJade);
@@ -841,7 +852,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     const p0 = activeRegion.path[0];
     const enemy = {
       id: state.nextId++, type, name: def.name, img: def.img,
-      x: (overrides && typeof overrides.x === 'number') ? overrides.x : p0.x + (Math.random() - 0.5) * 0.02,
+      x: (overrides && typeof overrides.x === 'number') ? overrides.x : p0.x + (gameplayRandom() - 0.5) * 0.02,
       y: (overrides && typeof overrides.y === 'number') ? overrides.y : p0.y,
       wp: (overrides && typeof overrides.wp === 'number') ? overrides.wp : 1,
       hp: maxHp, maxHp, speed: def.speed * spdMult * endlessSpeed, armor: def.armor + extraArmor,
@@ -898,7 +909,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       for (let s = 0; s < e.splitOnDeath; s++) {
         spawnEnemy('mini_golem', {
           x: e.x + (s === 0 ? -0.025 : 0.025),
-          y: e.y + (Math.random() - 0.5) * 0.02,
+          y: e.y + (gameplayRandom() - 0.5) * 0.02,
           wp: e.wp,
           facing: e.facing
         });
@@ -935,7 +946,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     state.runTotalDmg += dealt;
 
     spawnParticles(e.x, e.y, isCrit ? 9 : 4, isCrit ? '#ffd54f' : color, 0.16, isCrit ? 3.2 : 2.2, 0.32);
-    addFloatText(
+    if (meta.settings.damageText) addFloatText(
       e.x + (Math.random() - 0.5) * 0.03,
       e.y - 0.035,
       isCrit ? `${dmg}!` : `-${dmg}`,
@@ -969,12 +980,12 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       const bonus = Math.min(cap, Math.round(e.hp * fx.pctHpDmg));
       if (bonus >= 4) damageEnemy(e, bonus, '#ffd54f', true, false, { sourceUnit, dmgKind: 'true' });
     }
-    if (fx.freezeChance && e.hp > 0 && Math.random() < fx.freezeChance) {
+    if (fx.freezeChance && e.hp > 0 && gameplayRandom() < fx.freezeChance) {
       e.stunTimer = Math.max(e.stunTimer, (e.isBoss ? 0.55 : 1.45) * slowDurMult);
       addEffect('ring', e.x, e.y, 0.075, '#5ce1e6', 0.3);
       addFloatText(e.x, e.y - 0.055, 'DONDU!', '#80deea', 11);
     }
-    if (fx.knockbackChance && e.hp > 0 && !e.isBoss && Math.random() < fx.knockbackChance) {
+    if (fx.knockbackChance && e.hp > 0 && !e.isBoss && gameplayRandom() < fx.knockbackChance) {
       const prevWp = Math.max(0, e.wp - 1);
       const pt = activeRegion.path[prevWp];
       if (pt) {
@@ -985,7 +996,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         addFloatText(e.x, e.y - 0.05, 'GERİ İTİLDİ', '#a7ffeb', 10);
       }
     }
-    if (fx.chainChance && Math.random() < fx.chainChance) {
+    if (fx.chainChance && gameplayRandom() < fx.chainChance) {
       triggerChainLightning(e, baseDmg, sourceUnit);
     }
   }
@@ -1024,6 +1035,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     const campaignPace = Math.max(0.83, 1 - Math.max(0, state.wave - 2) * 0.018);
     const spawnPace = state.endless ? Math.max(0.55, 1 - Math.max(0, state.wave - activeRegion.waveCount) * 0.012) : campaignPace;
     let hasBoss = false;
+    if (activeRegion.id === 1 && !state.endless) showToast(SLICE_WAVES[state.wave - 1].lesson);
     const waveGroups = state.endless ? buildEndlessWave(state.wave, activeRegion.id) : activeWaves[state.wave - 1];
     for (const g of waveGroups) {
       if (g.t.startsWith('boss')) hasBoss = true;
@@ -1280,8 +1292,8 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       tx, ty, dmg, splash, swordCount, color, executeBoss, fx, isCrit, sourceUnit,
       delay, t: 0, dur: 0.46, impacted: false,
       offsets: Array.from({ length: swordCount }, (_, i) => ({
-        ox: swordCount === 1 ? 0 : (Math.random() - 0.5) * splash * 0.9,
-        oy: swordCount === 1 ? 0 : (Math.random() - 0.5) * splash * 0.55,
+        ox: swordCount === 1 ? 0 : (gameplayRandom() - 0.5) * splash * 0.9,
+        oy: swordCount === 1 ? 0 : (gameplayRandom() - 0.5) * splash * 0.55,
         lag: i * 0.045
       }))
     });
@@ -1372,7 +1384,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         state.geyserCd -= simDt;
         if (state.geyserCd <= 0) {
           state.geyserCd = 12;
-          const idx = 1 + Math.floor(Math.random() * Math.max(1, activeRegion.path.length - 2));
+          const idx = 1 + Math.floor(gameplayRandom() * Math.max(1, activeRegion.path.length - 2));
           const pt = activeRegion.path[idx];
           if (pt) {
             state.lavaZones.push({
@@ -1501,7 +1513,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
             );
             if (e.hp > 0) {
               if (sk.fx) applyOnHitEffects(e, sk.fx, sk.dmg, sk.sourceUnit);
-              if (sk.swordCount >= 5 && !e.isBoss && Math.random() < 0.35) {
+              if (sk.swordCount >= 5 && !e.isBoss && gameplayRandom() < 0.35) {
                 e.stunTimer = Math.max(e.stunTimer, 0.7);
               }
             }
@@ -1539,7 +1551,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         u.animDur = Math.min(0.38, (1 / st.rate) * 0.75);
         u.animT = u.animDur;
         u.facing = target.x < u.x ? -1 : 1;
-        const isCrit = st.critChance > 0 && Math.random() < st.critChance;
+        const isCrit = st.critChance > 0 && gameplayRandom() < st.critChance;
         const finalDmg = Math.round(st.dmg * (isCrit ? 2.0 : 1));
 
         if (u.type === 'monk') {
@@ -1558,7 +1570,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
                 const slamDmg = Math.round(finalDmg * (st.spec && st.spec.shockBonus ? 0.72 : 0.52));
                 damageEnemy(e2, slamDmg, '#ffb74d', false, false, { sourceUnit: u, dmgKind: 'magic' });
                 applyOnHitEffects(e2, { slowHit: st.slowHit, armorShred: st.armorShred, antiHeal: st.antiHeal }, slamDmg, u);
-                if (st.spec && st.spec.stunChance && !e2.isBoss && Math.random() < st.spec.stunChance) {
+                if (st.spec && st.spec.stunChance && !e2.isBoss && gameplayRandom() < st.spec.stunChance) {
                   e2.stunTimer = Math.max(e2.stunTimer, 0.75);
                 }
               }
@@ -2223,7 +2235,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   function renderAudioAndHotkeysHtml(container) {
     container.innerHTML = `
       <div class="info-card">
-        <div class="info-card-title">Ses Kontrolleri</div>
+        <div class="info-card-title">Ses ve Görünüm</div>
         <div class="info-card-body">
           <div class="vol-row">
             <span>Müzik (${Math.round(bgmVolume * 100)}%)</span>
@@ -2233,6 +2245,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
             <span>Efektler (${Math.round(sfxVolume * 100)}%)</span>
             <input type="range" min="0" max="100" value="${Math.round(sfxVolume * 100)}" data-vol="sfx">
           </div>
+          <label class="vol-row"><span>Hasar sayıları</span><input type="checkbox" data-damage-text ${meta.settings.damageText ? 'checked' : ''}></label>
           <div class="guide-item"><strong>Yerel ana müzik</strong> — Kullanım hakkına sahip olduğun bir ses dosyasını seç. Dosya sunucuya yüklenmez.</div>
           <input type="file" accept="audio/*" data-local-music aria-label="Yerel ana müzik seç" style="max-width:100%">
           <button type="button" class="act-btn" data-reset-music>Varsayılan müzik</button>
@@ -2251,6 +2264,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
           <div class="guide-item"><strong>Esc</strong>: Seçimi / Paneli iptal et</div>
         </div>
       </div>`;
+    container.querySelectorAll('[data-damage-text]').forEach(inp => inp.addEventListener('change', () => { meta.settings.damageText = inp.checked; saveMeta(); }));
     const musicStatus = container.querySelectorAll('[data-music-status]')[0];
     container.querySelectorAll('[data-local-music]').forEach(inp => {
       inp.addEventListener('change', () => { if (musicStatus) chooseLocalMusic(inp.files[0], musicStatus); });
@@ -2753,8 +2767,8 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     state.lootPending = true;
     state.paused = true;
     const owned = new Set([...state.bagRelics.map(r => r.id), ...state.units.flatMap(u => u.relics.map(r => r.id))]);
-    const fresh = RELIC_POOL.filter(r => !owned.has(r.id)).sort(() => Math.random() - 0.5);
-    const rest = RELIC_POOL.filter(r => owned.has(r.id)).sort(() => Math.random() - 0.5);
+    const fresh = RELIC_POOL.filter(r => !owned.has(r.id)).sort(() => gameplayRandom() - 0.5);
+    const rest = RELIC_POOL.filter(r => owned.has(r.id)).sort(() => gameplayRandom() - 0.5);
     const picks = state.lootChoices.length ? state.lootChoices.map(id => RELIC_POOL.find(r => r.id === id)) : [...fresh, ...rest].slice(0, 3);
     state.lootChoices = picks.map(r => r.id);
     saveRunCheckpoint();
@@ -3052,6 +3066,27 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       state.paused = infoWasPaused;
       markHudDirty(); syncHud(true);
     }
+  });
+
+  function showCampaign(tab = 'maps') {
+    document.getElementById('home-menu').hidden = true;
+    document.getElementById('campaign-content').hidden = false;
+    document.getElementById('back-home').style.display = 'block';
+    setStartTab(tab);
+  }
+  document.getElementById('home-campaign').addEventListener('click', () => showCampaign());
+  document.getElementById('home-upgrades').addEventListener('click', () => showCampaign('talents'));
+  document.getElementById('back-home').addEventListener('click', () => {
+    document.getElementById('home-menu').hidden = false;
+    document.getElementById('campaign-content').hidden = true;
+    document.getElementById('back-home').style.display = 'none';
+  });
+  document.getElementById('home-settings').addEventListener('click', () => {
+    renderAudioAndHotkeysHtml(document.getElementById('settings-body'));
+    document.getElementById('settings-modal').style.display = 'flex';
+  });
+  document.getElementById('close-settings').addEventListener('click', () => {
+    document.getElementById('settings-modal').style.display = 'none';
   });
 
   // Start Modal Tabs

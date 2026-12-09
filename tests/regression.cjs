@@ -6,6 +6,7 @@ const path = require('node:path');
 async function main() {
 const modules = {
   ...await import('../src/assets.mjs'),
+  ...await import('../src/campaign.mjs'),
   ...await import('../src/game-data.mjs'),
   ...await import('../src/frame-clock.mjs'),
   ...await import('../src/battle-math.mjs'),
@@ -61,7 +62,7 @@ function boot(meta = null) {
     createFreshState, loadRegionData, placeUnitOnPad, startNextWave, finishGame,
     saveRunCheckpoint, loadSavedRun, restoreSavedRun, isValidSavedRun,
     pickTarget, openRelicLoot, renderMapGrid, getMaxGateHp,
-    getAscendCost, computeWaveScale, spawnEnemy, damageEnemy, computeUnitStats, update, addFloatText,
+    getAscendCost, computeWaveScale, spawnEnemy, damageEnemy, computeUnitStats, update, addFloatText, upgradeUnit, ascendUnit, castThunderAt, castDragonSweep,
     get state(){return state}, set state(value){state=value},
     get meta(){return meta}, get pads(){return activePads},
     get region(){return activeRegion}, get difficulty(){return activeDifficulty}
@@ -196,7 +197,7 @@ assert.equal(battle.getFrame().state.enemies[0].type, 'terracotta');
 assert(html.includes('src="./src/game.mjs"'));
 assert(html.includes('href="./src/game.css"'));
 for (const src of [...Object.values(modules.ASSET_SRCS), ...Object.values(modules.AUDIO_SRCS)]) {
-  assert(fs.existsSync(path.join(__dirname, '../public', src)), 'Missing asset: ' + src);
+  assert(fs.existsSync(path.join(__dirname, '../public-v11', src)), 'Missing asset: ' + src);
 }
 console.log('PASS Phaser scene boundary and asset manifest');
 const tactics = boot().game;
@@ -234,6 +235,47 @@ g.addFloatText(.4,.5,'+10','#fff');g.addFloatText(.4,.5,'+10','#fff');
 assert.equal(g.state.floatTexts.length,1);assert.equal(g.state.floatTexts[0].count,2);
 for(let i=0;i<100;i++)g.addFloatText(.4,.5,'+'+i,'#fff');
 assert(g.state.floatTexts.length<=24);
+const quiet = boot().game;
+quiet.spawnEnemy('wolf');
+quiet.damageEnemy(quiet.state.enemies[0], 4);
+assert.equal(quiet.state.floatTexts.filter(f => /^[-+]?\\d/.test(f.text)).length, 0, 'damage text defaults off');
+assert.equal(quiet.meta.settings.damageText, false);
+quiet.meta.settings.damageText = true;
+quiet.damageEnemy(quiet.state.enemies[0], 4);
+assert(quiet.state.floatTexts.some(f => f.text === '-4'), 'opt in shows damage');
+assert.equal(modules.REGIONS[0].waveCount, 20, 'first campaign has twenty waves');
+console.log('PASS V11 damage preference and twenty-wave campaign');
+if (process.env.BALANCE === '1') {
+const summaries=[];
+for (const strategy of [['archer','shaman','mage','sage'],['mage','archer','sage','shaman']]) {
+ const sim=boot().game;sim.state.gold=sim.region.startGold;sim.state.speed=3;
+ let ticks=0;
+ for(let wave=1;wave<=20&&!sim.state.ended;wave++) {
+  sim.state.lootPending=false;sim.state.paused=false;
+  const pads=sim.pads.filter(p=>p.kind==='ranged');
+  // Spend earned income only. Build a line, then upgrade it.
+  for(const pad of pads) if(!sim.state.units.some(u=>u.padId===pad.id)) {
+   const type=strategy[sim.state.units.length%strategy.length];
+   if(sim.state.gold>=modules.UNIT_DEFS[type].cost) sim.placeUnitOnPad(pad,type);
+  }
+  for(const u of sim.state.units) if(u.level<3) sim.upgradeUnit(u.id,Object.keys(modules.UNIT_DEFS[u.type].specs)[0]);
+  sim.startNextWave();let safety=0;
+  while(sim.state.waveActive&&!sim.state.ended&&safety++<30000) {
+   sim.state.lootPending=false;sim.state.paused=false;
+   if(sim.state.thunderCd<=0&&sim.state.enemies.length>=3) {const e=sim.state.enemies[0];sim.castThunderAt(e.x,e.y);}
+   if(sim.state.dragonFury>=100)sim.castDragonSweep();
+   sim.update(1/60);ticks++;
+  }
+ }
+ const summary={strategy,wave:sim.state.wave,hp:sim.state.hp,gold:sim.state.gold,kills:sim.state.kills,ticks};summaries.push(summary);console.log('BALANCE',JSON.stringify(summary));
+ assert.equal(sim.state.wave,20,'strategy reaches wave 20');assert(sim.state.hp>0,'strategy survives final boss');assert(sim.state.ended,'victory ends campaign');
+}
+fs.mkdirSync('test-results/v11',{recursive:true});fs.writeFileSync('test-results/v11/balance.json',JSON.stringify(summaries,null,2));
+}
+const recovery=boot();recovery.game.saveRunCheckpoint();
+const backup=recovery.storage.get('ytg_v7_run');recovery.storage.set('ytg_v7_run_backup',backup);recovery.storage.set('ytg_v7_run','{corrupt');
+assert(recovery.game.loadSavedRun(),'valid backup survives corrupt primary');
+assert.equal(recovery.storage.get('ytg_v7_run'),'{corrupt','read does not overwrite forensic source');
 console.log('PASS fixed clock, catch-up, combat text budget');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
