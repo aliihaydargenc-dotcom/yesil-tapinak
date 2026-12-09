@@ -2,6 +2,7 @@ import { ASSET_SRCS, AUDIO_SRCS } from './assets.mjs';
 import { DIFFICULTIES, TARGET_MODES, ENDLESS_MUTATIONS, REGIONS, UNIT_DEFS, EXTRA_SKILLS, RELIC_POOL, ENEMY_DEFS, SYNERGY_DEFS, TALENT_DEFS, ACH_DEFS, DAILY_QUEST_POOL, getTodayKey, getDailyQuestsForDate } from './game-data.mjs';
 import { startBattle } from './engine/battle-scene.ts';
 import { createFoley } from './engine/foley.ts';
+import { ACTION_CONTACT, ENEMY_ATTACK_DURATION, HIT_DURATION, KNOCKBACK_DURATION } from './battle-motion.mjs';
 import { createFrameClock } from './frame-clock.mjs';
 import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './battle-math.mjs';
 
@@ -824,7 +825,9 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   }
 
   function getEnemyProgress(e) { return enemyProgress(e, activeRegion.path); }
-  function pickTarget(u, st, def) { return selectTarget(u, st, def, state.enemies, activeRegion.path, ch / cw); }
+  function pickTarget(u, st, def, candidates = state.enemies) {
+    return selectTarget(u, st, def, candidates, activeRegion.path, ch / cw);
+  }
   function computeWaveScale() { return waveScale(state, activeRegion, activeDifficulty); }
 
   function spawnEnemy(type, overrides = null) {
@@ -926,7 +929,8 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
     const dmg = Math.max(2, Math.round(effective));
     const dealt = Math.min(e.hp, dmg);
     e.hp -= dmg;
-    e.hitFlash = 0.12;
+    e.hitFlash = HIT_DURATION;
+    e.hitDirection = opts.sourceUnit ? Math.sign(e.x - opts.sourceUnit.x) || -e.facing : -e.facing;
 
     if (opts.sourceUnit) {
       opts.sourceUnit.totalDmg = (opts.sourceUnit.totalDmg || 0) + dealt;
@@ -980,7 +984,18 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       if (pt) {
         const dx = pt.x - e.x, dy = pt.y - e.y, d = Math.hypot(dx, dy);
         const push = Math.min(d, 0.045);
-        if (d > 0.001) { e.x += (dx / d) * push; e.y += (dy / d) * push; }
+        if (d > 0.001) {
+          const residual = Math.max(0, 1 - (state.simElapsed - (e.knockback?.time ?? -1)) / KNOCKBACK_DURATION);
+          const offsetX = (dx / d) * push;
+          const offsetY = (dy / d) * push;
+          e.knockback = {
+            time: state.simElapsed,
+            x: (e.knockback?.x ?? 0) * residual ** 2 - offsetX,
+            y: (e.knockback?.y ?? 0) * residual ** 2 - offsetY,
+          };
+          e.x += offsetX;
+          e.y += offsetY;
+        }
         e.blockedBy = null;
         addFloatText(e.x, e.y - 0.05, 'GERİ İTİLDİ', '#a7ffeb', 10);
       }
@@ -1335,6 +1350,103 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
   }
 
   // === MAIN UPDATE LOOP ===
+  const pendingAttacks = new WeakMap();
+
+  function releaseUnitAttack(u, target, st, def) {
+    const isCrit = st.critChance > 0 && Math.random() < st.critChance;
+    const finalDmg = Math.round(st.dmg * (isCrit ? 2.0 : 1));
+
+    if (u.type === 'monk') {
+      playLayeredAttack('monk', u.level, u.ascend, u.x, target.armor >= 8);
+      if (Math.random() < (u.level === 3 ? 0.55 : 0.35)) playKiai(0.30, 0.96 - u.level * 0.03);
+      addEffect('slash_arc', u.x, u.y, 0.11, '#f5c969', 0.24, { dir: u.facing });
+      damageEnemy(target, finalDmg, '#f5c969', false, isCrit, { sourceUnit: u, dmgKind: 'physical' });
+      if (st.vamp && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + Math.round(finalDmg * 0.35));
+      applyOnHitEffects(target, st, finalDmg, u);
+      if (st.shockSlam || (st.spec && st.spec.shockBonus)) {
+        const slamR = (st.spec && st.spec.shockBonus) ? 0.15 : 0.11;
+        addEffect('ring', u.x, u.y, slamR, '#ffb74d', 0.30);
+        spawnParticles(u.x, u.y, 10, '#ffb74d', 0.20, 2.8, 0.35);
+        for (const e2 of state.enemies) {
+          if (e2.id !== target.id && e2.hp > 0 && !e2.isFlying && distNorm(u, e2) <= slamR) {
+            const slamDmg = Math.round(finalDmg * (st.spec && st.spec.shockBonus ? 0.72 : 0.52));
+            damageEnemy(e2, slamDmg, '#ffb74d', false, false, { sourceUnit: u, dmgKind: 'magic' });
+            applyOnHitEffects(e2, { slowHit: st.slowHit, armorShred: st.armorShred, antiHeal: st.antiHeal }, slamDmg, u);
+            if (st.spec && st.spec.stunChance && !e2.isBoss && Math.random() < st.spec.stunChance) {
+              e2.stunTimer = Math.max(e2.stunTimer, 0.75);
+            }
+          }
+        }
+      }
+    } else if (u.type === 'archer') {
+      playLayeredAttack('archer', u.level, u.ascend, u.x);
+      if (u.level === 3 && Math.random() < 0.30) playKiai(0.26, 1.12);
+      spawnParticles(u.x + u.facing * 0.03, u.y - 0.02, 5, st.flameArrows ? '#ff8a50' : '#5ce1e6', 0.12, 2.2, 0.22);
+      const shots = (st.spec && st.spec.multiShot) ? st.spec.multiShot : 1;
+      for (let s = 0; s < shots; s++) {
+        state.projectiles.push({
+          kind: st.flameArrows ? 'flame_arrow' : 'arrow',
+          x: u.x + u.facing * 0.018, y: u.y - 0.02 + s * 0.012, tx: target.x, ty: target.y, targetId: target.id,
+          speed: 0.96, dmg: shots === 2 ? Math.round(finalDmg * 0.74) : finalDmg,
+          isCrit, ignoreArmor: !!(st.spec && st.spec.ignoreArmor),
+          burn: st.flameArrows ? Math.round(st.dmg * 0.35) : 0,
+          sourceUnit: u, dmgKind: 'physical',
+          slowHit: st.slowHit, freezeChance: st.freezeChance, antiHeal: st.antiHeal,
+          armorShred: st.armorShred, pctHpDmg: st.pctHpDmg, knockbackChance: st.knockbackChance, chainChance: st.chainChance,
+          color: isCrit ? '#ffd54f' : st.flameArrows ? '#ff8a50' : st.frostVolley ? '#b9f7ff' : '#5ce1e6', trail: []
+        });
+      }
+    } else if (u.type === 'mage') {
+      playLayeredAttack('mage', u.level, u.ascend, u.x);
+      if (Math.random() < 0.35) playKiai(0.26, 0.88);
+      addEffect('cast_sigil', u.x, u.y, 0.085, '#ff7043', 0.32);
+      const spR = def.splash[u.level - 1] * (st.spec && st.spec.splashMult ? st.spec.splashMult : 1);
+      state.projectiles.push({
+        kind: 'fireball', x: u.x, y: u.y - 0.03, tx: target.x, ty: target.y, targetId: target.id,
+        speed: 0.58, dmg: finalDmg, isCrit, splash: spR, burn: u.level === 3 ? 22 : 10,
+        lavaZone: !!(st.spec && st.spec.lavaZone), sourceUnit: u, dmgKind: 'magic',
+        slowHit: st.slowHit, freezeChance: st.freezeChance, antiHeal: st.antiHeal,
+        armorShred: st.armorShred, pctHpDmg: st.pctHpDmg, knockbackChance: st.knockbackChance, chainChance: st.chainChance,
+        color: '#ff7043', trail: []
+      });
+    } else if (u.type === 'shaman') {
+      playLayeredAttack('shaman', u.level, u.ascend, u.x);
+      addEffect('cast_sigil', u.x, u.y, 0.085, '#3de0a8', 0.34);
+      state.projectiles.push({
+        kind: 'spirit', x: u.x, y: u.y - 0.025, tx: target.x, ty: target.y, targetId: target.id,
+        speed: 0.70, dmg: finalDmg, isCrit, sourceUnit: u, dmgKind: 'magic',
+        slowHit: Math.max(st.slowHit, (st.spec && st.spec.slowEnemy) ? st.spec.slowEnemy : 0.18),
+        freezeChance: st.freezeChance, antiHeal: st.antiHeal, armorShred: st.armorShred,
+        pctHpDmg: st.pctHpDmg, knockbackChance: st.knockbackChance, chainChance: st.chainChance,
+        color: '#3de0a8', trail: []
+      });
+    } else if (u.type === 'sage') {
+      playLayeredAttack('sage', u.level, u.ascend, u.x);
+      if (Math.random() < 0.38) playKiai(0.28, 1.04);
+      addEffect('cast_sigil', u.x, u.y, 0.10, '#b388ff', 0.42);
+      const swCount = (st.spec && st.spec.swordCount) ? st.spec.swordCount : (st.spec && st.spec.executeBoss ? 1 : (u.level >= 2 ? 3 : 2));
+      const spR = def.splash[u.level - 1] * (st.spec && st.spec.splashMult ? st.spec.splashMult : 1);
+      spawnSkyStrike(target.x, target.y, finalDmg, spR, swCount, '#b388ff', !!(st.spec && st.spec.executeBoss), st, isCrit, u);
+    } else if (u.type === 'dragon') {
+      playLayeredAttack('dragon', u.level, u.ascend, u.x);
+      if (Math.random() < 0.45) playKiai(0.32, 0.90);
+      addEffect('slash_arc', u.x, u.y, 0.14, '#3de0a8', 0.28, { dir: u.facing });
+      const ang = Math.atan2((target.y - u.y) * ch, (target.x - u.x) * cw);
+      const waveCount = (st.spec && st.spec.twinWave) ? 2 : 1;
+      for (let wi = 0; wi < waveCount; wi++) {
+        const a = ang + (waveCount === 2 ? (wi === 0 ? -0.14 : 0.14) : 0);
+        state.piercingWaves.push({
+          x: u.x, y: u.y - 0.02,
+          vx: Math.cos(a) * 0.78, vy: Math.sin(a) * 0.78 * (cw / ch),
+          ang: a, life: 0.65, maxLife: 0.65, hitIds: new Set(),
+          dmg: finalDmg, isCrit, pctMaxHp: (st.spec && st.spec.pctMaxHp) ? st.spec.pctMaxHp : 0.04,
+          timeFreeze: !!(st.spec && st.spec.timeFreeze),
+          fx: st, sourceUnit: u, color: u.level === 3 ? '#f5c969' : '#3de0a8'
+        });
+      }
+    }
+  }
+
   function update(dt) {
     state.time += dt;
     while (state.defeated.length && state.time - state.defeated[0].defeatedAt > 0.36) {
@@ -1522,6 +1634,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
 
       if (u.type === 'monk') {
         if (u.respawnTimer > 0) {
+          pendingAttacks.delete(u);
           u.respawnTimer -= simDt;
           if (u.respawnTimer <= 0) { u.hp = u.maxHp; addEffect('ring', u.x, u.y, 0.09, '#3de0a8', 0.4); }
           continue;
@@ -1531,7 +1644,17 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       }
 
       u.cd -= simDt;
-      if (u.cd > 0) continue;
+      const pending = pendingAttacks.get(u);
+      if (pending && state.simElapsed >= pending.releaseAt) {
+        pendingAttacks.delete(u);
+        const target = pending.target.hp > 0 && state.enemies.includes(pending.target) &&
+          pickTarget(u, st, def, [pending.target]) ? pending.target : pickTarget(u, st, def);
+        if (target) {
+          u.facing = target.x < u.x ? -1 : 1;
+          releaseUnitAttack(u, target, st, def);
+        }
+      }
+      if (u.cd > 0 || !state.waveActive) continue;
 
       const target = pickTarget(u, st, def);
       if (target) {
@@ -1539,98 +1662,10 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         u.animDur = Math.min(0.38, (1 / st.rate) * 0.75);
         u.animT = u.animDur;
         u.facing = target.x < u.x ? -1 : 1;
-        const isCrit = st.critChance > 0 && Math.random() < st.critChance;
-        const finalDmg = Math.round(st.dmg * (isCrit ? 2.0 : 1));
-
-        if (u.type === 'monk') {
-          playLayeredAttack('monk', u.level, u.ascend, u.x, target.armor >= 8);
-          if (Math.random() < (u.level === 3 ? 0.55 : 0.35)) playKiai(0.30, 0.96 - u.level * 0.03);
-          addEffect('slash_arc', u.x, u.y, 0.11, '#f5c969', 0.24, { dir: u.facing });
-          damageEnemy(target, finalDmg, '#f5c969', false, isCrit, { sourceUnit: u, dmgKind: 'physical' });
-          if (st.vamp && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + Math.round(finalDmg * 0.35));
-          applyOnHitEffects(target, st, finalDmg, u);
-          if (st.shockSlam || (st.spec && st.spec.shockBonus)) {
-            const slamR = (st.spec && st.spec.shockBonus) ? 0.15 : 0.11;
-            addEffect('ring', u.x, u.y, slamR, '#ffb74d', 0.30);
-            spawnParticles(u.x, u.y, 10, '#ffb74d', 0.20, 2.8, 0.35);
-            for (const e2 of state.enemies) {
-              if (e2.id !== target.id && e2.hp > 0 && !e2.isFlying && distNorm(u, e2) <= slamR) {
-                const slamDmg = Math.round(finalDmg * (st.spec && st.spec.shockBonus ? 0.72 : 0.52));
-                damageEnemy(e2, slamDmg, '#ffb74d', false, false, { sourceUnit: u, dmgKind: 'magic' });
-                applyOnHitEffects(e2, { slowHit: st.slowHit, armorShred: st.armorShred, antiHeal: st.antiHeal }, slamDmg, u);
-                if (st.spec && st.spec.stunChance && !e2.isBoss && Math.random() < st.spec.stunChance) {
-                  e2.stunTimer = Math.max(e2.stunTimer, 0.75);
-                }
-              }
-            }
-          }
-        } else if (u.type === 'archer') {
-          playLayeredAttack('archer', u.level, u.ascend, u.x);
-          if (u.level === 3 && Math.random() < 0.30) playKiai(0.26, 1.12);
-          spawnParticles(u.x + u.facing * 0.03, u.y - 0.02, 5, st.flameArrows ? '#ff8a50' : '#5ce1e6', 0.12, 2.2, 0.22);
-          const shots = (st.spec && st.spec.multiShot) ? st.spec.multiShot : 1;
-          for (let s = 0; s < shots; s++) {
-            state.projectiles.push({
-              kind: st.flameArrows ? 'flame_arrow' : 'arrow',
-              x: u.x, y: u.y - 0.02 + s * 0.012, tx: target.x, ty: target.y, targetId: target.id,
-              speed: 0.96, dmg: shots === 2 ? Math.round(finalDmg * 0.74) : finalDmg,
-              isCrit, ignoreArmor: !!(st.spec && st.spec.ignoreArmor),
-              burn: st.flameArrows ? Math.round(st.dmg * 0.35) : 0,
-              sourceUnit: u, dmgKind: 'physical',
-              slowHit: st.slowHit, freezeChance: st.freezeChance, antiHeal: st.antiHeal,
-              armorShred: st.armorShred, pctHpDmg: st.pctHpDmg, knockbackChance: st.knockbackChance, chainChance: st.chainChance,
-              color: isCrit ? '#ffd54f' : st.flameArrows ? '#ff8a50' : st.frostVolley ? '#b9f7ff' : '#5ce1e6', trail: []
-            });
-          }
-        } else if (u.type === 'mage') {
-          playLayeredAttack('mage', u.level, u.ascend, u.x);
-          if (Math.random() < 0.35) playKiai(0.26, 0.88);
-          addEffect('cast_sigil', u.x, u.y, 0.085, '#ff7043', 0.32);
-          const spR = def.splash[u.level - 1] * (st.spec && st.spec.splashMult ? st.spec.splashMult : 1);
-          state.projectiles.push({
-            kind: 'fireball', x: u.x, y: u.y - 0.03, tx: target.x, ty: target.y, targetId: target.id,
-            speed: 0.58, dmg: finalDmg, isCrit, splash: spR, burn: u.level === 3 ? 22 : 10,
-            lavaZone: !!(st.spec && st.spec.lavaZone), sourceUnit: u, dmgKind: 'magic',
-            slowHit: st.slowHit, freezeChance: st.freezeChance, antiHeal: st.antiHeal,
-            armorShred: st.armorShred, pctHpDmg: st.pctHpDmg, knockbackChance: st.knockbackChance, chainChance: st.chainChance,
-            color: '#ff7043', trail: []
-          });
-        } else if (u.type === 'shaman') {
-          playLayeredAttack('shaman', u.level, u.ascend, u.x);
-          addEffect('cast_sigil', u.x, u.y, 0.085, '#3de0a8', 0.34);
-          state.projectiles.push({
-            kind: 'spirit', x: u.x, y: u.y - 0.025, tx: target.x, ty: target.y, targetId: target.id,
-            speed: 0.70, dmg: finalDmg, isCrit, sourceUnit: u, dmgKind: 'magic',
-            slowHit: Math.max(st.slowHit, (st.spec && st.spec.slowEnemy) ? st.spec.slowEnemy : 0.18),
-            freezeChance: st.freezeChance, antiHeal: st.antiHeal, armorShred: st.armorShred,
-            pctHpDmg: st.pctHpDmg, knockbackChance: st.knockbackChance, chainChance: st.chainChance,
-            color: '#3de0a8', trail: []
-          });
-        } else if (u.type === 'sage') {
-          playLayeredAttack('sage', u.level, u.ascend, u.x);
-          if (Math.random() < 0.38) playKiai(0.28, 1.04);
-          addEffect('cast_sigil', u.x, u.y, 0.10, '#b388ff', 0.42);
-          const swCount = (st.spec && st.spec.swordCount) ? st.spec.swordCount : (st.spec && st.spec.executeBoss ? 1 : (u.level >= 2 ? 3 : 2));
-          const spR = def.splash[u.level - 1] * (st.spec && st.spec.splashMult ? st.spec.splashMult : 1);
-          spawnSkyStrike(target.x, target.y, finalDmg, spR, swCount, '#b388ff', !!(st.spec && st.spec.executeBoss), st, isCrit, u);
-        } else if (u.type === 'dragon') {
-          playLayeredAttack('dragon', u.level, u.ascend, u.x);
-          if (Math.random() < 0.45) playKiai(0.32, 0.90);
-          addEffect('slash_arc', u.x, u.y, 0.14, '#3de0a8', 0.28, { dir: u.facing });
-          const ang = Math.atan2((target.y - u.y) * ch, (target.x - u.x) * cw);
-          const waveCount = (st.spec && st.spec.twinWave) ? 2 : 1;
-          for (let wi = 0; wi < waveCount; wi++) {
-            const a = ang + (waveCount === 2 ? (wi === 0 ? -0.14 : 0.14) : 0);
-            state.piercingWaves.push({
-              x: u.x, y: u.y - 0.02,
-              vx: Math.cos(a) * 0.78, vy: Math.sin(a) * 0.78 * (cw / ch),
-              ang: a, life: 0.65, maxLife: 0.65, hitIds: new Set(),
-              dmg: finalDmg, isCrit, pctMaxHp: (st.spec && st.spec.pctMaxHp) ? st.spec.pctMaxHp : 0.04,
-              timeFreeze: !!(st.spec && st.spec.timeFreeze),
-              fx: st, sourceUnit: u, color: u.level === 3 ? '#f5c969' : '#3de0a8'
-            });
-          }
-        }
+        pendingAttacks.set(u, {
+          target,
+          releaseAt: state.simElapsed + u.animDur * ACTION_CONTACT,
+        });
       }
     }
 
@@ -1733,6 +1768,8 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         }
       }
       if (e.stunTimer > 0) {
+        e.attackTarget = null;
+        e.attackAt = undefined;
         e.stunTimer -= simDt;
         if (state.endless && e.stunTimer <= 0) e.controlRecovery = e.isBoss ? 1.5 : 0.8;
         continue;
@@ -1743,7 +1780,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         e.healCd -= simDt;
         if (e.healCd <= 0) {
           e.healCd = 3.2;
-          e.skillAt = state.time;
+          e.skillAt = state.simElapsed;
           addEffect('ring', e.x, e.y, 0.16, '#3de0a8', 0.4);
           for (const ally of state.enemies) {
             if (ally.hp > 0 && ally.hp < ally.maxHp && !(ally.antiHealTimer > 0) && distNorm(e, ally) <= 0.18) {
@@ -1758,7 +1795,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
       // Shadow Assassin Blink along road polyline
       if (e.canBlink && !e.blinked && e.hp < e.maxHp * 0.55) {
         e.blinked = true;
-        e.skillAt = state.time;
+        e.skillAt = state.simElapsed;
         e.blockedBy = null;
         addEffect('burst', e.x, e.y, 0.08, '#b388ff', 0.3);
         let rem = 0.11;
@@ -1783,7 +1820,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         if (e.bossTelegraph > 0) {
           e.bossTelegraph -= simDt;
           if (e.bossTelegraph <= 0) {
-            e.skillAt = state.time;
+            e.skillAt = state.simElapsed;
             const waveR = 0.24;
             const col = e.bossKind === 'frost' ? '#5ce1e6' : (e.bossKind === 'emperor' ? '#b388ff' : '#ff3d00');
             addEffect('burst', e.x, e.y, waveR, col, 0.48);
@@ -1848,12 +1885,20 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
         e.atkCd -= simDt;
         if (e.atkCd <= 0) {
           e.atkCd = 1.15;
-          e.attackAt = state.time;
+          e.attackAt = state.simElapsed;
+          e.attackTarget = blocker.id;
+          if (Math.abs(blocker.x - e.x) > .004) e.facing = blocker.x < e.x ? -1 : 1;
+        }
+        if (e.attackTarget != null && state.simElapsed >= e.attackAt + ENEMY_ATTACK_DURATION * ACTION_CONTACT) {
+          const attackTarget = e.attackTarget;
+          e.attackTarget = null;
+          if (attackTarget !== blocker.id) continue;
           const sp = blocker.spec ? UNIT_DEFS.monk.specs[blocker.spec] : null;
           const st = blocker.cachedStats || computeUnitStats(blocker);
           const reduce = Math.min(0.65, (sp && sp.dmgReduce ? sp.dmgReduce : 0) + (st.dmgReduceBonus || 0));
           const taken = Math.max(2, Math.round(e.dmg * (1 - reduce)));
           blocker.hp -= taken;
+          blocker.hitAt = state.simElapsed;
           addFloatText(blocker.x, blocker.y - 0.04, `-${taken}`, '#ff8a80', 11);
           if (blocker.hp <= 0) {
             blocker.respawnTimer = 6.2;
@@ -1862,6 +1907,7 @@ import { getEnemyProgress as enemyProgress, selectTarget, waveScale } from './ba
           }
         }
       } else {
+        e.attackTarget = null;
         const pt = activeRegion.path[e.wp];
         if (!pt) {
           state.leaks++;

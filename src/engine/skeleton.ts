@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { ACTION_CONTACT } from '../battle-motion.mjs'
 
 export function actorTexture(key: string) {
   const names = ['monk_1', 'archer_1', 'mage_1', 'shaman_1', 'sage_1',
@@ -53,8 +54,8 @@ export function bonePose(name: string, motion: Motion, phase: number): Pose {
   const role = name.replace(/_\d$/, '')
   const profile = PROFILES[role] ?? PROFILES.terracotta
   const wave = Math.sin(phase * Math.PI * 2)
-  const strike = pulse(phase, .06, .53, .94)
-  const windup = pulse(phase, 0, .24, .48)
+  const strike = pulse(phase, .20, ACTION_CONTACT, .98)
+  const windup = pulse(phase, 0, .27, ACTION_CONTACT)
   const collapse = smooth(clamp(phase))
   const pose: Pose = {
     torso: .015 * wave,
@@ -85,11 +86,17 @@ export function bonePose(name: string, motion: Motion, phase: number): Pose {
     pose.rightLeg = .23 * strike
     pose.lean = .035 * strike
     pose.lift = -.012 * strike
+    if (role === 'archer' || role === 'assassin') {
+      pose.leftArm = -.48 * windup - .20 * strike
+      pose.rightArm = .62 * windup + profile.reach * strike
+      pose.torso = -.16 * windup + .08 * strike
+      pose.lean = -.022 * windup + .016 * strike
+    }
   } else if (motion === 'skill') {
     pose.torso = .07 * strike
     pose.head = -.08 * strike
-    pose.leftArm = -profile.cast * strike
-    pose.rightArm = profile.cast * strike
+    pose.leftArm = .24 * windup - profile.cast * strike
+    pose.rightArm = -.31 * windup + profile.cast * strike
     pose.leftLeg = -.11 * strike
     pose.rightLeg = .11 * strike
     pose.lift = -.045 * strike
@@ -161,7 +168,7 @@ export class SkeletonPool {
   begin() { this.prior = this.used; this.used = 0 }
 
   draw(name: string, motion: Motion, phase: number, x: number, y: number,
-    size: number, facing: number, depth: number, alpha = 1, flash = false) {
+    size: number, facing: number, depth: number, alpha = 1, flash = false, recoil = 0) {
     const texture = actorTexture(name)
     const frame = this.scene.textures.get(texture).get(name)
     let mesh = this.meshes[this.used]
@@ -187,7 +194,7 @@ export class SkeletonPool {
         vertices[offset + 3] = Phaser.Math.Linear(frame.v0, frame.v1, v)
       }
     }
-    mesh.setPosition(x, y).setDepth(depth).setAlpha(alpha).setVisible(true)
+    mesh.setPosition(x, y).setRotation(recoil).setDepth(depth).setAlpha(alpha).setVisible(true)
     ;(mesh as Phaser.GameObjects.Mesh2D & { tint: number }).tint = flash ? 0xffedba : 0xffffff
   }
 

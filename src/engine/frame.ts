@@ -25,6 +25,7 @@ export interface UnitView extends Point {
   padId: Pad['id']
   facing: number
   animT: number
+  hitAt?: number
   animDur: number
   respawnTimer: number
   hp: number
@@ -60,6 +61,8 @@ export interface EnemyView extends Point {
   burnTimer: number
   antiHealTimer: number
   hitFlash: number
+  hitDirection?: number
+  knockback?: Point & { time: number }
   skillAt?: number
   attackAt?: number
   blockedBy: unknown
@@ -68,6 +71,7 @@ export interface EnemyView extends Point {
 
 export interface BattleState {
   time: number
+  simElapsed: number
   started: boolean
   paused: boolean
   ended: boolean

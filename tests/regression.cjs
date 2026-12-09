@@ -9,6 +9,7 @@ const modules = {
   ...await import('../src/game-data.mjs'),
   ...await import('../src/frame-clock.mjs'),
   ...await import('../src/battle-math.mjs'),
+  ...await import('../src/battle-motion.mjs'),
   enemyProgress: (await import('../src/battle-math.mjs')).getEnemyProgress
 };
 function boot(meta = null) {
@@ -61,7 +62,7 @@ function boot(meta = null) {
     createFreshState, loadRegionData, placeUnitOnPad, startNextWave, finishGame,
     saveRunCheckpoint, loadSavedRun, restoreSavedRun, isValidSavedRun,
     pickTarget, openRelicLoot, renderMapGrid, getMaxGateHp,
-    getAscendCost, computeWaveScale, spawnEnemy, damageEnemy, computeUnitStats, update, addFloatText,
+    getAscendCost, computeWaveScale, spawnEnemy, damageEnemy, applyOnHitEffects, computeUnitStats, update, addFloatText,
     get state(){return state}, set state(value){state=value},
     get meta(){return meta}, get pads(){return activePads},
     get region(){return activeRegion}, get difficulty(){return activeDifficulty}
@@ -221,6 +222,63 @@ assert.equal(tactics.computeUnitStats(archer).slowHit, .24);
 shaman.x = archer.x + .3;
 assert.equal(tactics.computeUnitStats(archer).frostVolley, false);
 console.log('PASS jade ward charges, magic interruption and frost volley positioning');
+
+const motion = boot().game;
+motion.state.wave = 1;
+motion.state.waveActive = true;
+motion.state.speed = 2;
+const bowPad = motion.pads.find(p => p.kind === 'ranged');
+assert(motion.placeUnitOnPad(bowPad, 'archer'));
+const bow = motion.state.units[0];
+bow.cd = 0;
+const target = motion.spawnEnemy('terracotta', { x: bow.x + .09, y: bow.y });
+target.speed = 0;
+const initialHp = target.hp;
+motion.update(1 / 60);
+assert(bow.animT > 0);
+assert.equal(motion.state.projectiles.length, 0);
+const start = motion.state.simElapsed;
+for (let frame = 0; frame < 30 && motion.state.projectiles.length === 0; frame++) {
+  motion.update(1 / 60);
+}
+const release = motion.state.simElapsed - start;
+assert(release >= bow.animDur * modules.ACTION_CONTACT);
+assert(release < bow.animDur * modules.ACTION_CONTACT + 2 / 60 + 1e-8);
+assert.equal(motion.state.projectiles.length, 1);
+assert.equal(target.hp, initialHp);
+for (let frame = 0; frame < 20 && target.hp === initialHp; frame++) motion.update(1 / 60);
+assert(target.hp < initialHp);
+assert(target.hitFlash > 0);
+
+const previous = motion.region.path[0];
+const before = Math.hypot(target.x - previous.x, target.y - previous.y);
+motion.applyOnHitEffects(target, { knockbackChance: 1 }, 10, bow);
+assert(Math.hypot(target.x - previous.x, target.y - previous.y) < before);
+assert.equal(target.knockback.time, motion.state.simElapsed);
+assert(Math.abs(Math.hypot(target.knockback.x, target.knockback.y) - .045) < 1e-8);
+const meleeMotion = boot().game;
+meleeMotion.state.wave = 1;
+meleeMotion.state.waveActive = true;
+const monkPad = meleeMotion.pads.find(p => p.kind === 'melee');
+assert(meleeMotion.placeUnitOnPad(monkPad, 'monk'));
+const monk = meleeMotion.state.units[0];
+monk.cd = 5;
+const attacker = meleeMotion.spawnEnemy('terracotta', { x: monk.x + .035, y: monk.y });
+attacker.atkCd = 0;
+meleeMotion.update(1 / 60);
+const attackStart = meleeMotion.state.simElapsed;
+const monkHp = monk.hp;
+meleeMotion.state.paused = true;
+for (let frame = 0; frame < 30; frame++) meleeMotion.update(1 / 60);
+assert.equal(meleeMotion.state.simElapsed, attackStart);
+assert.equal(monk.hp, monkHp);
+meleeMotion.state.paused = false;
+for (let frame = 0; frame < 30 && monk.hp === monkHp; frame++) meleeMotion.update(1 / 60);
+const enemyRelease = meleeMotion.state.simElapsed - attackStart;
+const enemyContact = modules.ENEMY_ATTACK_DURATION * modules.ACTION_CONTACT;
+assert(monk.hp < monkHp);
+assert(enemyRelease >= enemyContact && enemyRelease < enemyContact + 1 / 60 + 1e-8);
+console.log('PASS windup, shot release at 2×, projectile impact, knockback, enemy contact after pause');
 
 for(const hz of [30,60,120,144]){
   const clock=modules.createFrameClock();clock.reset(0);let ticks=0;

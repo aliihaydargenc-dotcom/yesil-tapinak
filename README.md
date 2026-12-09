@@ -26,6 +26,19 @@ Kart seçip uygun kaideye dokunun. Birime dokunarak yükseltin, hedef önceliği
 
 Yakın Şaman ve Okçu, Ayaz Salvosu ile düşmanları yavaşlatır. Üçüncü bölge ve sonrasında, beşinci dalgadan başlayarak Toprak Muhafızları Yeşim Zırhı taşır. İlk iki fiziksel vuruşu zayıflatan bu zırhı büyü ve zırh kıran birimler kaldırabilir.
 
+## Savaş animasyonu
+
+[Defense Legend 5](https://play.google.com/store/apps/details?id=com.Gcenter.DefenseLegend.TowerDefense.TD.survivor.V5) ve [Pro](https://play.google.com/store/apps/details?id=com.Gcenter.DefenseLegend.TowerDefense.TD.survivor.V5.Pro) mağaza sayfaları, araziye göre taktik değiştirme, savunma birimi yerleştirme ve düşman dalgalarını karşılama döngüsü için referans alındı. Tapınak’ın altı bölgesinde hazırlık rotasındaki oklar dalganın yönünü gösterir.
+
+| Hareket | Gövde ve efekt |
+| --- | --- |
+| Keşiş ve Kılıç Ustası | Omuzlar hazırlanır, gövde hedefe yüklenir. Temas anında kesme yayı veya delici dalga çıkar. |
+| Okçu | Yay çekilirken kollar ve gövde geriye yüklenir. Bırakışta ok çıkar, hasar hedefe vardığında işlenir. |
+| Alev Büyücüsü, Şaman ve Gök Kahini | Kollar büyüyü toplar. Bırakışta mühür, mermi ya da gökten vuruş başlar. |
+| Düşman | Yürüyüş, yakın saldırı, yetenek ve yenilme pozları ayrı ilerler. Darbede gövde tepki verir. Savurma tetiklenince görüntü yol üzerinde yeni konuma kayar. |
+
+Saldırı klibinin %53'ü temas ve bırakış anıdır. Oyun hızı animasyon ve temas için aynı simülasyon saatini kullanır. Menzil dışına çıkan veya yenilen hedef, bırakış anında aynı hedefleme kurallarıyla değiştirilir.
+
 ## Kayıtlar
 
 Önceki sürümlerle aynı `ytg_v4_meta` ve `ytg_v7_run` anahtarları kullanılır. Aynı site adresinde ve tarayıcıda eski ilerleme okunur. Kayıt dalga sınırlarında alınır. Devam eden dalgada çıkılırsa son dalga başlangıcına dönülür. Vercel önizleme adresinin tarayıcı depolaması canlı site adresinden ayrıdır.

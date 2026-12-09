@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { ENEMY_ATTACK_DURATION, HIT_DURATION, KNOCKBACK_DURATION } from '../battle-motion.mjs'
 import type { BattleFrame, EnemyView, Point } from './frame'
 import { ImagePool } from './pool'
 import { actorTexture, SkeletonPool } from './skeleton'
@@ -67,18 +68,22 @@ export class Actors {
       const defeated = unit.respawnTimer > 0
       const attacking = unit.animT > 0
       const clip = defeated ? 'defeat' : attacking ? (caster ? 'skill' : 'attack') : walking ? 'walk' : 'idle'
-      const phase = defeated ? 1 : attacking ? 1 - unit.animT / Math.max(.01, unit.animDur) :
-        walking ? movement : cycle(state.time * 1.6 + unit.id * .31)
+      const phase = defeated ? Phaser.Math.Clamp((state.simElapsed - (unit.hitAt ?? -1)) / .33, 0, 1) :
+        attacking ? 1 - unit.animT / Math.max(.01, unit.animDur) :
+          walking ? movement : cycle(state.time * 1.6 + unit.id * .31)
       const facing = walking ? move.to.x - move.from.x < 0 : unit.facing < 0
+      const impact = Math.max(0, 1 - (state.simElapsed - (unit.hitAt ?? -1)) / HIT_DURATION)
+      const recoil = defeated ? 0 : (facing ? 1 : -1) * impact ** 2 * .17
       const frame = frameName(`${unit.type}_${unit.level === 3 ? 3 : 1}`, clip, phase)
       this.shadows.get('shadow', x, y + size * .16, size * .8, size * .42).setTint(0x000000).setAlpha(.72)
       const actor = `${unit.type}_${unit.level === 3 ? 3 : 1}`
       if (this.skeleton) {
         this.skeleton.draw(actor, clip, phase, x, y - size * .10, size, facing ? -1 : 1,
-          100 + y, defeated ? .35 : 1)
+          100 + y, defeated ? .35 : 1, impact > .65, recoil)
       } else {
         this.bodies.get(frame, x, y - size * .10, size, size, actorTexture(actor))
-          .setAlpha(defeated ? .35 : 1).setFlipX(facing).setDepth(100 + y)
+          .setAlpha(defeated ? .35 : 1).setFlipX(facing).setRotation(recoil).setDepth(100 + y)
+          .setTint(impact > .65 ? 0xffedba : 0xffffff)
       }
       const tint = unit.level === 3 ? 0xf5c969 : 0x8bf5cb
       for (let level = 0; level < unit.level; level++) {
@@ -96,10 +101,10 @@ export class Actors {
 
     for (const foe of state.defeated) {
       const elapsed = (state.time - foe.defeatedAt) / .33
-      if (elapsed < 1) this.enemy(foe, w, h, state.time, Math.max(0, elapsed))
+      if (elapsed < 1) this.enemy(foe, w, h, state.simElapsed, Math.max(0, elapsed))
     }
     for (const foe of state.enemies) {
-      if (foe.hp > 0) this.enemy(foe, w, h, state.time)
+      if (foe.hp > 0) this.enemy(foe, w, h, state.simElapsed)
     }
     this.bodies.end()
     this.skeleton?.end()
@@ -107,28 +112,33 @@ export class Actors {
   }
 
   private enemy(foe: EnemyView, width: number, height: number, time: number, defeat?: number) {
-    const x = foe.x * width
-    const y = foe.y * height
+    const shove = foe.knockback
+    const travel = shove ? Math.max(0, 1 - (time - shove.time) / KNOCKBACK_DURATION) ** 2 : 0
+    const x = (foe.x + (shove?.x ?? 0) * travel) * width
+    const y = (foe.y + (shove?.y ?? 0) * travel) * height
     const lift = foe.isFlying ? 13 + Math.sin(time * 6 + foe.id) * 4 : 0
     const size = width * foe.size * 1.20
     const hurt = defeat !== undefined
+    const impact = Math.max(0, foe.hitFlash / HIT_DURATION)
+    const direction = foe.hitDirection ?? -foe.facing
+    const recoil = direction * (hurt ? defeat * .54 : impact ** 2 * (foe.isBoss ? .08 : .23))
     const skill = foe.bossTelegraph > 0 || time - (foe.skillAt ?? -10) < .38
-    const attack = time - (foe.attackAt ?? -10) < .31
+    const attack = time - (foe.attackAt ?? -10) < ENEMY_ATTACK_DURATION
     const clip = hurt ? 'defeat' : skill ? 'skill' : attack ? 'attack' :
       foe.blockedBy || foe.stunTimer > 0 ? 'idle' : 'walk'
     const phase = defeat ?? (skill && foe.bossTelegraph > 0 ? 1 - foe.bossTelegraph / 1.1 :
-      skill ? (time - (foe.skillAt ?? time)) / .38 : attack ? (time - (foe.attackAt ?? time)) / .31 :
+      skill ? (time - (foe.skillAt ?? time)) / .38 : attack ? (time - (foe.attackAt ?? time)) / ENEMY_ATTACK_DURATION :
         cycle(time * (foe.isBoss ? 1.55 : 2.3) + foe.id * .37))
     if (this.skeleton) {
       this.skeleton.draw(foe.img, clip, phase, x, y - size * .10 - lift, size,
         foe.facing < 0 ? -1 : 1, (foe.isFlying ? 2000 : 100) + y,
-        hurt ? 1 - defeat * .94 : 1, !hurt && foe.hitFlash > 0)
+        hurt ? 1 - defeat * .94 : 1, !hurt && impact > .65, recoil)
     } else {
       const body = this.bodies.get(frameName(foe.img, clip, phase), x, y - size * .10 - lift, size, size, actorTexture(foe.img))
         .setFlipX(foe.facing < 0).setDepth((foe.isFlying ? 2000 : 100) + y)
-        .setRotation(hurt ? (foe.facing < 0 ? -1 : 1) * defeat * .65 : 0)
+        .setRotation(recoil)
         .setAlpha(hurt ? 1 - defeat * .94 : 1)
-      if (!hurt && foe.hitFlash > 0) body.setTint(0xffedba)
+      if (!hurt && impact > .65) body.setTint(0xffedba)
     }
     if (hurt) return
     this.shadows.get('shadow', x, y + size * .19, size * .76, size * .39).setTint(0x000000).setAlpha(.74)

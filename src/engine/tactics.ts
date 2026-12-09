@@ -18,11 +18,27 @@ export class Tactics {
     if (!state.waveActive && !state.ended) {
       marks.lineStyle(2, 0xf5c969, .31)
       marks.beginPath()
-      activeRegion.path.forEach((point, index) => {
-        if (index === 0) marks.moveTo(point.x * w, point.y * h)
-        else marks.lineTo(point.x * w, point.y * h)
-      })
+      const path = activeRegion.path
+      marks.moveTo(path[0].x * w, path[0].y * h)
+      for (const point of path.slice(1)) marks.lineTo(point.x * w, point.y * h)
       marks.strokePath()
+      for (let i = 1; i < path.length; i++) {
+        const from = path[i - 1]
+        const to = path[i]
+        const dx = (to.x - from.x) * w
+        const dy = (to.y - from.y) * h
+        const length = Math.hypot(dx, dy)
+        if (length < 36) continue
+        const ux = dx / length
+        const uy = dy / length
+        const x = from.x * w + dx * .5
+        const y = from.y * h + dy * .5
+        marks.lineStyle(1.5, 0xffdf99, .68).beginPath()
+          .moveTo(x - ux * 5 - uy * 4, y - uy * 5 + ux * 4)
+          .lineTo(x, y)
+          .lineTo(x - ux * 5 + uy * 4, y - uy * 5 - ux * 4)
+          .strokePath()
+      }
     }
     const moving = state.unitDrag?.dragging ? state.units.find(unit => unit.id === state.unitDrag?.unitId) : undefined
     const card = state.draggingCard ?? state.selectedCard
