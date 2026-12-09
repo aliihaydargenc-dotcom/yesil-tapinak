@@ -8,7 +8,7 @@ const legacySave = require('./fixtures/v8-save.json');
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:3000/';
 const ARTIFACTS = path.resolve(process.env.ARTIFACTS || 'test-results');
-const BASELINES = path.join(__dirname, 'visual');
+const BASELINES = path.join(__dirname, 'visual', 'v11');
 const UPDATE_VISUALS = process.env.UPDATE_VISUALS === '1';
 const software = process.env.SOFTWARE_GPU === '1';
 const chromiumPath = process.env.CHROMIUM_PATH;
@@ -40,16 +40,17 @@ async function open(browser, profile, save) {
     }
   }, save);
   await page.goto(BASE, { waitUntil: 'load' });
-  await page.locator('#map-grid .map-card').nth(5).waitFor();
+  await page.locator('#map-grid .map-card').nth(5).waitFor({state:'attached'});
   await page.locator('#game-canvas[data-region="1"]').waitFor({ timeout: 15000 });
   const canvas = page.locator('#game-canvas');
   assert.equal(await canvas.getAttribute('data-phaser'), '4.2.1');
   assert.equal(await canvas.getAttribute('data-renderer'), fallback ? 'canvas' : 'webgl');
-  assert.equal(await canvas.getAttribute('data-animation'), fallback ? 'sprite-frames' : 'skeletal-mesh');
+  assert.equal(await canvas.getAttribute('data-animation'), 'sprite-frames');
   return { context, page, canvas, errors };
 }
 
 async function startRegion(page, region) {
+  if (await page.locator('#home-campaign').isVisible()) await page.locator('#home-campaign').click();
   await page.locator('#map-grid .map-card').nth(region - 1).click();
   await page.locator('#btn-start-game').click();
   await page.locator('#game-canvas[data-region="' + region + '"]').waitFor();
@@ -187,6 +188,11 @@ async function measure(browser, profile) {
     const summary = {
       profile, renderer, viewport: profiles[profile].viewport, sampleCount: intervals.length,
       seconds: +(total / 1000).toFixed(2), averageFps: +(intervals.length * 1000 / total).toFixed(1),
+      p50FrameMs: +sorted[Math.ceil(sorted.length * .5) - 1].toFixed(2),
+      p99FrameMs: +sorted[Math.ceil(sorted.length * .99) - 1].toFixed(2),
+      longFrameFraction: intervals.filter(v => v > 33.3).length / intervals.length,
+      devicePixelRatio: 1,
+      enemyCountScenario: 'first wave; one archer; 12-second sample',
       p95FrameMs: +sorted[Math.ceil(sorted.length * .95) - 1].toFixed(2),
       jsHeapMiB: +(after.usedSize / 1048576).toFixed(2),
       jsHeapBeforeMiB: +(before.usedSize / 1048576).toFixed(2),
