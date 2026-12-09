@@ -126,15 +126,15 @@
    --deck-w:clamp(172px,22vw,300px);
    display:grid;flex:none;width:100%;max-width:none;height:100dvh;max-height:none;border-radius:0;
    grid-template-columns:minmax(0,1fr) var(--deck-w);
-   grid-template-rows:48px minmax(0,1fr) 22px;
-   grid-template-areas:"hud status" "field deck" "guide deck";
+   grid-template-rows:44px 32px minmax(0,1fr) 22px;
+   grid-template-areas:"hud hud" "status status" "field deck" "guide deck";
    padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);
    padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
  }
  #top-hud {min-height:0;height:auto;padding:2px 8px;gap:6px;}
  #battle-status {min-height:0;padding:2px 5px;flex-wrap:nowrap;gap:3px;}
  #battle-status #battle-info {flex:none;}
- #battle-status #battle-info #top-left-badges {left:auto;right:0;}
+ #battle-status #battle-info #top-left-badges {left:0;right:auto;}
  #battle-status #boss-bar-wrap {min-width:0;}
  #battle-status #relic-bar {min-width:0;}
  #canvas-wrap {width:100%;height:100%;min-width:0;min-height:0;}
@@ -163,7 +163,7 @@
  #info-modal[style*="flex"] {display:flex!important;}
 }
 @media (orientation:landscape) and (min-height:600px) {
- #game-shell {grid-template-rows:56px minmax(0,1fr) 24px;}
+ #game-shell {grid-template-rows:52px 34px minmax(0,1fr) 24px;}
  #unit-cards {grid-template-rows:repeat(3,minmax(65px,1fr));}
  .u-card .u-role {display:block;}
  #home-menu .commander-card {display:flex;}
@@ -171,7 +171,7 @@
  .modal-card {padding:20px 24px;}
 }
 @media (orientation:landscape) and (max-height:420px) {
- #game-shell {--deck-w:clamp(172px,23vw,230px);grid-template-rows:44px minmax(0,1fr) 20px;}
+ #game-shell {--deck-w:clamp(172px,23vw,230px);grid-template-rows:44px 30px minmax(0,1fr) 20px;}
  #top-hud {padding:0 5px;}
  #bottom-deck {padding:3px;gap:3px;}
  #unit-cards {gap:3px;}
